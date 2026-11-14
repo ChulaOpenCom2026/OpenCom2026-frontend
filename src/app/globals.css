@@ -4,6 +4,20 @@
 
 @custom-variant dark (&:is(.dark *));
 
+/* OpenCom 2026 brand colors (Figma > Design System > Colors) */
+@theme {
+  --color-deep-ocean: #1b2f5e;
+  --color-lotus-pink: #fd8fab;
+  --color-moonlit-lavender: #c1a3fb;
+  --color-dreamy-sky: #a5c8f8;
+  --color-twilight-indigo: #304a8c;
+  --color-sapphire-blue: #3261b0;
+  --color-deep-midnight: #142563;
+  --color-azure-blue: #2868c6;
+  --color-morning-blue: #699be2;
+  --color-blush-dawn: #fde6e2;
+}
+
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
