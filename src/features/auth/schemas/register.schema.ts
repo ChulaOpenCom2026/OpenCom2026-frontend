@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { GRADE_OPTIONS, PREFIX_OPTIONS, REGION_OPTIONS } from "./options";
+import { EDUCATION_LEVEL_VALUES, REGION_VALUES, TITLE_VALUES } from "./options";
 
 const phone = z.string().regex(/^0\d{9}$/, "เบอร์โทรต้องมี 10 หลัก ขึ้นต้นด้วย 0");
 
@@ -12,16 +12,16 @@ export const registerSchema = z.object({
     .min(4, "อย่างน้อย 4 ตัวอักษร")
     .max(20, "ไม่เกิน 20 ตัวอักษร")
     .regex(/^[A-Za-z0-9_]+$/, "ใช้ได้เฉพาะ A-Z, 0-9 และ _"),
-  password: z.string().min(8, "อย่างน้อย 8 ตัวอักษร"),
+  password: z.string().min(8, "อย่างน้อย 8 ตัวอักษร").max(72, "ไม่เกิน 72 ตัวอักษร"),
   // personal info
-  prefix: z.enum(PREFIX_OPTIONS, "กรุณาเลือกคำนำหน้า"),
+  title: z.enum(TITLE_VALUES, "กรุณาเลือกคำนำหน้า"),
   firstName: z.string().trim().min(1, "กรุณากรอกชื่อ"),
   lastName: z.string().trim().min(1, "กรุณากรอกนามสกุล"),
   nickname: z.string().trim().min(1, "กรุณากรอกชื่อเล่น"),
   // education
-  grade: z.enum(GRADE_OPTIONS, "กรุณาเลือกระดับชั้น"),
+  educationLevel: z.enum(EDUCATION_LEVEL_VALUES, "กรุณาเลือกระดับการศึกษา"),
   school: z.string().trim().min(1, "กรุณากรอกชื่อโรงเรียน"),
-  region: z.enum(REGION_OPTIONS, "กรุณาเลือกภูมิภาค"),
+  region: z.enum(REGION_VALUES, "กรุณาเลือกภูมิภาค"),
   // contact
   phone,
   emergencyTel: phone,
