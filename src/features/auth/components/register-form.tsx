@@ -33,10 +33,10 @@ export function RegisterForm() {
     registerUser.mutate(values, {
       onSuccess: (result) => {
         if ("requires_email_confirmation" in result) {
-          toast.success("สมัครสมาชิกสำเร็จ กรุณายืนยันอีเมลก่อนเข้าสู่ระบบ");
+          toast.success("ลงทะเบียนสำเร็จ กรุณายืนยันอีเมลก่อนเข้าสู่ระบบ");
           return;
         }
-        toast.success("สมัครสมาชิกสำเร็จ");
+        toast.success("ลงทะเบียนสำเร็จ");
         router.push("/");
       },
       onError: (error) => {
@@ -120,7 +120,7 @@ export function RegisterForm() {
           render={({ field }) => (
             <SelectField
               name="educationLevel"
-              label="EducationLevel"
+              label="Education-Level"
               placeholder="เลือกระดับการศึกษา"
               options={EDUCATION_LEVEL_OPTIONS}
               value={field.value}
@@ -177,7 +177,7 @@ export function RegisterForm() {
         disabled={registerUser.isPending}
         className="h-11 w-full bg-lotus-pink text-base font-bold text-deep-ocean hover:bg-lotus-pink/90"
       >
-        {registerUser.isPending ? "กำลังสมัคร..." : "สมัครสมาชิก"}
+        {registerUser.isPending ? "กำลังลงทะเบียน..." : "ลงทะเบียน"}
       </Button>
     </form>
   );
