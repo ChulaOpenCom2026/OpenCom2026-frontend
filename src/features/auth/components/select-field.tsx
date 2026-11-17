@@ -8,13 +8,14 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import type { Option } from "../schemas/options";
 import { FieldShell, inputClass } from "./field-shell";
 
 type SelectFieldProps = {
   name: string;
   label: string;
   placeholder: string;
-  options: readonly string[];
+  options: readonly Option[];
   value: string | undefined;
   onChange: (value: string) => void;
   error?: FieldError;
@@ -32,6 +33,7 @@ export function SelectField({
   return (
     <FieldShell label={label} htmlFor={name} error={error?.message}>
       <Select
+        items={options}
         value={value ?? null}
         onValueChange={(v) => v && onChange(v)}
       >
@@ -44,8 +46,8 @@ export function SelectField({
         </SelectTrigger>
         <SelectContent alignItemWithTrigger={false}>
           {options.map((option) => (
-            <SelectItem key={option} value={option}>
-              {option}
+            <SelectItem key={option.value} value={option.value}>
+              {option.label}
             </SelectItem>
           ))}
         </SelectContent>
