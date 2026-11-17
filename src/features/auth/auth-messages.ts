@@ -10,7 +10,7 @@ export function describeAuthError(error: ApiError): {
   switch (error.code) {
     case "CONFLICT":
       if (text.includes("username")) return { message: "ชื่อผู้ใช้นี้ถูกใช้แล้ว", field: "username" };
-      if (text.includes("email")) return { message: "อีเมลนี้ถูกสมัครแล้ว", field: "email" };
+      if (text.includes("email")) return { message: "อีเมลนี้ลงทะเบียนแล้ว", field: "email" };
       return { message: "ข้อมูลซ้ำกับที่มีอยู่แล้ว" };
     case "UNAUTHENTICATED":
       if (text.includes("not confirmed")) {
