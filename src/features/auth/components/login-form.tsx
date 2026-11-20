@@ -1,19 +1,14 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useRouter } from "next/navigation";
+import { Star } from "lucide-react";
 import { useForm } from "react-hook-form";
-import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import { describeAuthError } from "../auth-messages";
-import { useLogin } from "../hooks/use-auth-mutations";
 import { loginSchema, type LoginValues } from "../schemas/login.schema";
-import { FormSection } from "./field-shell";
+import { FormSection, pixelButtonClass } from "./field-shell";
 import { TextField } from "./text-field";
 
 export function LoginForm() {
-  const router = useRouter();
-  const login = useLogin();
   const {
     register,
     handleSubmit,
@@ -21,13 +16,8 @@ export function LoginForm() {
   } = useForm<LoginValues>({ resolver: zodResolver(loginSchema) });
 
   function onSubmit(values: LoginValues) {
-    login.mutate(values, {
-      onSuccess: () => {
-        toast.success("เข้าสู่ระบบสำเร็จ");
-        router.push("/");
-      },
-      onError: (error) => toast.error(describeAuthError(error).message),
-    });
+    // TODO: connect to the login API (not connected yet)
+    console.log("login", values);
   }
 
   return (
@@ -52,10 +42,11 @@ export function LoginForm() {
       </FormSection>
       <Button
         type="submit"
-        disabled={login.isPending}
-        className="h-11 w-full bg-lotus-pink text-base font-bold text-deep-ocean hover:bg-lotus-pink/90"
+        className={pixelButtonClass}
       >
-        {login.isPending ? "กำลังเข้าสู่ระบบ..." : "เข้าสู่ระบบ"}
+        <Star className="size-[18px]" strokeWidth={2} aria-hidden />
+        <span className="mx-3">เข้าสู่ระบบ</span>
+        <Star className="size-[18px]" strokeWidth={2} aria-hidden />
       </Button>
     </form>
   );
