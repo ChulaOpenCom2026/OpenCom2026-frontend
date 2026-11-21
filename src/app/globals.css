@@ -16,13 +16,15 @@
   --color-azure-blue: #2868c6;
   --color-morning-blue: #699be2;
   --color-blush-dawn: #fde6e2;
+  /* Pixel button bevel (Figma Button/Filled/Pink) */
+  --color-lotus-pink-shadow: #e0678a;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-plex-thai), system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), var(--font-plex-thai), ui-monospace, monospace;
   --font-heading: var(--font-sans);
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);

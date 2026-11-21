@@ -1,50 +1,31 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useRouter } from "next/navigation";
+import { Star } from "lucide-react";
 import { Controller, useForm } from "react-hook-form";
-import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import { describeAuthError } from "../auth-messages";
-import { useRegister } from "../hooks/use-auth-mutations";
 import {
   EDUCATION_LEVEL_OPTIONS,
   REGION_OPTIONS,
   TITLE_OPTIONS,
 } from "../schemas/options";
 import { registerSchema, type RegisterValues } from "../schemas/register.schema";
-import { FormSection } from "./field-shell";
+import { FormSection, pixelButtonClass } from "./field-shell";
+import { SchoolField } from "./school-field";
 import { SelectField } from "./select-field";
 import { TextField } from "./text-field";
 
 export function RegisterForm() {
-  const router = useRouter();
-  const registerUser = useRegister();
   const {
     register,
     control,
     handleSubmit,
-    setError,
     formState: { errors },
   } = useForm<RegisterValues>({ resolver: zodResolver(registerSchema) });
 
   function onSubmit(values: RegisterValues) {
-    // TODO: OTP verification step (not implemented in the backend yet)
-    registerUser.mutate(values, {
-      onSuccess: (result) => {
-        if ("requires_email_confirmation" in result) {
-          toast.success("ลงทะเบียนสำเร็จ กรุณายืนยันอีเมลก่อนเข้าสู่ระบบ");
-          return;
-        }
-        toast.success("ลงทะเบียนสำเร็จ");
-        router.push("/");
-      },
-      onError: (error) => {
-        const { message, field } = describeAuthError(error);
-        if (field) setError(field, { message });
-        toast.error(message);
-      },
-    });
+    // TODO: connect to the register API (not connected yet)
+    console.log("register", values);
   }
 
   return (
@@ -129,11 +110,19 @@ export function RegisterForm() {
             />
           )}
         />
-        <TextField
-          label="School"
-          placeholder="ชื่อโรงเรียน"
-          error={errors.school}
-          {...register("school")}
+        <Controller
+          control={control}
+          name="school"
+          render={({ field }) => (
+            <SchoolField
+              name="school"
+              label="School"
+              placeholder="พิมพ์ค้นหาชื่อโรงเรียน"
+              value={field.value}
+              onChange={field.onChange}
+              error={errors.school}
+            />
+          )}
         />
         <Controller
           control={control}
@@ -174,10 +163,11 @@ export function RegisterForm() {
 
       <Button
         type="submit"
-        disabled={registerUser.isPending}
-        className="h-11 w-full bg-lotus-pink text-base font-bold text-deep-ocean hover:bg-lotus-pink/90"
+        className={pixelButtonClass}
       >
-        {registerUser.isPending ? "กำลังลงทะเบียน..." : "ลงทะเบียน"}
+        <Star className="size-[18px]" strokeWidth={2} aria-hidden />
+        <span className="mx-3">ลงทะเบียน</span>
+        <Star className="size-[18px]" strokeWidth={2} aria-hidden />
       </Button>
     </form>
   );
