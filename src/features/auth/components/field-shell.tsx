@@ -43,5 +43,11 @@ export const pixelButtonClass =
   "shadow-[-4px_0_0_0_var(--color-deep-ocean),4px_0_0_0_var(--color-deep-ocean),0_-4px_0_0_var(--color-deep-ocean),0_4px_0_0_var(--color-deep-ocean),inset_0_-8px_0_0_var(--color-lotus-pink-shadow),inset_-8px_0_0_0_var(--color-lotus-pink-shadow)] " +
   "transition-transform hover:bg-lotus-pink hover:brightness-105 active:translate-y-0.5 active:shadow-[-4px_0_0_0_var(--color-deep-ocean),4px_0_0_0_var(--color-deep-ocean),0_-4px_0_0_var(--color-deep-ocean),0_4px_0_0_var(--color-deep-ocean),inset_0_-4px_0_0_var(--color-lotus-pink-shadow),inset_-4px_0_0_0_var(--color-lotus-pink-shadow)]";
 
+// Pixel-style outline button (Figma "Style=Outline, Color=Pink"): pink outline + pink bevel on white
+export const pixelOutlineButtonClass =
+  "mx-1 h-14 w-[calc(100%-8px)] rounded-none border-0 bg-white text-base font-bold text-lotus-pink-shadow " +
+  "shadow-[-4px_0_0_0_var(--color-lotus-pink),4px_0_0_0_var(--color-lotus-pink),0_-4px_0_0_var(--color-lotus-pink),0_4px_0_0_var(--color-lotus-pink),inset_-6px_0_0_0_var(--color-lotus-pink)] " +
+  "transition-transform hover:bg-blush-dawn hover:text-lotus-pink-shadow active:translate-y-0.5";
+
 export const inputClass =
   "h-10 border-transparent bg-deep-midnight px-3 text-white placeholder:text-dreamy-sky/50 dark:bg-deep-midnight";

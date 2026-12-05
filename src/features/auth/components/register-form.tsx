@@ -2,6 +2,7 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Star } from "lucide-react";
+import { useRouter } from "next/navigation";
 import { Controller, useForm } from "react-hook-form";
 import { Button } from "@/components/ui/button";
 import {
@@ -16,6 +17,7 @@ import { SelectField } from "./select-field";
 import { TextField } from "./text-field";
 
 export function RegisterForm() {
+  const router = useRouter();
   const {
     register,
     control,
@@ -26,6 +28,7 @@ export function RegisterForm() {
   function onSubmit(values: RegisterValues) {
     // TODO: connect to the register API (not connected yet)
     console.log("register", values);
+    router.push(`/verify-email?email=${encodeURIComponent(values.email)}`);
   }
 
   return (
