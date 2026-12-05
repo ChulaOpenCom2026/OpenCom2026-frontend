@@ -2,6 +2,7 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Star } from "lucide-react";
+import { useRouter } from "next/navigation";
 import { Controller, useForm } from "react-hook-form";
 import { Button } from "@/components/ui/button";
 import {
@@ -12,10 +13,12 @@ import {
 import { registerSchema, type RegisterValues } from "../schemas/register.schema";
 import { FormSection, pixelButtonClass } from "./field-shell";
 import { SchoolField } from "./school-field";
+import { setPendingEmail, startResendCooldown } from "../pending-email";
 import { SelectField } from "./select-field";
 import { TextField } from "./text-field";
 
 export function RegisterForm() {
+  const router = useRouter();
   const {
     register,
     control,
@@ -26,6 +29,10 @@ export function RegisterForm() {
   function onSubmit(values: RegisterValues) {
     // TODO: connect to the register API (not connected yet)
     console.log("register", values);
+    // The confirmation mail was just sent, so the resend cooldown starts now.
+    setPendingEmail(values.email);
+    startResendCooldown();
+    router.push("/auth/verify-email");
   }
 
   return (
