@@ -70,7 +70,6 @@ export function ChangeEmailForm({ currentEmail, onChanged, onCancel }: ChangeEma
             type="password"
             autoComplete="current-password"
             placeholder="รหัสผ่านที่ใช้ลงทะเบียน"
-            hint="อย่างน้อย 8 ตัวอักษร"
             error={errors.password}
             {...register("password")}
           />

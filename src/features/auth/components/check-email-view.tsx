@@ -1,28 +1,26 @@
 "use client";
 
 import { useMutation } from "@tanstack/react-query";
-import { useSearchParams } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { resendConfirmationEmail } from "../api/email-verification.api";
+import {
+  getPendingEmail,
+  getResendRemainingSeconds,
+  setPendingEmail,
+  startResendCooldown,
+  subscribePendingEmail,
+} from "../pending-email";
 import { ChangeEmailForm } from "./change-email-form";
 import { pixelButtonClass, pixelOutlineButtonClass } from "./field-shell";
 
-const RESEND_COOLDOWN_S = 60;
 const LINK_EXPIRES_MIN = 15;
 
 export function CheckEmailView() {
-  const searchParams = useSearchParams();
-  const [email, setEmail] = useState(searchParams.get("email") ?? "");
+  const email = useSyncExternalStore(subscribePendingEmail, getPendingEmail, () => "");
+  const cooldown = useSyncExternalStore(subscribePendingEmail, getResendRemainingSeconds, () => 0);
   const [mode, setMode] = useState<"check" | "change">("check");
-  const [cooldown, setCooldown] = useState(0);
-
-  useEffect(() => {
-    if (cooldown <= 0) return;
-    const id = setTimeout(() => setCooldown((s) => s - 1), 1000);
-    return () => clearTimeout(id);
-  }, [cooldown]);
 
   const resend = useMutation({ mutationFn: resendConfirmationEmail });
 
@@ -30,18 +28,16 @@ export function CheckEmailView() {
     resend.mutate(email, {
       onSuccess: () => {
         toast.success("ส่งอีเมลยืนยันใหม่แล้ว");
-        setCooldown(RESEND_COOLDOWN_S);
+        startResendCooldown();
       },
       onError: () => toast.error("ส่งอีเมลไม่สำเร็จ กรุณาลองใหม่อีกครั้ง"),
     });
   }
 
   function handleEmailChanged(newEmail: string) {
-    setEmail(newEmail);
+    setPendingEmail(newEmail);
+    startResendCooldown();
     setMode("check");
-    setCooldown(RESEND_COOLDOWN_S);
-    // Keep the URL in sync so a refresh still shows the new address.
-    window.history.replaceState(null, "", `?email=${encodeURIComponent(newEmail)}`);
   }
 
   if (mode === "change") {
