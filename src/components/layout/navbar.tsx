@@ -118,7 +118,7 @@ function NavigationBarView({ activePage, onPageChange, className }: NavigationBa
         {NAV_ITEMS.map((item) => {
           const isActive = activePage === item.page;
           const tabClassName = cn(
-            "inline-flex shrink-0 cursor-pointer items-center rounded-full border-2 border-solid p-2 transition-[background-color,border-color,transform,filter] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lotus-pink motion-reduce:transition-none",
+            "relative inline-flex shrink-0 cursor-pointer items-center rounded-full before:absolute before:-inset-[3px] before:content-[''] border-2 border-solid p-2 transition-[background-color,border-color,transform,filter] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lotus-pink motion-reduce:transition-none",
             isActive
               ? "border-lotus-pink bg-blush-dawn"
               : "border-dreamy-sky bg-twilight-indigo hover:brightness-110"
@@ -292,12 +292,17 @@ function FloatingNavbarContent() {
   const activePage = resolvePageFromPathname(pathname);
 
   return (
-    <div className="pointer-events-none fixed inset-x-0 bottom-6 z-50 flex justify-center px-2">
-      <NavigationBarView
-        activePage={activePage}
-        className="pointer-events-auto origin-bottom max-[400px]:scale-[0.94]"
-      />
-    </div>
+    <>
+      {/* Reserve the space the fixed bar covers (80px bar + 24px offset) so page content can scroll clear of it */}
+      <div aria-hidden="true" className="h-28 shrink-0" />
+      <div className="pointer-events-none fixed inset-x-0 bottom-6 z-50 flex justify-center px-2">
+        {/* The bar is 386px wide; scale steps keep it inside 400 / 374 / 349px and narrower viewports */}
+        <NavigationBarView
+          activePage={activePage}
+          className="pointer-events-auto origin-bottom max-[400px]:scale-[0.94] max-[374px]:scale-[0.9] max-[349px]:scale-[0.8]"
+        />
+      </div>
+    </>
   );
 }
 
