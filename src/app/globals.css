@@ -18,12 +18,14 @@
   --color-blush-dawn: #fde6e2;
   /* Pixel button bevel (Figma Button/Filled/Pink) */
   --color-lotus-pink-shadow: #e0678a;
+  --color-deep-coral: #c24a70;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --font-sans: var(--font-plex-thai), system-ui, sans-serif;
+  --font-display: var(--font-baloo-2), var(--font-plex-thai), system-ui, sans-serif;
   --font-mono: var(--font-jetbrains-mono), var(--font-plex-thai), ui-monospace, monospace;
   --font-heading: var(--font-sans);
   --color-sidebar-ring: var(--sidebar-ring);
@@ -160,5 +162,88 @@
   }
   100% {
     transform: scaleY(1);
+  }
+}
+
+@keyframes qa-card-enter {
+  0% {
+    opacity: 0;
+    transform: translateY(10px) scale(0.985);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes qa-content-fade-up {
+  0% {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes qa-number-pop {
+  0% {
+    opacity: 0;
+    transform: scale(0.84);
+  }
+  65% {
+    opacity: 1;
+    transform: scale(1.04);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes qa-icon-pop {
+  0% {
+    opacity: 0;
+    transform: scale(0.6) rotate(-8deg);
+  }
+  65% {
+    opacity: 1;
+    transform: scale(1.08) rotate(2deg);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) rotate(0deg);
+  }
+}
+
+@keyframes qa-icon-wobble {
+  0% {
+    opacity: 0;
+    transform: scale(0.78) rotate(0deg);
+  }
+  30% {
+    opacity: 1;
+    transform: scale(1.04) rotate(-5deg);
+  }
+  55% {
+    transform: scale(1.02) rotate(4deg);
+  }
+  78% {
+    transform: scale(1) rotate(-2deg);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) rotate(0deg);
+  }
+}
+
+@keyframes qa-urgent-pulse {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.03);
   }
 }
