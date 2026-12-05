@@ -7,6 +7,7 @@ export const TITLE_OPTIONS = [
   { value: "นางสาว", label: "นางสาว" },
   { value: "เด็กชาย", label: "เด็กชาย" },
   { value: "เด็กหญิง", label: "เด็กหญิง" },
+  { value: "อื่นๆ", label: "อื่น ๆ" },
 ] as const satisfies readonly Option[];
 
 export const EDUCATION_LEVEL_OPTIONS = [

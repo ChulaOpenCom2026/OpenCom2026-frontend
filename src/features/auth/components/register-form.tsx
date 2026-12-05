@@ -4,7 +4,10 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { Star } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { Controller, useForm } from "react-hook-form";
+import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import { ApiError } from "@/lib/api";
+import { useLogin, useRegister } from "../hooks/use-auth";
 import {
   EDUCATION_LEVEL_OPTIONS,
   REGION_OPTIONS,
@@ -13,26 +16,89 @@ import {
 import { registerSchema, type RegisterValues } from "../schemas/register.schema";
 import { FormSection, pixelButtonClass } from "./field-shell";
 import { SchoolField } from "./school-field";
-import { setPendingEmail, startResendCooldown } from "../pending-email";
 import { SelectField } from "./select-field";
 import { TextField } from "./text-field";
 
-export function RegisterForm() {
+type RegisterFormProps = {
+  onSwitchToLogin?: () => void;
+};
+
+type ConflictMapping = {
+  field?: keyof RegisterValues;
+  message: string;
+};
+
+function mapConflictError(rawMessage: string): ConflictMapping {
+  const lower = rawMessage.toLowerCase();
+  if (lower.includes("username")) {
+    return { field: "username", message: "Username นี้ถูกใช้งานแล้ว" };
+  }
+  if (lower.includes("email")) {
+    return { field: "email", message: "อีเมลนี้ถูกใช้งานแล้ว" };
+  }
+  if (lower.includes("phone")) {
+    return { field: "phone", message: "เบอร์โทรศัพท์นี้ถูกใช้งานแล้ว" };
+  }
+  if (lower.includes("full name")) {
+    return { field: "firstName", message: "ชื่อ-นามสกุลนี้ถูกลงทะเบียนแล้ว" };
+  }
+  return { message: "ข้อมูลบางส่วนถูกใช้งานแล้ว" };
+}
+
+export function RegisterForm({ onSwitchToLogin }: RegisterFormProps) {
   const router = useRouter();
+  const registerMutation = useRegister();
+  const loginMutation = useLogin();
+  const isSubmitting = registerMutation.isPending || loginMutation.isPending;
+
   const {
     register,
     control,
     handleSubmit,
+    setError,
+    setFocus,
     formState: { errors },
   } = useForm<RegisterValues>({ resolver: zodResolver(registerSchema) });
 
-  function onSubmit(values: RegisterValues) {
-    // TODO: connect to the register API (not connected yet)
-    console.log("register", values);
-    // The confirmation mail was just sent, so the resend cooldown starts now.
-    setPendingEmail(values.email);
-    startResendCooldown();
-    router.push("/auth/verify-email");
+  async function onSubmit(values: RegisterValues) {
+    try {
+      await registerMutation.mutateAsync(values);
+    } catch (error) {
+      if (error instanceof ApiError) {
+        if (error.status === 409) {
+          const mapped = mapConflictError(error.message);
+          if (mapped.field) {
+            setError(mapped.field, { message: mapped.message });
+            setFocus(mapped.field);
+          }
+          toast.error(mapped.message);
+          return;
+        }
+        if (error.status === 429) {
+          toast.error("ทำรายการบ่อยเกินไป กรุณารอสักครู่แล้วลองใหม่");
+          return;
+        }
+        toast.error(error.message);
+        return;
+      }
+
+      toast.error("ลงทะเบียนไม่สำเร็จ กรุณาลองใหม่อีกครั้ง");
+      return;
+    }
+
+    // Backend confirms the email immediately on registration; sign in to establish the session cookie.
+    try {
+      await loginMutation.mutateAsync({
+        username: values.username,
+        password: values.password,
+      });
+      toast.success("ลงทะเบียนสำเร็จ");
+      router.push("/");
+      router.refresh();
+    } catch {
+      toast.success("ลงทะเบียนสำเร็จ กรุณาเข้าสู่ระบบ");
+      onSwitchToLogin?.();
+    }
   }
 
   return (
@@ -168,12 +234,9 @@ export function RegisterForm() {
         />
       </FormSection>
 
-      <Button
-        type="submit"
-        className={pixelButtonClass}
-      >
+      <Button type="submit" disabled={isSubmitting} className={pixelButtonClass}>
         <Star className="size-[18px]" strokeWidth={2} aria-hidden />
-        <span className="mx-3">ลงทะเบียน</span>
+        <span className="mx-3">{isSubmitting ? "กำลังลงทะเบียน..." : "ลงทะเบียน"}</span>
         <Star className="size-[18px]" strokeWidth={2} aria-hidden />
       </Button>
     </form>
