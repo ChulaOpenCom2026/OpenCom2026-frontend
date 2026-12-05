@@ -144,3 +144,21 @@
     @apply font-sans;
   }
 }
+
+@keyframes navbar-propeller-spin {
+  0% {
+    transform: scaleY(1);
+  }
+  25% {
+    transform: scaleY(0.2);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+  75% {
+    transform: scaleY(0.35);
+  }
+  100% {
+    transform: scaleY(1);
+  }
+}
