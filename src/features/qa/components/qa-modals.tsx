@@ -4,16 +4,16 @@ import { Dialog as DialogPrimitive } from "@base-ui/react/dialog";
 import Image from "next/image";
 import { QaPixelButton } from "./pixel-button";
 
-const MODAL_BACKDROP_CLASS =
+export const MODAL_BACKDROP_CLASS =
   "fixed inset-0 z-50 bg-deep-midnight/60 backdrop-blur-[3px] " +
   "transition-[opacity,backdrop-filter] duration-250 ease-out " +
   "data-[starting-style]:opacity-0 data-[ending-style]:opacity-0 data-[ending-style]:duration-180 " +
   "motion-reduce:transition-none";
 
-const MODAL_VIEWPORT_CLASS =
+export const MODAL_VIEWPORT_CLASS =
   "fixed inset-0 z-50 flex items-center justify-center p-6 pointer-events-none";
 
-const MODAL_WINDOW_CLASS =
+export const MODAL_WINDOW_CLASS =
   "pointer-events-auto relative flex w-full max-w-[354px] flex-col gap-2 bg-azure-blue p-3 outline-none " +
   "border-t-4 border-l-4 border-t-morning-blue border-l-morning-blue " +
   "border-b-4 border-r-4 border-b-twilight-indigo border-r-twilight-indigo " +
