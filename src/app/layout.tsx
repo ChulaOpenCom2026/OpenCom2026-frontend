@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Baloo_2, IBM_Plex_Sans_Thai, JetBrains_Mono } from "next/font/google";
+import { Analytics } from "@vercel/analytics/next";
 import "./globals.css";
 import { Navbar } from "@/components/layout/navbar";
 import Providers from "./providers";
@@ -44,6 +45,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           {children}
           <Navbar />
         </Providers>
+        <Analytics />
       </body>
     </html>
   );
