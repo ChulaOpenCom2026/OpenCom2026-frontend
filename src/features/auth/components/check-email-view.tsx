@@ -1,13 +1,16 @@
 "use client";
 
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
-import { useSyncExternalStore } from "react";
+import { useEffect, useRef, useSyncExternalStore } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { ApiError } from "@/lib/api";
-import { resendConfirmationEmail } from "../api/email-verification.api";
+import {
+  getEmailVerificationStatus,
+  resendConfirmationEmail,
+} from "../api/email-verification.api";
 import {
   clearPendingEmail,
   getPendingEmail,
@@ -22,6 +25,7 @@ import {
 } from "./field-shell";
 
 const LINK_EXPIRES_MIN = 15;
+const VERIFICATION_POLL_INTERVAL_MS = 4000;
 
 function formatCooldown(seconds: number): string {
   const mins = Math.floor(seconds / 60);
@@ -33,6 +37,30 @@ export function CheckEmailView() {
   const router = useRouter();
   const email = useSyncExternalStore(subscribePendingEmail, getPendingEmail, () => "");
   const cooldown = useSyncExternalStore(subscribePendingEmail, getResendRemainingSeconds, () => 0);
+  const hasRedirectedRef = useRef(false);
+
+  const normalizedEmail = email.trim().toLowerCase();
+
+  const verificationStatus = useQuery({
+    queryKey: ["auth", "verification-status", normalizedEmail],
+    queryFn: ({ signal }) => getEmailVerificationStatus(normalizedEmail, signal),
+    enabled: Boolean(normalizedEmail),
+    refetchInterval: (query) =>
+      query.state.data?.confirmed ? false : VERIFICATION_POLL_INTERVAL_MS,
+    refetchIntervalInBackground: false,
+    refetchOnWindowFocus: true,
+    staleTime: 0,
+    gcTime: 0,
+    retry: false,
+  });
+
+  useEffect(() => {
+    if (!verificationStatus.data?.confirmed || hasRedirectedRef.current) return;
+    hasRedirectedRef.current = true;
+    clearPendingEmail();
+    toast.success("ยืนยันอีเมลสำเร็จแล้ว กรุณาเข้าสู่ระบบ");
+    router.replace("/auth?tab=login");
+  }, [verificationStatus.data?.confirmed, router]);
 
   const resend = useMutation({ mutationFn: resendConfirmationEmail });
 
@@ -45,9 +73,11 @@ export function CheckEmailView() {
       onError: (error) => {
         if (error instanceof ApiError) {
           if (error.status === 409) {
+            if (hasRedirectedRef.current) return;
+            hasRedirectedRef.current = true;
             toast.info("อีเมลนี้ได้รับการยืนยันแล้ว กรุณาเข้าสู่ระบบ");
             clearPendingEmail();
-            router.push("/auth?tab=login");
+            router.replace("/auth?tab=login");
             return;
           }
           if (error.status === 404) {
