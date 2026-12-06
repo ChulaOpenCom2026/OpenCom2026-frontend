@@ -20,7 +20,10 @@ export const registerSchema = z.object({
   nickname: z.string().trim().min(1, "กรุณากรอกชื่อเล่น"),
   // education
   educationLevel: z.enum(EDUCATION_LEVEL_VALUES, "กรุณาเลือกระดับการศึกษา"),
-  school: z.string().trim().min(1, "กรุณาเลือกโรงเรียน"),
+  school: z
+    .string({ error: "กรุณาเลือกโรงเรียน" })
+    .trim()
+    .min(1, "กรุณาเลือกโรงเรียน"),
   region: z.enum(REGION_VALUES, "กรุณาเลือกภูมิภาค"),
   // contact
   phone,

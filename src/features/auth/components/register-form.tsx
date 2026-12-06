@@ -1,7 +1,6 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Star } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { Controller, useForm } from "react-hook-form";
 import { toast } from "sonner";
@@ -57,8 +56,13 @@ export function RegisterForm({ onSwitchToLogin }: RegisterFormProps) {
     handleSubmit,
     setError,
     setFocus,
+    setValue,
     formState: { errors },
   } = useForm<RegisterValues>({ resolver: zodResolver(registerSchema) });
+
+  function clearField(field: keyof RegisterValues) {
+    setValue(field, "" as never, { shouldValidate: true, shouldDirty: true });
+  }
 
   async function onSubmit(values: RegisterValues) {
     try {
@@ -102,142 +106,176 @@ export function RegisterForm({ onSwitchToLogin }: RegisterFormProps) {
   }
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} noValidate className="flex flex-col gap-8">
-      <FormSection title="บัญชี">
-        <TextField
-          label="Email"
-          type="email"
-          autoComplete="email"
-          placeholder="opencomm@cu.com"
-          error={errors.email}
-          {...register("email")}
-        />
-        <TextField
-          label="Username"
-          autoComplete="username"
-          placeholder="OpenComm67"
-          error={errors.username}
-          {...register("username")}
-        />
-        <TextField
-          label="Password"
-          type="password"
-          autoComplete="new-password"
-          placeholder="อย่างน้อย 8 ตัวอักษร"
-          error={errors.password}
-          {...register("password")}
-        />
-      </FormSection>
+    <form onSubmit={handleSubmit(onSubmit)} noValidate className="flex flex-col gap-10 pb-6">
+      <div className="flex flex-col gap-8">
+        <FormSection title="บัญชี" delayMs={0}>
+          <TextField
+            number="01"
+            label="email:"
+            typeAnnotation="string ="
+            type="email"
+            autoComplete="email"
+            placeholder="opencomm@cu.com"
+            error={errors.email}
+            onClear={() => clearField("email")}
+            {...register("email")}
+          />
+          <TextField
+            number="02"
+            label="username:"
+            typeAnnotation="string ="
+            autoComplete="username"
+            placeholder="OpenComm67"
+            helper="// ภาษาอังกฤษและตัวเลข 4-20 ตัว"
+            error={errors.username}
+            onClear={() => clearField("username")}
+            {...register("username")}
+          />
+          <TextField
+            number="03"
+            label="password:"
+            typeAnnotation="string ="
+            type="password"
+            autoComplete="new-password"
+            placeholder="••••••••"
+            helper="// อย่างน้อย 8 ตัวอักษร"
+            error={errors.password}
+            {...register("password")}
+          />
+        </FormSection>
 
-      <FormSection title="ข้อมูลส่วนตัว">
-        <Controller
-          control={control}
-          name="title"
-          render={({ field }) => (
-            <SelectField
-              name="title"
-              label="Title"
-              placeholder="เลือกคำนำหน้า"
-              options={TITLE_OPTIONS}
-              value={field.value}
-              onChange={field.onChange}
-              error={errors.title}
-            />
-          )}
-        />
-        <TextField
-          label="First Name"
-          autoComplete="given-name"
-          placeholder="ชื่อจริง"
-          error={errors.firstName}
-          {...register("firstName")}
-        />
-        <TextField
-          label="Last Name"
-          autoComplete="family-name"
-          placeholder="นามสกุล"
-          error={errors.lastName}
-          {...register("lastName")}
-        />
-        <TextField
-          label="Nickname"
-          placeholder="ชื่อเล่น"
-          error={errors.nickname}
-          {...register("nickname")}
-        />
-      </FormSection>
+        <FormSection title="ข้อมูลส่วนตัว" subtitle="(กรอกเป็นภาษาไทย)" delayMs={60}>
+          <Controller
+            control={control}
+            name="title"
+            render={({ field }) => (
+              <SelectField
+                number="04"
+                name="title"
+                label="prefix:"
+                typeAnnotation="PrefixType ="
+                placeholder="เลือกคำนำหน้า"
+                options={TITLE_OPTIONS}
+                value={field.value}
+                onChange={field.onChange}
+                error={errors.title}
+              />
+            )}
+          />
+          <TextField
+            number="05"
+            label="firstName:"
+            typeAnnotation="string ="
+            autoComplete="given-name"
+            placeholder="สมชาย"
+            error={errors.firstName}
+            onClear={() => clearField("firstName")}
+            {...register("firstName")}
+          />
+          <TextField
+            number="06"
+            label="lastName:"
+            typeAnnotation="string ="
+            autoComplete="family-name"
+            placeholder="ใจดี"
+            error={errors.lastName}
+            onClear={() => clearField("lastName")}
+            {...register("lastName")}
+          />
+          <TextField
+            number="07"
+            label="nickname:"
+            typeAnnotation="string ="
+            placeholder="โอเพนคอม"
+            error={errors.nickname}
+            onClear={() => clearField("nickname")}
+            {...register("nickname")}
+          />
+        </FormSection>
 
-      <FormSection title="การศึกษา">
-        <Controller
-          control={control}
-          name="educationLevel"
-          render={({ field }) => (
-            <SelectField
-              name="educationLevel"
-              label="Education-Level"
-              placeholder="เลือกระดับการศึกษา"
-              options={EDUCATION_LEVEL_OPTIONS}
-              value={field.value}
-              onChange={field.onChange}
-              error={errors.educationLevel}
-            />
-          )}
-        />
-        <Controller
-          control={control}
-          name="school"
-          render={({ field }) => (
-            <SchoolField
-              name="school"
-              label="School"
-              placeholder="พิมพ์ค้นหาชื่อโรงเรียน"
-              value={field.value}
-              onChange={field.onChange}
-              error={errors.school}
-            />
-          )}
-        />
-        <Controller
-          control={control}
-          name="region"
-          render={({ field }) => (
-            <SelectField
-              name="region"
-              label="Region"
-              placeholder="เลือกภูมิภาค"
-              options={REGION_OPTIONS}
-              value={field.value}
-              onChange={field.onChange}
-              error={errors.region}
-            />
-          )}
-        />
-      </FormSection>
+        <FormSection title="การศึกษา" delayMs={120}>
+          <Controller
+            control={control}
+            name="educationLevel"
+            render={({ field }) => (
+              <SelectField
+                number="08"
+                name="educationLevel"
+                label="grade:"
+                typeAnnotation="GradeType ="
+                placeholder="เลือกระดับชั้น"
+                options={EDUCATION_LEVEL_OPTIONS}
+                value={field.value}
+                onChange={field.onChange}
+                error={errors.educationLevel}
+              />
+            )}
+          />
+          <Controller
+            control={control}
+            name="school"
+            render={({ field }) => (
+              <SchoolField
+                number="09"
+                name="school"
+                label="school:"
+                typeAnnotation="string ="
+                placeholder="พิมพ์ค้นหาชื่อโรงเรียน"
+                value={field.value}
+                onChange={field.onChange}
+                error={errors.school}
+              />
+            )}
+          />
+          <Controller
+            control={control}
+            name="region"
+            render={({ field }) => (
+              <SelectField
+                number="10"
+                name="region"
+                label="region:"
+                typeAnnotation="RegionType ="
+                placeholder="เลือกภูมิภาค"
+                options={REGION_OPTIONS}
+                value={field.value}
+                onChange={field.onChange}
+                error={errors.region}
+              />
+            )}
+          />
+        </FormSection>
 
-      <FormSection title="ช่องทางการติดต่อ">
-        <TextField
-          label="Phone"
-          type="tel"
-          inputMode="tel"
-          autoComplete="tel"
-          placeholder="0671234589"
-          error={errors.phone}
-          {...register("phone")}
-        />
-        <TextField
-          label="EmergencyTel"
-          type="tel"
-          inputMode="tel"
-          placeholder="0871234589"
-          error={errors.emergencyTel}
-          {...register("emergencyTel")}
-        />
-      </FormSection>
+        <FormSection title="ช่องทางการติดต่อ" delayMs={180}>
+          <TextField
+            number="11"
+            label="phone:"
+            typeAnnotation="TelString ="
+            type="tel"
+            inputMode="tel"
+            autoComplete="tel"
+            placeholder="0671234589"
+            error={errors.phone}
+            onClear={() => clearField("phone")}
+            {...register("phone")}
+          />
+          <TextField
+            number="12"
+            label="emergencyTel:"
+            typeAnnotation="TelString ="
+            type="tel"
+            inputMode="tel"
+            placeholder="0671234589"
+            helper="// เบอร์ฉุกเฉินที่สามารถติดต่อได้"
+            error={errors.emergencyTel}
+            onClear={() => clearField("emergencyTel")}
+            {...register("emergencyTel")}
+          />
+        </FormSection>
+      </div>
 
       <Button type="submit" disabled={isSubmitting} className={pixelButtonClass}>
-        <Star className="size-[18px]" strokeWidth={2} aria-hidden />
-        <span className="mx-3">{isSubmitting ? "กำลังลงทะเบียน..." : "ลงทะเบียน"}</span>
-        <Star className="size-[18px]" strokeWidth={2} aria-hidden />
+        {isSubmitting ? "กำลังลงทะเบียน..." : "ลงทะเบียน"}
       </Button>
     </form>
   );

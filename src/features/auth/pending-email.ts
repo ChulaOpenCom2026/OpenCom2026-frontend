@@ -38,6 +38,16 @@ export function setPendingEmail(email: string) {
   notify();
 }
 
+export function clearPendingEmail() {
+  try {
+    sessionStorage.removeItem(EMAIL_KEY);
+    sessionStorage.removeItem(RESEND_AT_KEY);
+  } catch {
+    // storage unavailable (private mode etc.)
+  }
+  notify();
+}
+
 /** Seconds until the confirmation mail can be re-sent (0 = now). */
 export function getResendRemainingSeconds(): number {
   const availableAt = Number(read(RESEND_AT_KEY));

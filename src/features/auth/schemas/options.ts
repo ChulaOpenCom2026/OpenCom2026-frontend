@@ -13,7 +13,7 @@ export const TITLE_OPTIONS = [
 export const EDUCATION_LEVEL_OPTIONS = [
   { value: "primary", label: "ประถมศึกษา" },
   { value: "lower_secondary", label: "มัธยมศึกษาตอนต้น" },
-  { value: "upper_secondary", label: "มัธยมศึกษาตอนปลาย" },
+  { value: "upper_secondary", label: "มัธยมศึกษาตอนปลาย / ปวช." },
   { value: "vocational", label: "อนุปริญญา / ปวส." },
   { value: "other", label: "อื่น ๆ" },
 ] as const satisfies readonly Option[];

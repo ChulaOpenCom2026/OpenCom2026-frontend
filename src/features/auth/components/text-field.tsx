@@ -1,44 +1,169 @@
 "use client";
 
-import type { ComponentProps } from "react";
-import { Eye, EyeOff } from "lucide-react";
-import { useState } from "react";
+import { EyeOff } from "lucide-react";
+import Image from "next/image";
+import { type ComponentProps, useCallback, useRef, useState } from "react";
 import type { FieldError } from "react-hook-form";
 import { Input } from "@/components/ui/input";
-import { FieldShell, inputClass } from "./field-shell";
+import { cn } from "@/lib/utils";
+import { FieldShell, inputBoxClass } from "./field-shell";
 
 type TextFieldProps = Omit<ComponentProps<"input">, "id"> & {
+  number: string;
   name: string;
   label: string;
-  hint?: string;
+  typeAnnotation?: string;
+  helper?: string;
   error?: FieldError;
+  onClear?: () => void;
 };
 
-export function TextField({ name, label, hint, error, type, ...props }: TextFieldProps) {
+export function TextField({
+  number,
+  name,
+  label,
+  typeAnnotation = "string =",
+  helper,
+  error,
+  type,
+  ref,
+  onChange,
+  onFocus,
+  onBlur,
+  onClear,
+  className,
+  ...props
+}: TextFieldProps) {
   const [visible, setVisible] = useState(false);
+  const [focused, setFocused] = useState(false);
+  const [hasValue, setHasValue] = useState(() => Boolean(props.value ?? props.defaultValue));
+  const inputRef = useRef<HTMLInputElement | null>(null);
+
   const isPassword = type === "password";
+  const hasError = Boolean(error);
+
+  const mergedRef = useCallback(
+    (node: HTMLInputElement | null) => {
+      inputRef.current = node;
+      if (node) {
+        setHasValue(node.value.length > 0);
+      }
+      if (typeof ref === "function") {
+        ref(node);
+      } else if (ref && "current" in ref) {
+        ref.current = node;
+      }
+    },
+    [ref],
+  );
+
+  function handleClear() {
+    const el = inputRef.current;
+    if (onClear) {
+      onClear();
+    } else if (el) {
+      const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")?.set;
+      setter?.call(el, "");
+      el.dispatchEvent(new Event("input", { bubbles: true }));
+    }
+    setHasValue(false);
+    el?.focus();
+  }
+
+  const clearIconSrc = hasError
+    ? "/images/auth/circle-x-error.svg"
+    : focused
+      ? "/images/auth/circle-x-focused.svg"
+      : "/images/auth/circle-x-default.svg";
+
+  const borderClass = hasError
+    ? "border-lotus-pink shadow-[0_0_0_3px_rgba(253,143,171,0.16)]"
+    : focused
+      ? "border-moonlit-lavender shadow-[0_0_0_3px_rgba(193,163,251,0.18)]"
+      : "border-transparent";
 
   return (
-    <FieldShell label={label} htmlFor={name} error={error?.message} hint={hint}>
-      <div className="relative">
+    <FieldShell
+      number={number}
+      label={label}
+      typeAnnotation={typeAnnotation}
+      htmlFor={name}
+      error={error?.message}
+      helper={helper}
+      focused={focused}
+      quoted
+    >
+      <div className={cn(inputBoxClass, borderClass)}>
         <Input
+          ref={mergedRef}
           id={name}
           name={name}
           type={isPassword && visible ? "text" : type}
-          aria-invalid={!!error}
-          className={inputClass}
+          aria-invalid={hasError}
+          onChange={(event) => {
+            setHasValue(event.target.value.length > 0);
+            onChange?.(event);
+          }}
+          onFocus={(event) => {
+            setFocused(true);
+            onFocus?.(event);
+          }}
+          onBlur={(event) => {
+            setFocused(false);
+            onBlur?.(event);
+          }}
+          className={cn(
+            "h-auto flex-1 rounded-none border-0 bg-transparent p-0 text-[16px] leading-[1.6] font-light text-white shadow-none placeholder:text-dreamy-sky focus-visible:border-0 focus-visible:ring-0 aria-invalid:border-0 aria-invalid:ring-0 md:text-[16px] dark:bg-transparent",
+            className,
+          )}
           {...props}
         />
-        {isPassword && (
+
+        {isPassword ? (
           <button
             type="button"
             onClick={() => setVisible((v) => !v)}
             aria-label={visible ? "ซ่อนรหัสผ่าน" : "แสดงรหัสผ่าน"}
-            className="absolute inset-y-0 right-3 text-dreamy-sky"
+            className={cn(
+              "flex size-5 shrink-0 cursor-pointer items-center justify-center transition-[color,transform] duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] hover:scale-110 active:scale-90 motion-reduce:transition-none",
+              hasError
+                ? "text-lotus-pink"
+                : focused
+                  ? "text-moonlit-lavender"
+                  : "text-dreamy-sky",
+            )}
           >
-            {visible ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
+            {visible ? (
+              <EyeOff className="size-5" strokeWidth={1.75} aria-hidden />
+            ) : (
+              <Image
+                src="/images/auth/eye.svg"
+                alt=""
+                width={20}
+                height={20}
+                unoptimized
+                className="block shrink-0"
+              />
+            )}
           </button>
-        )}
+        ) : hasValue ? (
+          <button
+            type="button"
+            onMouseDown={(event) => event.preventDefault()}
+            onClick={handleClear}
+            aria-label={`ล้าง${label}`}
+            className="flex size-5 shrink-0 animate-[auth-icon-pop_180ms_cubic-bezier(0.22,1,0.36,1)_both] cursor-pointer items-center justify-center transition-transform duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] hover:scale-110 active:scale-90 motion-reduce:animate-none motion-reduce:transition-none"
+          >
+            <Image
+              src={clearIconSrc}
+              alt=""
+              width={20}
+              height={20}
+              unoptimized
+              className="block shrink-0"
+            />
+          </button>
+        ) : null}
       </div>
     </FieldShell>
   );

@@ -1,7 +1,6 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Star } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
@@ -29,6 +28,7 @@ export function LoginForm() {
     register,
     handleSubmit,
     setError,
+    setValue,
     clearErrors,
     formState: { errors },
   } = useForm<LoginValues>({ resolver: zodResolver(loginSchema) });
@@ -50,36 +50,45 @@ export function LoginForm() {
   }
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} noValidate className="flex flex-col gap-8">
-      <FormSection title="บัญชี">
-        <TextField
-          label=""
-          type="text"
-          autoComplete="username"
-          placeholder="Username"
-          error={errors.username}
-          {...register("username")}
-        />
-        <TextField
-          label=""
-          type="password"
-          autoComplete="current-password"
-          placeholder="Password"
-          error={errors.password}
-          {...register("password")}
-        />
-      </FormSection>
+    <form onSubmit={handleSubmit(onSubmit)} noValidate className="flex flex-col gap-16 pb-6">
+      <div className="flex flex-col gap-4">
+        <FormSection title="บัญชี">
+          <TextField
+            number="01"
+            label="username:"
+            typeAnnotation="string ="
+            type="text"
+            autoComplete="username"
+            placeholder="OpenComm67"
+            error={errors.username}
+            onClear={() => setValue("username", "", { shouldValidate: true, shouldDirty: true })}
+            {...register("username")}
+          />
+          <TextField
+            number="02"
+            label="password:"
+            typeAnnotation="string ="
+            type="password"
+            autoComplete="current-password"
+            placeholder="••••••••"
+            error={errors.password}
+            {...register("password")}
+          />
+        </FormSection>
 
-      {errors.root && (
-        <p role="alert" className="-mt-4 text-center text-sm text-lotus-pink">
-          {errors.root.message}
-        </p>
-      )}
+        {errors.root ? (
+          <p
+            key={errors.root.message}
+            role="alert"
+            className="animate-[auth-error-in_280ms_cubic-bezier(0.22,1,0.36,1)_both] pl-10 text-[12px] leading-[1.6] font-bold text-lotus-pink motion-reduce:animate-none"
+          >
+            {`// ${errors.root.message}`}
+          </p>
+        ) : null}
+      </div>
 
       <Button type="submit" disabled={login.isPending} className={pixelButtonClass}>
-        <Star className="size-[18px]" strokeWidth={2} aria-hidden />
-        <span className="mx-3">{login.isPending ? "กำลังเข้าสู่ระบบ..." : "เข้าสู่ระบบ"}</span>
-        <Star className="size-[18px]" strokeWidth={2} aria-hidden />
+        {login.isPending ? "กำลังเข้าสู่ระบบ..." : "เข้าสู่ระบบ"}
       </Button>
     </form>
   );

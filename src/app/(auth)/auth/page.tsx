@@ -2,10 +2,8 @@ import { AuthTabs } from "@/features/auth/components/auth-tabs";
 
 export default function AuthPage() {
   return (
-    <main className="min-h-screen bg-deep-ocean">
-      <div className="mx-auto w-full max-w-md">
-        {/* TODO: hero section / logo (design not final) */}
-        <div className="h-24" />
+    <main className="min-h-screen bg-gradient-to-b from-deep-ocean to-deep-midnight">
+      <div className="mx-auto flex min-h-screen w-full max-w-[402px] flex-col">
         <AuthTabs />
       </div>
     </main>

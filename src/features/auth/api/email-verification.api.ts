@@ -13,13 +13,3 @@ export async function resendConfirmationEmail(email: string): Promise<{ email: s
   await wait(MOCK_DELAY_MS);
   return { email };
 }
-
-/** Change the (unconfirmed) account email and send a new confirmation link to it. */
-export async function changeConfirmationEmail(input: {
-  currentEmail: string;
-  newEmail: string;
-  password: string;
-}): Promise<{ email: string }> {
-  await wait(MOCK_DELAY_MS);
-  return { email: input.newEmail };
-}

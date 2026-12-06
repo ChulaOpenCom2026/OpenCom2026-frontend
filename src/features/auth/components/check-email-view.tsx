@@ -1,26 +1,37 @@
 "use client";
 
 import { useMutation } from "@tanstack/react-query";
-import { useState, useSyncExternalStore } from "react";
+import Image from "next/image";
+import { useRouter } from "next/navigation";
+import { useSyncExternalStore } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { resendConfirmationEmail } from "../api/email-verification.api";
 import {
+  clearPendingEmail,
   getPendingEmail,
   getResendRemainingSeconds,
-  setPendingEmail,
   startResendCooldown,
   subscribePendingEmail,
 } from "../pending-email";
-import { ChangeEmailForm } from "./change-email-form";
-import { pixelButtonClass, pixelOutlineButtonClass } from "./field-shell";
+import {
+  pixelActionButtonClass,
+  pixelCooldownButtonClass,
+  pixelOutlineButtonClass,
+} from "./field-shell";
 
 const LINK_EXPIRES_MIN = 15;
 
+function formatCooldown(seconds: number): string {
+  const mins = Math.floor(seconds / 60);
+  const secs = seconds % 60;
+  return `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+}
+
 export function CheckEmailView() {
+  const router = useRouter();
   const email = useSyncExternalStore(subscribePendingEmail, getPendingEmail, () => "");
   const cooldown = useSyncExternalStore(subscribePendingEmail, getResendRemainingSeconds, () => 0);
-  const [mode, setMode] = useState<"check" | "change">("check");
 
   const resend = useMutation({ mutationFn: resendConfirmationEmail });
 
@@ -34,56 +45,61 @@ export function CheckEmailView() {
     });
   }
 
-  function handleEmailChanged(newEmail: string) {
-    setPendingEmail(newEmail);
-    startResendCooldown();
-    setMode("check");
+  function handleChangeEmail() {
+    clearPendingEmail();
+    router.push("/auth");
   }
 
-  if (mode === "change") {
-    return (
-      <main className="min-h-screen bg-deep-ocean">
-        <div className="mx-auto w-full max-w-md pt-24">
-          <ChangeEmailForm
-            currentEmail={email}
-            onChanged={handleEmailChanged}
-            onCancel={() => setMode("check")}
-          />
-        </div>
-      </main>
-    );
-  }
-
-  const resendDisabled = !email || resend.isPending || cooldown > 0;
+  const isCoolingDown = cooldown > 0;
+  const resendDisabled = !email || resend.isPending || isCoolingDown;
 
   return (
-    <main className="min-h-screen bg-white text-deep-ocean">
-      <div className="mx-auto flex w-full max-w-md flex-col items-center px-6 pt-20 pb-16 text-center">
-        <MailCheckIllustration />
+    <main className="flex min-h-screen items-center justify-center bg-white text-deep-ocean">
+      <div className="mx-auto flex w-full max-w-[402px] flex-col items-center gap-[72px] px-6 py-12 text-center">
+        <div className="flex w-full flex-col items-center gap-6">
+          <div className="animate-[auth-panel-enter_360ms_cubic-bezier(0.22,1,0.36,1)_both] motion-reduce:animate-none">
+            <MailSentIllustration />
+          </div>
 
-        <h1 className="mt-8 text-3xl font-bold tracking-tight text-black">Check your Email</h1>
+          <div className="flex w-full flex-col items-center gap-4 text-center text-deep-ocean">
+            <h1 className="animate-[auth-panel-enter_340ms_cubic-bezier(0.22,1,0.36,1)_80ms_both] text-[32px] leading-[1.2] font-bold tracking-[0.48px] motion-reduce:animate-none">
+              Check your Email
+            </h1>
 
-        <p className="mt-4 text-sm leading-relaxed text-twilight-indigo">
-          ทางเราได้ส่งอีเมลยืนยันไปยัง{" "}
-          <span className="font-bold text-deep-ocean">{email || "อีเมลของคุณ"}</span> แล้ว
-          <br />
-          กรุณากดลิงก์ในอีเมลภายใน {LINK_EXPIRES_MIN} นาที
-        </p>
+            <p className="animate-[auth-panel-enter_340ms_cubic-bezier(0.22,1,0.36,1)_140ms_both] text-[16px] leading-[1.6] font-light motion-reduce:animate-none">
+              ทางเราได้ส่งอีเมลยืนยันไปยัง{" "}
+              <span className="font-bold">{email || "อีเมลของคุณ"}</span> แล้ว
+              กรุณากดลิงก์ในอีเมลภายใน {LINK_EXPIRES_MIN} นาที
+            </p>
+          </div>
+        </div>
 
-        <div className="mt-16 flex w-full flex-col gap-8">
+        <div className="flex w-full animate-[auth-panel-enter_360ms_cubic-bezier(0.22,1,0.36,1)_200ms_both] flex-col gap-6 motion-reduce:animate-none">
           <Button
             type="button"
             onClick={handleResend}
             disabled={resendDisabled}
-            className={pixelButtonClass}
+            className={isCoolingDown ? pixelCooldownButtonClass : pixelActionButtonClass}
           >
-            {resend.isPending
-              ? "กำลังส่ง..."
-              : cooldown > 0
-                ? `ส่งอีเมลมาใหม่ (${cooldown} วิ)`
-                : "ส่งอีเมลมาใหม่"}
+            {isCoolingDown ? (
+              <span className="inline-flex items-center gap-2">
+                <span>ส่งอีเมลอีกครั้งได้ใน</span>
+                <span className="inline-flex items-center justify-center rounded-[4px] border border-lotus-pink bg-deep-coral px-1 text-[14px] leading-[1.6] font-bold tabular-nums text-blush-dawn">
+                  {formatCooldown(cooldown)}
+                </span>
+              </span>
+            ) : resend.isPending ? (
+              "กำลังส่ง..."
+            ) : (
+              "ส่งอีเมลมาใหม่"
+            )}
           </Button>
-          <Button type="button" onClick={() => setMode("change")} className={pixelOutlineButtonClass}>
+
+          <Button
+            type="button"
+            onClick={handleChangeEmail}
+            className={pixelOutlineButtonClass}
+          >
             เปลี่ยนอีเมล
           </Button>
         </div>
@@ -92,18 +108,174 @@ export function CheckEmailView() {
   );
 }
 
-function MailCheckIllustration() {
+/**
+ * Animated envelope illustration faithfully ported from Figma node 152:927
+ * using the 11 exported SVG layers and 2000ms CSS keyframe cohort.
+ */
+function MailSentIllustration() {
   return (
-    <svg width="140" height="116" viewBox="0 0 140 116" fill="none" aria-hidden>
-      {/* envelope back */}
-      <path d="M6 46 70 6l64 40v64H6z" fill="var(--color-dreamy-sky)" />
-      {/* letter */}
-      <rect x="30" y="14" width="80" height="62" fill="#fff" stroke="var(--color-deep-ocean)" strokeWidth="1.5" />
-      <path d="m48 44 14 14 30-32" stroke="var(--color-lotus-pink)" strokeWidth="11" strokeLinecap="round" strokeLinejoin="round" />
-      {/* envelope front */}
-      <path d="M6 46 70 84l64-38v64H6z" fill="#fff" stroke="var(--color-deep-ocean)" strokeWidth="1.5" strokeLinejoin="round" />
-      <path d="M18 92h14" stroke="var(--color-moonlit-lavender)" strokeWidth="2.5" strokeLinecap="round" />
-      <path d="M18 98h30M18 104h30" stroke="var(--color-dreamy-sky)" strokeWidth="2.5" strokeLinecap="round" />
-    </svg>
+    <div
+      aria-hidden="true"
+      className="relative h-[144px] w-[160px] shrink-0 overflow-hidden bg-white select-none"
+    >
+      {/* Open flap · blue lining (154:556) */}
+      <div
+        className="absolute top-[2.34px] left-[6.53px] h-[54.537px] w-[147.615px] animate-[auth-mail-open-flap_2s_infinite] motion-reduce:animate-none"
+        style={{ transformOrigin: "50% 96.485%" }}
+      >
+        <Image
+          src="/images/auth/mail-open-flap-lining.svg"
+          alt=""
+          fill
+          unoptimized
+          className="block max-w-none"
+        />
+      </div>
+
+      {/* Open flap outline (152:929) */}
+      <div
+        className="absolute inset-[0_0.7%_61.84%_1.05%] animate-[auth-mail-open-flap_2s_infinite] motion-reduce:animate-none"
+        style={{ transformOrigin: "50% 100%" }}
+      >
+        <Image
+          src="/images/auth/mail-open-flap-outline.svg"
+          alt=""
+          fill
+          unoptimized
+          className="block max-w-none"
+        />
+      </div>
+
+      {/* Envelope inner back (152:930) */}
+      <div className="absolute inset-[39.5%_3.66%_29.02%_4.08%]">
+        <Image
+          src="/images/auth/mail-inner-back.svg"
+          alt=""
+          fill
+          unoptimized
+          className="block max-w-none"
+        />
+      </div>
+
+      {/* Letter paper fill (152:933) */}
+      <div
+        className="absolute inset-[5.11%_21.32%_39.41%_21.84%] animate-[auth-mail-letter-rise_2s_infinite] motion-reduce:animate-none"
+        style={{ transformOrigin: "50% 50%" }}
+      >
+        <Image
+          src="/images/auth/mail-letter-fill.svg"
+          alt=""
+          fill
+          unoptimized
+          className="block max-w-none"
+        />
+      </div>
+
+      {/* Letter paper outline (152:934) */}
+      <div
+        className="absolute inset-[5.01%_21.23%_39.31%_21.75%] animate-[auth-mail-letter-rise_2s_infinite] motion-reduce:animate-none"
+        style={{ transformOrigin: "50% 50%" }}
+      >
+        <Image
+          src="/images/auth/mail-letter-outline.svg"
+          alt=""
+          fill
+          unoptimized
+          className="block max-w-none"
+        />
+      </div>
+
+      {/* Pink checkmark on letter (152:936) */}
+      <div
+        className="absolute inset-[11.33%_29.59%_52.11%_32.92%] animate-[auth-mail-letter-rise_2s_infinite] motion-reduce:animate-none"
+        style={{ transformOrigin: "50% 50%" }}
+      >
+        <Image
+          src="/images/auth/mail-checkmark.svg"
+          alt=""
+          fill
+          unoptimized
+          className="block max-w-none"
+        />
+      </div>
+
+      {/* Envelope front pocket fill (154:557) — hides inserted letter before rise */}
+      <div className="absolute top-[54.39px] left-0 h-[89.311px] w-[159.999px]">
+        <Image
+          src="/images/auth/mail-pocket-fill.svg"
+          alt=""
+          fill
+          unoptimized
+          className="block max-w-none"
+        />
+      </div>
+
+      {/* Envelope front pocket outline (152:935) */}
+      <div className="absolute inset-[37.77%_0_0.21%_0]">
+        <Image
+          src="/images/auth/mail-pocket-outline.svg"
+          alt=""
+          fill
+          unoptimized
+          className="block max-w-none"
+        />
+      </div>
+
+      {/* Decorative lavender address line (152:932) */}
+      <div className="absolute inset-[81.61%_82.93%_16.03%_6.8%]">
+        <Image
+          src="/images/auth/mail-line-purple.svg"
+          alt=""
+          fill
+          unoptimized
+          className="block max-w-none"
+        />
+      </div>
+
+      {/* Decorative sky-blue address lines (152:931, 152:937) */}
+      <div className="absolute inset-[86.68%_68.37%_10.96%_6.8%]">
+        <Image
+          src="/images/auth/mail-line-blue.svg"
+          alt=""
+          fill
+          unoptimized
+          className="block max-w-none"
+        />
+      </div>
+      <div className="absolute inset-[91.75%_68.37%_5.89%_6.8%]">
+        <Image
+          src="/images/auth/mail-line-blue.svg"
+          alt=""
+          fill
+          unoptimized
+          className="block max-w-none"
+        />
+      </div>
+
+      {/* Closing flap · hinged at envelope opening (154:558) */}
+      <div
+        className="absolute top-0 left-0 h-[54.956px] w-[160px] animate-[auth-mail-closing-flap_2s_infinite] motion-reduce:animate-none motion-reduce:opacity-0"
+        style={{ transformOrigin: "50% 100%" }}
+      >
+        <div className="absolute top-[2.34px] left-[6.53px] h-[54.537px] w-[147.615px]">
+          <Image
+            src="/images/auth/mail-open-flap-lining.svg"
+            alt=""
+            fill
+            unoptimized
+            className="block max-w-none"
+          />
+        </div>
+        <div className="absolute inset-y-0 right-[0.7%] left-[1.05%]">
+          <Image
+            src="/images/auth/mail-open-flap-outline.svg"
+            alt=""
+            fill
+            unoptimized
+            className="block max-w-none"
+          />
+        </div>
+      </div>
+    </div>
   );
 }
