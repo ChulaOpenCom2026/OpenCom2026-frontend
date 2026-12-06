@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { IN_DEVELOPMENT_PAGES } from "@/components/page/in-development-page/const";
+import { InDevelopmentPage } from "@/components/page/in-development-page/in-development-page";
 import { WorkshopPage } from "@/features/workshop/components/workshop-page";
 
 export const metadata: Metadata = {
@@ -8,5 +10,9 @@ export const metadata: Metadata = {
 };
 
 export default function WorkshopsPage() {
+  if (IN_DEVELOPMENT_PAGES.workshop) {
+    return <InDevelopmentPage page="workshop" />;
+  }
+
   return <WorkshopPage />;
 }
