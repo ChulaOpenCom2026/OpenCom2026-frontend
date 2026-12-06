@@ -7,12 +7,13 @@ export const TITLE_OPTIONS = [
   { value: "นางสาว", label: "นางสาว" },
   { value: "เด็กชาย", label: "เด็กชาย" },
   { value: "เด็กหญิง", label: "เด็กหญิง" },
+  { value: "อื่นๆ", label: "อื่น ๆ" },
 ] as const satisfies readonly Option[];
 
 export const EDUCATION_LEVEL_OPTIONS = [
   { value: "primary", label: "ประถมศึกษา" },
   { value: "lower_secondary", label: "มัธยมศึกษาตอนต้น" },
-  { value: "upper_secondary", label: "มัธยมศึกษาตอนปลาย" },
+  { value: "upper_secondary", label: "มัธยมศึกษาตอนปลาย / ปวช." },
   { value: "vocational", label: "อนุปริญญา / ปวส." },
   { value: "other", label: "อื่น ๆ" },
 ] as const satisfies readonly Option[];

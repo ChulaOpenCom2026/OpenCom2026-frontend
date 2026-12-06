@@ -1,19 +1,19 @@
-import type { EducationLevel, Region } from "@/features/auth/schemas/options";
+import type { EducationLevel, Region, Title } from "@/features/auth/schemas/options";
 
-// Mirrors UserRow in the backend (docs/api-contract.md > UserProfile).
+// Mirrors UserRow / UserProfile in the backend (src/schema/user-schema.ts).
 export interface UserProfile {
   id: string;
-  role: "user" | "admin";
-  title: string;
   username: string;
+  email: string;
+  role: "user" | "admin";
+  title: Title;
   first_name: string;
   last_name: string;
-  phone: string;
-  emergency_tel: string;
   nickname: string;
+  phone: string;
+  emergency_phone: string;
   region: Region;
   education_level: EducationLevel;
   school: string;
   created_at: string;
-  updated_at: string;
 }

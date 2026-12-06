@@ -1,8 +1,8 @@
 import { z } from "zod";
 
 export const loginSchema = z.object({
-  email: z.email("รูปแบบอีเมลไม่ถูกต้อง"),
-  password: z.string().min(8, "อย่างน้อย 8 ตัวอักษร"),
+  username: z.string().trim().min(1, "กรุณากรอก Username"),
+  password: z.string().min(1, "กรุณากรอกรหัสผ่าน"),
 });
 
 export type LoginValues = z.infer<typeof loginSchema>;

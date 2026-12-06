@@ -1,17 +1,21 @@
 "use client";
 
 import { Combobox } from "@base-ui/react/combobox";
-import { ChevronDown, Search } from "lucide-react";
+import { Search } from "lucide-react";
+import Image from "next/image";
 import { useMemo, useState } from "react";
 import type { FieldError } from "react-hook-form";
+import { cn } from "@/lib/utils";
 import { useSchools, type School } from "../hooks/use-schools";
-import { FieldShell, inputClass } from "./field-shell";
+import { FieldShell, inputBoxClass } from "./field-shell";
 
 const MAX_RESULTS = 50;
 
 type SchoolFieldProps = {
+  number: string;
   name: string;
   label: string;
+  typeAnnotation?: string;
   placeholder: string;
   value: string | undefined;
   onChange: (value: string) => void;
@@ -19,17 +23,24 @@ type SchoolFieldProps = {
 };
 
 export function SchoolField({
+  number,
   name,
   label,
+  typeAnnotation = "string =",
   placeholder,
   value,
   onChange,
   error,
 }: SchoolFieldProps) {
   const [wanted, setWanted] = useState(false);
+  const [open, setOpen] = useState(false);
+  const [focused, setFocused] = useState(false);
   const [query, setQuery] = useState("");
   const [picked, setPicked] = useState<School | null>(null);
   const { data: schools = [], isLoading, isError } = useSchools(wanted);
+
+  const isActive = open || focused;
+  const hasError = Boolean(error);
 
   // Substring match on school name or province; only render the first results
   const results = useMemo(() => {
@@ -49,9 +60,22 @@ export function SchoolField({
   }, [schools, query]);
 
   const selected = picked && picked.name === value ? picked : null;
+  const clearIconSrc = hasError
+    ? "/images/auth/circle-x-error.svg"
+    : isActive
+      ? "/images/auth/circle-x-focused.svg"
+      : "/images/auth/circle-x-default.svg";
 
   return (
-    <FieldShell label={label} htmlFor={name} error={error?.message}>
+    <FieldShell
+      number={number}
+      label={label}
+      typeAnnotation={typeAnnotation}
+      htmlFor={name}
+      error={error?.message}
+      focused={isActive}
+      quoted
+    >
       <Combobox.Root<School>
         items={results}
         filter={null}
@@ -64,50 +88,81 @@ export function SchoolField({
         itemToStringLabel={(school) => school.name}
         itemToStringValue={(school) => String(school.id)}
         isItemEqualToValue={(a, b) => a.id === b.id}
-        onOpenChange={(open) => {
-          if (open) setWanted(true);
+        onOpenChange={(nextOpen) => {
+          setOpen(nextOpen);
+          if (nextOpen) setWanted(true);
           else setQuery("");
         }}
       >
-        <Combobox.Trigger
-          id={name}
-          aria-invalid={!!error}
-          onPointerEnter={() => setWanted(true)}
-          className={`${inputClass} flex w-full items-center gap-2 rounded-lg border text-left text-sm outline-none focus-visible:ring-3 focus-visible:ring-ring/50 aria-invalid:border-destructive`}
-        >
-          <Search className="size-4 shrink-0 text-dreamy-sky" aria-hidden />
-          <span className="flex-1 truncate">
-            <Combobox.Value>
-              {(school: School | null) =>
-                school ? (
-                  school.name
-                ) : (
-                  <span className="text-dreamy-sky/50">{placeholder}</span>
-                )
-              }
-            </Combobox.Value>
-          </span>
-          <ChevronDown
-            className="size-4 shrink-0 text-dreamy-sky"
-            aria-hidden
-          />
-        </Combobox.Trigger>
+        <div className="relative w-full">
+          <Combobox.Trigger
+            id={name}
+            aria-invalid={hasError}
+            onPointerEnter={() => setWanted(true)}
+            onFocus={() => setFocused(true)}
+            onBlur={() => setFocused(false)}
+            className={cn(
+              inputBoxClass,
+              "cursor-pointer text-left text-[16px] leading-[1.6] font-light text-white outline-none",
+              selected && "pr-11",
+              hasError
+                ? "border-lotus-pink shadow-[0_0_0_3px_rgba(253,143,171,0.16)]"
+                : isActive
+                  ? "border-moonlit-lavender shadow-[0_0_0_3px_rgba(193,163,251,0.18)]"
+                  : "border-transparent",
+            )}
+          >
+            <span className="flex-1 truncate">
+              <Combobox.Value>
+                {(school: School | null) =>
+                  school ? (
+                    school.name
+                  ) : (
+                    <span className="text-dreamy-sky">{placeholder}</span>
+                  )
+                }
+              </Combobox.Value>
+            </span>
+          </Combobox.Trigger>
+
+          {selected ? (
+            <button
+              type="button"
+              onClick={() => {
+                setPicked(null);
+                onChange("");
+              }}
+              aria-label="ล้างชื่อโรงเรียน"
+              className="absolute top-1/2 right-4 flex size-5 -translate-y-1/2 animate-[auth-icon-pop_180ms_cubic-bezier(0.22,1,0.36,1)_both] cursor-pointer items-center justify-center transition-transform duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] hover:scale-110 active:scale-90 motion-reduce:animate-none motion-reduce:transition-none"
+            >
+              <Image
+                src={clearIconSrc}
+                alt=""
+                width={20}
+                height={20}
+                unoptimized
+                className="block shrink-0"
+              />
+            </button>
+          ) : null}
+        </div>
+
         <Combobox.Portal>
           <Combobox.Positioner sideOffset={4} className="isolate z-50">
-            <Combobox.Popup className="flex max-h-80 w-(--anchor-width) flex-col overflow-hidden rounded-lg bg-popover text-popover-foreground shadow-md ring-1 ring-foreground/10">
-              <div className="relative border-b border-foreground/10 p-2">
+            <Combobox.Popup className="flex max-h-80 w-(--anchor-width) origin-(--transform-origin) flex-col overflow-hidden rounded-lg bg-white text-deep-ocean shadow-lg transition-[opacity,transform] duration-180 ease-[cubic-bezier(0.22,1,0.36,1)] data-starting-style:-translate-y-1 data-starting-style:scale-95 data-starting-style:opacity-0 data-ending-style:scale-95 data-ending-style:opacity-0 motion-reduce:transition-none">
+              <div className="relative border-b border-deep-ocean/10 p-2">
                 <Search
-                  className="pointer-events-none absolute top-1/2 left-4 size-4 -translate-y-1/2 text-muted-foreground"
+                  className="pointer-events-none absolute top-1/2 left-4 size-4 -translate-y-1/2 text-morning-blue"
                   aria-hidden
                 />
                 <Combobox.Input
                   placeholder="ค้นหาชื่อโรงเรียนหรือจังหวัด"
                   autoComplete="off"
-                  className="h-9 w-full rounded-md border border-input bg-transparent pr-3 pl-8 text-sm outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
+                  className="h-9 w-full rounded-md border border-dreamy-sky/60 bg-transparent pr-3 pl-8 text-[14px] text-deep-ocean transition-colors duration-150 outline-none placeholder:text-morning-blue focus-visible:border-moonlit-lavender"
                 />
               </div>
-              <div className="min-h-0 flex-1 overflow-y-auto p-1">
-                <Combobox.Empty className="px-2 py-2 text-sm text-muted-foreground empty:hidden">
+              <div className="min-h-0 flex-1 overflow-y-auto">
+                <Combobox.Empty className="px-4 py-3 text-[14px] text-deep-ocean/60 empty:hidden">
                   {isLoading
                     ? "กำลังโหลดรายชื่อโรงเรียน..."
                     : isError
@@ -119,12 +174,10 @@ export function SchoolField({
                     <Combobox.Item
                       key={school.id}
                       value={school}
-                      className="flex cursor-default flex-col rounded-md px-2 py-1.5 text-sm outline-hidden select-none data-highlighted:bg-accent data-highlighted:text-accent-foreground"
+                      className="flex cursor-pointer flex-col px-4 py-2 text-[16px] leading-[1.4] font-light text-deep-ocean transition-colors duration-150 outline-hidden select-none data-highlighted:bg-dreamy-sky/20"
                     >
                       <span>{school.name}</span>
-                      <span className="text-xs text-muted-foreground">
-                        {school.province}
-                      </span>
+                      <span className="text-[12px] text-twilight-indigo/70">{school.province}</span>
                     </Combobox.Item>
                   )}
                 </Combobox.List>

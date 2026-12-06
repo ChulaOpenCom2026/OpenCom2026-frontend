@@ -1,31 +1,60 @@
 "use client";
 
+import { useState } from "react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { AuthHeader } from "./auth-header";
 import { LoginForm } from "./login-form";
 import { RegisterForm } from "./register-form";
 
 const triggerClass =
-  "h-11 flex-1 rounded-none rounded-t-lg font-mono text-base font-bold text-dreamy-sky/70 hover:text-white data-active:bg-twilight-indigo data-active:text-lotus-pink dark:data-active:bg-twilight-indigo";
+  "h-[44px] w-[160px] max-w-[50%] flex-none cursor-pointer rounded-none border-0 bg-deep-midnight px-6 py-3 font-sans text-[24px] leading-[1.2] font-bold tracking-[0.24px] text-white/70 shadow-none transition-[background-color,color,transform] duration-250 ease-[cubic-bezier(0.22,1,0.36,1)] hover:text-white active:scale-[0.98] data-active:bg-twilight-indigo data-active:text-lotus-pink data-active:hover:text-lotus-pink data-active:shadow-none dark:data-active:bg-twilight-indigo dark:data-active:text-lotus-pink motion-reduce:transition-none after:hidden";
+
+type AuthTab = "register" | "login";
 
 export function AuthTabs() {
+  const [activeTab, setActiveTab] = useState<AuthTab>("register");
+
   return (
-    <Tabs defaultValue="register" className="gap-0">
-      <TabsList className="h-auto w-full gap-0 rounded-none bg-transparent p-0">
-        <TabsTrigger value="register" className={triggerClass}>
-          register.ts
-        </TabsTrigger>
-        <TabsTrigger value="login" className={triggerClass}>
-          login.ts
-        </TabsTrigger>
-      </TabsList>
-      <div className="bg-twilight-indigo px-6 pt-6 pb-8">
-        <TabsContent value="register">
-          <RegisterForm />
-        </TabsContent>
-        <TabsContent value="login">
-          <LoginForm />
-        </TabsContent>
-      </div>
-    </Tabs>
+    <div className="flex flex-1 flex-col">
+      <AuthHeader title={activeTab === "register" ? "ลงทะเบียนเข้างาน" : "เข้าสู่ระบบ"} />
+
+      <Tabs
+        value={activeTab}
+        onValueChange={(value) => {
+          if (value === "register" || value === "login") {
+            setActiveTab(value);
+          }
+        }}
+        className="flex flex-1 flex-col gap-0"
+      >
+        <TabsList className="h-auto w-full justify-start gap-px rounded-none bg-transparent p-0 group-data-horizontal/tabs:h-auto">
+          <TabsTrigger value="register" className={triggerClass}>
+            register.ts
+          </TabsTrigger>
+          <TabsTrigger value="login" className={triggerClass}>
+            login.ts
+          </TabsTrigger>
+        </TabsList>
+
+        <div className="flex-1 bg-twilight-indigo px-6 py-6">
+          <TabsContent value="register">
+            <div
+              key="register-panel"
+              className="animate-[auth-panel-enter_280ms_cubic-bezier(0.22,1,0.36,1)_both] motion-reduce:animate-none"
+            >
+              <RegisterForm onSwitchToLogin={() => setActiveTab("login")} />
+            </div>
+          </TabsContent>
+          <TabsContent value="login">
+            <div
+              key="login-panel"
+              className="animate-[auth-panel-enter_280ms_cubic-bezier(0.22,1,0.36,1)_both] motion-reduce:animate-none"
+            >
+              <LoginForm />
+            </div>
+          </TabsContent>
+        </div>
+      </Tabs>
+    </div>
   );
 }
