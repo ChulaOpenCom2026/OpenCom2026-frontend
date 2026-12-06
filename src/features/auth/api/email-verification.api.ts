@@ -1,15 +1,9 @@
-// MOCK: the backend has no email-verification endpoints yet.
-// Swap each function body for the real API call (e.g. api.post("/auth/resend-confirmation", ...))
-// once the backend is ready; components only depend on these signatures.
+import { api, type ApiMessageResponse } from "@/lib/api";
 
-const MOCK_DELAY_MS = 800;
-
-function wait(ms: number) {
-  return new Promise((resolve) => setTimeout(resolve, ms));
-}
-
-/** Re-send the confirmation link to `email`. */
-export async function resendConfirmationEmail(email: string): Promise<{ email: string }> {
-  await wait(MOCK_DELAY_MS);
-  return { email };
+/** POST /api/auth/resend-confirmation — re-sends the confirmation email to a pending registrant. */
+export async function resendConfirmationEmail(email: string): Promise<{ message: string }> {
+  const { data } = await api.post<ApiMessageResponse>("/auth/resend-confirmation", {
+    email: email.trim().toLowerCase(),
+  });
+  return data.data;
 }

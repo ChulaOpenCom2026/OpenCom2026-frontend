@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { useSyncExternalStore } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import { ApiError } from "@/lib/api";
 import { resendConfirmationEmail } from "../api/email-verification.api";
 import {
   clearPendingEmail,
@@ -41,7 +42,30 @@ export function CheckEmailView() {
         toast.success("ส่งอีเมลยืนยันใหม่แล้ว");
         startResendCooldown();
       },
-      onError: () => toast.error("ส่งอีเมลไม่สำเร็จ กรุณาลองใหม่อีกครั้ง"),
+      onError: (error) => {
+        if (error instanceof ApiError) {
+          if (error.status === 409) {
+            toast.info("อีเมลนี้ได้รับการยืนยันแล้ว กรุณาเข้าสู่ระบบ");
+            clearPendingEmail();
+            router.push("/auth?tab=login");
+            return;
+          }
+          if (error.status === 404) {
+            toast.error("ไม่พบรายการลงทะเบียนที่รอยืนยัน กรุณาลงทะเบียนใหม่");
+            clearPendingEmail();
+            router.push("/auth");
+            return;
+          }
+          if (error.status === 429) {
+            toast.error("ส่งคำขอถี่เกินไป กรุณารอสักครู่แล้วลองใหม่");
+            startResendCooldown();
+            return;
+          }
+          toast.error(error.message);
+          return;
+        }
+        toast.error("ส่งอีเมลไม่สำเร็จ กรุณาลองใหม่อีกครั้ง");
+      },
     });
   }
 

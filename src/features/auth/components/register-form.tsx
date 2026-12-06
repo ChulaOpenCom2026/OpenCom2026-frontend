@@ -6,7 +6,8 @@ import { Controller, useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { ApiError } from "@/lib/api";
-import { useLogin, useRegister } from "../hooks/use-auth";
+import { useRegister } from "../hooks/use-auth";
+import { setPendingEmail, startResendCooldown } from "../pending-email";
 import {
   EDUCATION_LEVEL_OPTIONS,
   REGION_OPTIONS,
@@ -17,10 +18,6 @@ import { FormSection, pixelButtonClass } from "./field-shell";
 import { SchoolField } from "./school-field";
 import { SelectField } from "./select-field";
 import { TextField } from "./text-field";
-
-type RegisterFormProps = {
-  onSwitchToLogin?: () => void;
-};
 
 type ConflictMapping = {
   field?: keyof RegisterValues;
@@ -44,11 +41,10 @@ function mapConflictError(rawMessage: string): ConflictMapping {
   return { message: "ข้อมูลบางส่วนถูกใช้งานแล้ว" };
 }
 
-export function RegisterForm({ onSwitchToLogin }: RegisterFormProps) {
+export function RegisterForm() {
   const router = useRouter();
   const registerMutation = useRegister();
-  const loginMutation = useLogin();
-  const isSubmitting = registerMutation.isPending || loginMutation.isPending;
+  const isSubmitting = registerMutation.isPending;
 
   const {
     register,
@@ -90,19 +86,9 @@ export function RegisterForm({ onSwitchToLogin }: RegisterFormProps) {
       return;
     }
 
-    // Backend confirms the email immediately on registration; sign in to establish the session cookie.
-    try {
-      await loginMutation.mutateAsync({
-        username: values.username,
-        password: values.password,
-      });
-      toast.success("ลงทะเบียนสำเร็จ");
-      router.push("/");
-      router.refresh();
-    } catch {
-      toast.success("ลงทะเบียนสำเร็จ กรุณาเข้าสู่ระบบ");
-      onSwitchToLogin?.();
-    }
+    setPendingEmail(values.email.trim().toLowerCase());
+    startResendCooldown();
+    router.push("/auth/verify-email");
   }
 
   return (

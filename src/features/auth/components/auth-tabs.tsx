@@ -1,7 +1,10 @@
 "use client";
 
-import { useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { useEffect, useRef, useState } from "react";
+import { toast } from "sonner";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { clearPendingEmail } from "../pending-email";
 import { AuthHeader } from "./auth-header";
 import { LoginForm } from "./login-form";
 import { RegisterForm } from "./register-form";
@@ -12,7 +15,33 @@ const triggerClass =
 type AuthTab = "register" | "login";
 
 export function AuthTabs() {
-  const [activeTab, setActiveTab] = useState<AuthTab>("register");
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const confirmedParam = searchParams.get("confirmed");
+  const errorParam = searchParams.get("error");
+  const tabParam = searchParams.get("tab");
+
+  const initialTab: AuthTab =
+    tabParam === "login" || confirmedParam === "true" ? "login" : "register";
+  const [activeTab, setActiveTab] = useState<AuthTab>(initialTab);
+  const handledConfirmRef = useRef(false);
+
+  useEffect(() => {
+    if (handledConfirmRef.current || !confirmedParam) return;
+    handledConfirmRef.current = true;
+
+    if (confirmedParam === "true") {
+      clearPendingEmail();
+      toast.success("ยืนยันอีเมลสำเร็จ กรุณาเข้าสู่ระบบ");
+      router.replace("/auth?tab=login");
+      return;
+    }
+
+    if (confirmedParam === "false") {
+      toast.error(errorParam || "ไม่สามารถยืนยันอีเมลได้ กรุณาลองใหม่อีกครั้ง");
+      router.replace("/auth");
+    }
+  }, [confirmedParam, errorParam, router]);
 
   return (
     <div className="flex flex-1 flex-col">
@@ -42,7 +71,7 @@ export function AuthTabs() {
               key="register-panel"
               className="animate-[auth-panel-enter_280ms_cubic-bezier(0.22,1,0.36,1)_both] motion-reduce:animate-none"
             >
-              <RegisterForm onSwitchToLogin={() => setActiveTab("login")} />
+              <RegisterForm />
             </div>
           </TabsContent>
           <TabsContent value="login">
