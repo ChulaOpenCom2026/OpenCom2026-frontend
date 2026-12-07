@@ -1,15 +1,16 @@
 "use client";
 
+import Image from "next/image";
 import { useSyncExternalStore } from "react";
 
 /** Event start: 12 December 2026, 09:00 Bangkok time */
 export const EVENT_START_AT = Date.parse("2026-12-12T09:00:00+07:00");
 
 const UNITS = [
-  { label: "Days", seconds: 86_400, max: Infinity },
-  { label: "Hours", seconds: 3_600, max: 24 },
-  { label: "Minutes", seconds: 60, max: 60 },
-  { label: "Seconds", seconds: 1, max: 60 },
+  { label: "days", seconds: 86_400, max: Infinity },
+  { label: "hours", seconds: 3_600, max: 24 },
+  { label: "minutes", seconds: 60, max: 60 },
+  { label: "seconds", seconds: 1, max: 60 },
 ] as const;
 
 function subscribe(onTick: () => void) {
@@ -22,7 +23,7 @@ const getSnapshot = () => Math.floor(Date.now() / 1000);
 // No clock on the server: render placeholders, then fill in after hydration
 const getServerSnapshot = () => null;
 
-/** Countdown box (Figma Landing Page > Frame 156) */
+/** Countdown tiles over octopus silhouettes (Figma Landing Page > 499:895) */
 export function EventCountdown() {
   const nowSeconds = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
   const remaining =
@@ -32,18 +33,31 @@ export function EventCountdown() {
     <div
       role="timer"
       aria-label="เวลาที่เหลือก่อนเริ่มงาน"
-      className="grid grid-cols-[repeat(4,64px)] gap-x-6 rounded-[8px] bg-deep-midnight px-4 py-2 text-center text-white"
+      className="grid w-full max-w-[384px] grid-cols-4 items-center text-center text-white select-none"
     >
       {UNITS.map((unit) => {
         const value =
           remaining === null ? null : Math.floor(remaining / unit.seconds) % unit.max;
 
         return (
-          <div key={unit.label} className="flex w-16 flex-col items-center">
-            <span className="font-display text-[48px] leading-[1.2] font-bold tracking-[0.96px] tabular-nums">
+          <div
+            key={unit.label}
+            className="relative flex aspect-[96/80] w-full flex-col items-center justify-center px-1"
+          >
+            <Image
+              src="/images/landing/countdown-octopus.png"
+              alt=""
+              fill
+              priority
+              unoptimized
+              className="pointer-events-none object-cover"
+            />
+            <span className="relative z-10 -mb-2 font-display text-[min(40px,10vw)] leading-[1.2] font-bold tracking-[0.6px] tabular-nums">
               {value === null ? "--" : String(value).padStart(2, "0")}
             </span>
-            <span className="text-[14px] leading-[1.6] font-light">{unit.label}</span>
+            <span className="relative z-10 text-[min(16px,4vw)] leading-[1.6] font-light">
+              {unit.label}
+            </span>
           </div>
         );
       })}
