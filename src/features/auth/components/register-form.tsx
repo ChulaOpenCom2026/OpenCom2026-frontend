@@ -261,7 +261,7 @@ export function RegisterForm() {
       </div>
 
       <Button type="submit" disabled={isSubmitting} className={pixelButtonClass}>
-        {isSubmitting ? "กำลังลงทะเบียน..." : "ลงทะเบียน"}
+        {isSubmitting ? "กำลังส่งอีเมลยืนยัน..." : "ส่งอีเมลยืนยัน"}
       </Button>
     </form>
   );

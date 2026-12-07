@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
@@ -10,7 +11,7 @@ import { LoginForm } from "./login-form";
 import { RegisterForm } from "./register-form";
 
 const triggerClass =
-  "h-[44px] w-[160px] max-w-[50%] flex-none cursor-pointer rounded-none border-0 bg-deep-midnight px-6 py-3 font-sans text-[24px] leading-[1.2] font-bold tracking-[0.24px] text-white/70 shadow-none transition-[background-color,color,transform] duration-250 ease-[cubic-bezier(0.22,1,0.36,1)] hover:text-white active:scale-[0.98] data-active:bg-twilight-indigo data-active:text-lotus-pink data-active:hover:text-lotus-pink data-active:shadow-none dark:data-active:bg-twilight-indigo dark:data-active:text-lotus-pink motion-reduce:transition-none after:hidden";
+  "h-[44px] w-[160px] max-w-[50%] flex-none cursor-pointer rounded-none border-0 bg-deep-midnight px-6 py-3 font-sans text-[24px] leading-[1.2] font-bold tracking-[0.24px] text-white/70 shadow-none transition-[background-color,color,transform] duration-250 ease-[cubic-bezier(0.22,1,0.36,1)] hover:text-white active:scale-[0.98] focus-visible:border-transparent! focus-visible:ring-0! focus-visible:outline-none! focus-visible:inset-ring-2 focus-visible:inset-ring-lotus-pink data-active:bg-twilight-indigo data-active:text-lotus-pink data-active:hover:text-lotus-pink data-active:shadow-none dark:data-active:bg-twilight-indigo dark:data-active:text-lotus-pink motion-reduce:transition-none after:hidden";
 
 type AuthTab = "register" | "login";
 
@@ -54,9 +55,18 @@ export function AuthTabs() {
             setActiveTab(value);
           }
         }}
-        className="flex flex-1 flex-col gap-0"
+        className="relative flex flex-1 flex-col gap-0 overflow-hidden bg-twilight-indigo"
       >
-        <TabsList className="h-auto w-full justify-start gap-px rounded-none bg-transparent p-0 group-data-horizontal/tabs:h-auto">
+        <Image
+          src="/images/auth/form-bg.png"
+          alt=""
+          fill
+          priority
+          unoptimized
+          className="pointer-events-none object-cover object-center select-none"
+        />
+
+        <TabsList className="relative z-10 h-auto w-full justify-start gap-px rounded-none bg-transparent p-0 group-data-horizontal/tabs:h-auto">
           <TabsTrigger value="register" className={triggerClass}>
             register.ts
           </TabsTrigger>
@@ -65,7 +75,7 @@ export function AuthTabs() {
           </TabsTrigger>
         </TabsList>
 
-        <div className="flex-1 bg-twilight-indigo px-6 py-6">
+        <div className="relative z-10 flex-1 px-6 py-6">
           <TabsContent value="register">
             <div
               key="register-panel"
