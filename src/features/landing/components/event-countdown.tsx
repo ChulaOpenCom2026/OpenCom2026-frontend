@@ -35,29 +35,39 @@ export function EventCountdown() {
       aria-label="เวลาที่เหลือก่อนเริ่มงาน"
       className="grid w-full max-w-[384px] grid-cols-4 items-center text-center text-white select-none"
     >
-      {UNITS.map((unit) => {
+      {UNITS.map((unit, index) => {
         const value =
           remaining === null ? null : Math.floor(remaining / unit.seconds) % unit.max;
+        const displayValue = value === null ? "--" : String(value).padStart(2, "0");
 
         return (
           <div
             key={unit.label}
-            className="relative flex aspect-[96/80] w-full flex-col items-center justify-center px-1"
+            style={{ animationDelay: `${220 + index * 70}ms` }}
+            className="animate-[landing-fade-up_520ms_cubic-bezier(0.22,1,0.36,1)_both] motion-reduce:animate-none"
           >
-            <Image
-              src="/images/landing/countdown-octopus.png"
-              alt=""
-              fill
-              priority
-              unoptimized
-              className="pointer-events-none object-cover"
-            />
-            <span className="relative z-10 -mb-2 font-display text-[min(40px,10vw)] leading-[1.2] font-bold tracking-[0.6px] tabular-nums">
-              {value === null ? "--" : String(value).padStart(2, "0")}
-            </span>
-            <span className="relative z-10 text-[min(16px,4vw)] leading-[1.6] font-light">
-              {unit.label}
-            </span>
+            <div
+              style={{ animationDelay: `${-index * 0.9}s` }}
+              className="relative flex aspect-[96/80] w-full animate-[landing-octopus-bob_4.2s_ease-in-out_infinite] flex-col items-center justify-center px-1 will-change-transform motion-reduce:animate-none"
+            >
+              <Image
+                src="/images/landing/countdown-octopus.png"
+                alt=""
+                fill
+                priority
+                unoptimized
+                className="pointer-events-none object-cover"
+              />
+              <span
+                key={displayValue}
+                className="relative z-10 -mb-2 animate-[landing-digit-tick_260ms_cubic-bezier(0.22,1,0.36,1)] font-display text-[min(40px,10vw)] leading-[1.2] font-bold tracking-[0.6px] tabular-nums motion-reduce:animate-none"
+              >
+                {displayValue}
+              </span>
+              <span className="relative z-10 text-[min(16px,4vw)] leading-[1.6] font-light">
+                {unit.label}
+              </span>
+            </div>
           </div>
         );
       })}
