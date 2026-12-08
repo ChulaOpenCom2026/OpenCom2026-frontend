@@ -248,60 +248,109 @@
   }
 }
 
-/* Verify Email envelope animation (Figma node 152:927, 2000ms loop cohort) */
+/* Verify Email envelope animation (Figma node 152:927, seamless 3.2s loop cohort) */
 @keyframes auth-mail-open-flap {
   0%,
-  34.95% {
+  19.95% {
     opacity: 0;
     transform: scaleY(0.001);
   }
-  35% {
+  20% {
     opacity: 1;
     transform: scaleY(0.001);
-    animation-timing-function: ease-out;
+    animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
   }
-  47.5%,
-  100% {
+  32%,
+  83% {
     opacity: 1;
     transform: scaleY(1);
+    animation-timing-function: ease-in;
+  }
+  91.95% {
+    opacity: 1;
+    transform: scaleY(0.001);
+  }
+  92%,
+  100% {
+    opacity: 0;
+    transform: scaleY(0.001);
   }
 }
 
 @keyframes auth-mail-letter-rise {
   0%,
-  49% {
-    transform: translateY(82px);
-    animation-timing-function: ease-in-out;
+  29% {
+    transform: translate3d(0, 82px, 0);
+    animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
   }
-  81%,
+  50% {
+    transform: translate3d(0, -3px, 0);
+    animation-timing-function: ease-out;
+  }
+  57%,
+  72% {
+    transform: translate3d(0, 0, 0);
+    animation-timing-function: cubic-bezier(0.45, 0, 0.55, 1);
+  }
+  84%,
   100% {
-    transform: translateY(0px);
+    transform: translate3d(0, 82px, 0);
   }
 }
 
 @keyframes auth-mail-closing-flap {
   0%,
-  15% {
+  8% {
     opacity: 1;
     transform: scaleY(-1);
     animation-timing-function: ease-in;
   }
-  34.95% {
+  19.95% {
     opacity: 1;
     transform: scaleY(-0.001);
   }
-  35%,
-  100% {
+  20%,
+  91.95% {
     opacity: 0;
     transform: scaleY(-0.001);
   }
+  92% {
+    opacity: 1;
+    transform: scaleY(-0.001);
+    animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  100% {
+    opacity: 1;
+    transform: scaleY(-1);
+  }
 }
 
-/* Auth page smooth entrance and interaction animations */
+@keyframes auth-mail-float {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -5px, 0);
+  }
+}
+
+@keyframes auth-cooldown-tick {
+  0% {
+    opacity: 0.72;
+    transform: translate3d(0, -1.5px, 0) scale(1.05);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+/* Auth page smooth entrance, directional tab swap, and underwater ambient animations */
 @keyframes auth-header-enter {
   0% {
     opacity: 0;
-    transform: scale(1.03);
+    transform: scale(1.06);
   }
   100% {
     opacity: 1;
@@ -309,65 +358,154 @@
   }
 }
 
-@keyframes auth-title-swap {
+@keyframes auth-mascot-breathe {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1.015);
+  }
+  50% {
+    transform: translate3d(0, -2.5px, 0) scale(1.032);
+  }
+}
+
+@keyframes auth-title-enter {
   0% {
     opacity: 0;
-    transform: translateY(6px) scale(0.96);
+    transform: translate3d(0, 8px, 0) scale(0.965);
   }
   100% {
     opacity: 1;
-    transform: translateY(0) scale(1);
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes auth-title-from-right {
+  0% {
+    opacity: 0;
+    transform: translate3d(18px, 2px, 0) scale(0.975);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes auth-title-from-left {
+  0% {
+    opacity: 0;
+    transform: translate3d(-18px, 2px, 0) scale(0.975);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
   }
 }
 
 @keyframes auth-panel-enter {
   0% {
     opacity: 0;
-    transform: translateY(10px);
+    transform: translate3d(0, 12px, 0);
   }
   100% {
     opacity: 1;
-    transform: translateY(0);
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes auth-panel-from-right {
+  0% {
+    opacity: 0;
+    transform: translate3d(18px, 0, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes auth-panel-from-left {
+  0% {
+    opacity: 0;
+    transform: translate3d(-18px, 0, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
   }
 }
 
 @keyframes auth-section-enter {
   0% {
     opacity: 0;
-    transform: translateY(12px);
+    transform: translate3d(0, 14px, 0);
   }
   100% {
     opacity: 1;
-    transform: translateY(0);
+    transform: translate3d(0, 0, 0);
   }
 }
 
 @keyframes auth-error-in {
   0% {
     opacity: 0;
-    transform: translateY(-4px);
+    transform: translate3d(0, -4px, 0);
   }
-  45% {
+  35% {
     opacity: 1;
-    transform: translateX(-3px);
+    transform: translate3d(-4px, 0, 0);
   }
-  75% {
-    transform: translateX(2px);
+  62% {
+    transform: translate3d(3px, 0, 0);
+  }
+  82% {
+    transform: translate3d(-1.5px, 0, 0);
   }
   100% {
     opacity: 1;
-    transform: translateX(0);
+    transform: translate3d(0, 0, 0);
   }
 }
 
 @keyframes auth-icon-pop {
   0% {
     opacity: 0;
-    transform: scale(0.72);
+    transform: scale(0.68);
   }
   100% {
     opacity: 1;
     transform: scale(1);
+  }
+}
+
+@keyframes auth-sunbeam-drift {
+  0%,
+  100% {
+    opacity: 0.12;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    opacity: 0.26;
+    transform: translate3d(0, 4px, 0) scale(1.06);
+  }
+}
+
+@keyframes auth-bubble-rise {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 0, 0) scale(0.75);
+  }
+  18% {
+    opacity: 0.32;
+  }
+  52% {
+    transform: translate3d(6px, -110px, 0) scale(0.96);
+  }
+  84% {
+    opacity: 0.22;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(-5px, -220px, 0) scale(1.08);
   }
 }
 

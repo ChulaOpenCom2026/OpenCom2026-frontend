@@ -108,8 +108,8 @@ export function SchoolField({
               hasError
                 ? "border-lotus-pink shadow-[0_0_0_3px_rgba(253,143,171,0.16)]"
                 : isActive
-                  ? "border-moonlit-lavender shadow-[0_0_0_3px_rgba(193,163,251,0.18)]"
-                  : "border-transparent",
+                  ? "border-moonlit-lavender shadow-[0_0_0_3px_rgba(193,163,251,0.2)]"
+                  : "border-transparent hover:border-dreamy-sky/30",
             )}
           >
             <span className="flex-1 truncate">
@@ -125,31 +125,36 @@ export function SchoolField({
             </span>
           </Combobox.Trigger>
 
-          {selected ? (
-            <button
-              type="button"
-              onClick={() => {
-                setPicked(null);
-                onChange("");
-              }}
-              aria-label="ล้างชื่อโรงเรียน"
-              className="absolute top-1/2 right-4 flex size-5 -translate-y-1/2 animate-[auth-icon-pop_180ms_cubic-bezier(0.22,1,0.36,1)_both] cursor-pointer items-center justify-center transition-transform duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] hover:scale-110 active:scale-90 motion-reduce:animate-none motion-reduce:transition-none"
-            >
-              <Image
-                src={clearIconSrc}
-                alt=""
-                width={20}
-                height={20}
-                unoptimized
-                className="block shrink-0"
-              />
-            </button>
-          ) : null}
+          <button
+            type="button"
+            tabIndex={selected ? 0 : -1}
+            aria-hidden={!selected}
+            onClick={() => {
+              setPicked(null);
+              onChange("");
+            }}
+            aria-label="ล้างชื่อโรงเรียน"
+            className={cn(
+              "absolute top-1/2 right-4 flex size-5 -translate-y-1/2 items-center justify-center transition-[opacity,transform] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none",
+              selected
+                ? "scale-100 cursor-pointer opacity-100 hover:scale-110 active:scale-90"
+                : "pointer-events-none scale-75 opacity-0",
+            )}
+          >
+            <Image
+              src={clearIconSrc}
+              alt=""
+              width={20}
+              height={20}
+              unoptimized
+              className="block shrink-0"
+            />
+          </button>
         </div>
 
         <Combobox.Portal>
           <Combobox.Positioner sideOffset={4} className="isolate z-50">
-            <Combobox.Popup className="flex max-h-80 w-(--anchor-width) origin-(--transform-origin) flex-col overflow-hidden rounded-lg bg-white text-deep-ocean shadow-lg transition-[opacity,transform] duration-180 ease-[cubic-bezier(0.22,1,0.36,1)] data-starting-style:-translate-y-1 data-starting-style:scale-95 data-starting-style:opacity-0 data-ending-style:scale-95 data-ending-style:opacity-0 motion-reduce:transition-none">
+            <Combobox.Popup className="flex max-h-80 w-(--anchor-width) origin-(--transform-origin) flex-col overflow-hidden rounded-lg bg-white text-deep-ocean shadow-lg transition-[opacity,transform] duration-220 ease-[cubic-bezier(0.22,1,0.36,1)] data-starting-style:-translate-y-1.5 data-starting-style:scale-[0.97] data-starting-style:opacity-0 data-ending-style:-translate-y-1 data-ending-style:scale-[0.97] data-ending-style:opacity-0 motion-reduce:transition-none">
               <div className="relative border-b border-deep-ocean/10 p-2">
                 <Search
                   className="pointer-events-none absolute top-1/2 left-4 size-4 -translate-y-1/2 text-morning-blue"
@@ -158,7 +163,7 @@ export function SchoolField({
                 <Combobox.Input
                   placeholder="ค้นหาชื่อโรงเรียนหรือจังหวัด"
                   autoComplete="off"
-                  className="h-9 w-full rounded-md border border-dreamy-sky/60 bg-transparent pr-3 pl-8 text-[14px] text-deep-ocean transition-colors duration-150 outline-none placeholder:text-morning-blue focus-visible:border-moonlit-lavender"
+                  className="h-9 w-full rounded-md border border-dreamy-sky/60 bg-transparent pr-3 pl-8 text-[14px] text-deep-ocean transition-colors duration-200 outline-none placeholder:text-morning-blue focus-visible:border-moonlit-lavender"
                 />
               </div>
               <div className="min-h-0 flex-1 overflow-y-auto">
@@ -174,7 +179,7 @@ export function SchoolField({
                     <Combobox.Item
                       key={school.id}
                       value={school}
-                      className="flex cursor-pointer flex-col px-4 py-2 text-[16px] leading-[1.4] font-light text-deep-ocean transition-colors duration-150 outline-hidden select-none data-highlighted:bg-dreamy-sky/20"
+                      className="flex cursor-pointer flex-col px-4 py-2 text-[16px] leading-[1.4] font-light text-deep-ocean transition-colors duration-180 ease-[cubic-bezier(0.22,1,0.36,1)] outline-hidden select-none data-highlighted:bg-dreamy-sky/20"
                     >
                       <span>{school.name}</span>
                       <span className="text-[12px] text-twilight-indigo/70">{school.province}</span>

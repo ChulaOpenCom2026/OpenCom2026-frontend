@@ -1,6 +1,7 @@
 "use client";
 
 import { useMutation, useQuery } from "@tanstack/react-query";
+import { Loader2 } from "lucide-react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useSyncExternalStore } from "react";
@@ -111,16 +112,18 @@ export function CheckEmailView() {
     <main className="flex min-h-screen items-center justify-center bg-white text-deep-ocean">
       <div className="mx-auto flex w-full max-w-[402px] flex-col items-center gap-[72px] px-6 py-12 text-center">
         <div className="flex w-full flex-col items-center gap-6">
-          <div className="animate-[auth-panel-enter_360ms_cubic-bezier(0.22,1,0.36,1)_both] motion-reduce:animate-none">
-            <MailSentIllustration />
+          <div className="animate-[auth-panel-enter_480ms_cubic-bezier(0.22,1,0.36,1)_both] will-change-transform motion-reduce:animate-none">
+            <div className="animate-[auth-mail-float_4.6s_ease-in-out_infinite] will-change-transform motion-reduce:animate-none">
+              <MailSentIllustration />
+            </div>
           </div>
 
           <div className="flex w-full flex-col items-center gap-4 text-center text-deep-ocean">
-            <h1 className="animate-[auth-panel-enter_340ms_cubic-bezier(0.22,1,0.36,1)_80ms_both] text-[32px] leading-[1.2] font-bold tracking-[0.48px] motion-reduce:animate-none">
+            <h1 className="animate-[auth-panel-enter_460ms_cubic-bezier(0.22,1,0.36,1)_90ms_both] text-[32px] leading-[1.2] font-bold tracking-[0.48px] motion-reduce:animate-none">
               Check your Email
             </h1>
 
-            <p className="animate-[auth-panel-enter_340ms_cubic-bezier(0.22,1,0.36,1)_140ms_both] text-[16px] leading-[1.6] font-light motion-reduce:animate-none">
+            <p className="animate-[auth-panel-enter_460ms_cubic-bezier(0.22,1,0.36,1)_160ms_both] text-[16px] leading-[1.6] font-light motion-reduce:animate-none">
               ทางเราได้ส่งอีเมลยืนยันไปยัง{" "}
               <span className="font-bold">{email || "อีเมลของคุณ"}</span> แล้ว
               กรุณากดลิงก์ในอีเมลภายใน {LINK_EXPIRES_MIN} นาที
@@ -128,7 +131,7 @@ export function CheckEmailView() {
           </div>
         </div>
 
-        <div className="flex w-full animate-[auth-panel-enter_360ms_cubic-bezier(0.22,1,0.36,1)_200ms_both] flex-col gap-6 motion-reduce:animate-none">
+        <div className="flex w-full animate-[auth-panel-enter_480ms_cubic-bezier(0.22,1,0.36,1)_240ms_both] flex-col gap-6 motion-reduce:animate-none">
           <Button
             type="button"
             onClick={handleResend}
@@ -139,11 +142,19 @@ export function CheckEmailView() {
               <span className="inline-flex items-center gap-2">
                 <span>ส่งอีเมลอีกครั้งได้ใน</span>
                 <span className="inline-flex items-center justify-center rounded-[4px] border border-lotus-pink bg-deep-coral px-1 text-[14px] leading-[1.6] font-bold tabular-nums text-blush-dawn">
-                  {formatCooldown(cooldown)}
+                  <span
+                    key={cooldown}
+                    className="inline-block animate-[auth-cooldown-tick_240ms_cubic-bezier(0.22,1,0.36,1)_both] motion-reduce:animate-none"
+                  >
+                    {formatCooldown(cooldown)}
+                  </span>
                 </span>
               </span>
             ) : resend.isPending ? (
-              "กำลังส่ง..."
+              <span className="inline-flex items-center gap-2">
+                <Loader2 className="size-4 animate-spin motion-reduce:animate-none" aria-hidden />
+                <span>กำลังส่ง...</span>
+              </span>
             ) : (
               "ส่งอีเมลมาใหม่"
             )}
@@ -164,7 +175,7 @@ export function CheckEmailView() {
 
 /**
  * Animated envelope illustration faithfully ported from Figma node 152:927
- * using the 11 exported SVG layers and 2000ms CSS keyframe cohort.
+ * using the 11 exported SVG layers and a seamless 3.2s CSS keyframe cohort.
  */
 function MailSentIllustration() {
   return (
@@ -174,7 +185,7 @@ function MailSentIllustration() {
     >
       {/* Open flap · blue lining (154:556) */}
       <div
-        className="absolute top-[2.34px] left-[6.53px] h-[54.537px] w-[147.615px] animate-[auth-mail-open-flap_2s_infinite] motion-reduce:animate-none"
+        className="absolute top-[2.34px] left-[6.53px] h-[54.537px] w-[147.615px] animate-[auth-mail-open-flap_3.2s_infinite] will-change-transform motion-reduce:animate-none"
         style={{ transformOrigin: "50% 96.485%" }}
       >
         <Image
@@ -188,7 +199,7 @@ function MailSentIllustration() {
 
       {/* Open flap outline (152:929) */}
       <div
-        className="absolute inset-[0_0.7%_61.84%_1.05%] animate-[auth-mail-open-flap_2s_infinite] motion-reduce:animate-none"
+        className="absolute inset-[0_0.7%_61.84%_1.05%] animate-[auth-mail-open-flap_3.2s_infinite] will-change-transform motion-reduce:animate-none"
         style={{ transformOrigin: "50% 100%" }}
       >
         <Image
@@ -213,7 +224,7 @@ function MailSentIllustration() {
 
       {/* Letter paper fill (152:933) */}
       <div
-        className="absolute inset-[5.11%_21.32%_39.41%_21.84%] animate-[auth-mail-letter-rise_2s_infinite] motion-reduce:animate-none"
+        className="absolute inset-[5.11%_21.32%_39.41%_21.84%] animate-[auth-mail-letter-rise_3.2s_infinite] will-change-transform motion-reduce:animate-none"
         style={{ transformOrigin: "50% 50%" }}
       >
         <Image
@@ -227,7 +238,7 @@ function MailSentIllustration() {
 
       {/* Letter paper outline (152:934) */}
       <div
-        className="absolute inset-[5.01%_21.23%_39.31%_21.75%] animate-[auth-mail-letter-rise_2s_infinite] motion-reduce:animate-none"
+        className="absolute inset-[5.01%_21.23%_39.31%_21.75%] animate-[auth-mail-letter-rise_3.2s_infinite] will-change-transform motion-reduce:animate-none"
         style={{ transformOrigin: "50% 50%" }}
       >
         <Image
@@ -241,7 +252,7 @@ function MailSentIllustration() {
 
       {/* Pink checkmark on letter (152:936) */}
       <div
-        className="absolute inset-[11.33%_29.59%_52.11%_32.92%] animate-[auth-mail-letter-rise_2s_infinite] motion-reduce:animate-none"
+        className="absolute inset-[11.33%_29.59%_52.11%_32.92%] animate-[auth-mail-letter-rise_3.2s_infinite] will-change-transform motion-reduce:animate-none"
         style={{ transformOrigin: "50% 50%" }}
       >
         <Image
@@ -308,7 +319,7 @@ function MailSentIllustration() {
 
       {/* Closing flap · hinged at envelope opening (154:558) */}
       <div
-        className="absolute top-0 left-0 h-[54.956px] w-[160px] animate-[auth-mail-closing-flap_2s_infinite] motion-reduce:animate-none motion-reduce:opacity-0"
+        className="absolute top-0 left-0 h-[54.956px] w-[160px] animate-[auth-mail-closing-flap_3.2s_infinite] will-change-transform motion-reduce:animate-none motion-reduce:opacity-0"
         style={{ transformOrigin: "50% 100%" }}
       >
         <div className="absolute top-[2.34px] left-[6.53px] h-[54.537px] w-[147.615px]">

@@ -64,12 +64,12 @@ export function SelectField({
           onFocus={() => setFocused(true)}
           onBlur={() => setFocused(false)}
           className={cn(
-            "h-12 w-full justify-between rounded-lg border bg-deep-midnight px-4 py-2 text-[16px] leading-[1.6] font-light text-white shadow-none transition-[border-color,box-shadow,background-color] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] data-[size=default]:h-12 data-placeholder:text-dreamy-sky focus-visible:ring-0 aria-invalid:ring-0 dark:bg-deep-midnight dark:hover:bg-deep-midnight motion-reduce:transition-none [&>svg]:hidden",
+            "h-12 w-full cursor-pointer justify-between rounded-lg border bg-deep-midnight px-4 py-2 text-[16px] leading-[1.6] font-light text-white shadow-none transition-[border-color,box-shadow,background-color] duration-250 ease-[cubic-bezier(0.22,1,0.36,1)] data-[size=default]:h-12 data-placeholder:text-dreamy-sky focus-visible:ring-0 aria-invalid:ring-0 dark:bg-deep-midnight dark:hover:bg-deep-midnight motion-reduce:transition-none [&>svg]:hidden",
             hasError
               ? "border-lotus-pink shadow-[0_0_0_3px_rgba(253,143,171,0.16)] aria-invalid:border-lotus-pink"
               : isActive
-                ? "border-moonlit-lavender shadow-[0_0_0_3px_rgba(193,163,251,0.18)] focus-visible:border-moonlit-lavender"
-                : "border-transparent",
+                ? "border-moonlit-lavender shadow-[0_0_0_3px_rgba(193,163,251,0.2)] focus-visible:border-moonlit-lavender"
+                : "border-transparent hover:border-dreamy-sky/30",
           )}
         >
           <SelectValue placeholder={placeholder} />
@@ -89,13 +89,13 @@ export function SelectField({
         <SelectContent
           alignItemWithTrigger={false}
           sideOffset={4}
-          className="rounded-lg bg-white p-0 text-deep-ocean shadow-lg ring-0 duration-180 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:animate-none"
+          className="rounded-lg bg-white p-0 text-deep-ocean shadow-lg ring-0 duration-220 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:animate-none"
         >
           {options.map((option) => (
             <SelectItem
               key={option.value}
               value={option.value}
-              className="h-10 cursor-pointer rounded-none px-4 py-2 text-[16px] leading-[1.6] font-light text-deep-ocean transition-colors duration-150 focus:bg-dreamy-sky/20 focus:text-deep-ocean"
+              className="h-10 cursor-pointer rounded-none px-4 py-2 text-[16px] leading-[1.6] font-light text-deep-ocean transition-colors duration-180 ease-[cubic-bezier(0.22,1,0.36,1)] focus:bg-dreamy-sky/20 focus:text-deep-ocean"
             >
               {option.label}
             </SelectItem>

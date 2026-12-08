@@ -79,8 +79,8 @@ export function TextField({
   const borderClass = hasError
     ? "border-lotus-pink shadow-[0_0_0_3px_rgba(253,143,171,0.16)]"
     : focused
-      ? "border-moonlit-lavender shadow-[0_0_0_3px_rgba(193,163,251,0.18)]"
-      : "border-transparent";
+      ? "border-moonlit-lavender shadow-[0_0_0_3px_rgba(193,163,251,0.2)]"
+      : "border-transparent hover:border-dreamy-sky/30";
 
   return (
     <FieldShell
@@ -125,7 +125,7 @@ export function TextField({
             onClick={() => setVisible((v) => !v)}
             aria-label={visible ? "ซ่อนรหัสผ่าน" : "แสดงรหัสผ่าน"}
             className={cn(
-              "flex size-5 shrink-0 cursor-pointer items-center justify-center transition-[color,transform] duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] hover:scale-110 active:scale-90 motion-reduce:transition-none",
+              "flex size-5 shrink-0 cursor-pointer items-center justify-center transition-[color,transform] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] hover:scale-110 active:scale-90 motion-reduce:transition-none",
               hasError
                 ? "text-lotus-pink"
                 : focused
@@ -133,26 +133,38 @@ export function TextField({
                   : "text-dreamy-sky",
             )}
           >
-            {visible ? (
-              <EyeOff className="size-5" strokeWidth={1.75} aria-hidden />
-            ) : (
-              <Image
-                src="/images/auth/eye.svg"
-                alt=""
-                width={20}
-                height={20}
-                unoptimized
-                className="block shrink-0"
-              />
-            )}
+            <span
+              key={visible ? "visible" : "hidden"}
+              className="flex size-5 animate-[auth-icon-pop_220ms_cubic-bezier(0.22,1,0.36,1)_both] items-center justify-center motion-reduce:animate-none"
+            >
+              {visible ? (
+                <EyeOff className="size-5" strokeWidth={1.75} aria-hidden />
+              ) : (
+                <Image
+                  src="/images/auth/eye.svg"
+                  alt=""
+                  width={20}
+                  height={20}
+                  unoptimized
+                  className="block shrink-0"
+                />
+              )}
+            </span>
           </button>
-        ) : hasValue ? (
+        ) : (
           <button
             type="button"
+            tabIndex={hasValue ? 0 : -1}
+            aria-hidden={!hasValue}
             onMouseDown={(event) => event.preventDefault()}
             onClick={handleClear}
             aria-label={`ล้าง${label}`}
-            className="flex size-5 shrink-0 animate-[auth-icon-pop_180ms_cubic-bezier(0.22,1,0.36,1)_both] cursor-pointer items-center justify-center transition-transform duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] hover:scale-110 active:scale-90 motion-reduce:animate-none motion-reduce:transition-none"
+            className={cn(
+              "flex h-5 shrink-0 items-center justify-center overflow-hidden transition-[opacity,transform,width,margin] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none",
+              hasValue
+                ? "ml-0 w-5 scale-100 cursor-pointer opacity-100 hover:scale-110 active:scale-90"
+                : "pointer-events-none -ml-2 w-0 scale-75 opacity-0",
+            )}
           >
             <Image
               src={clearIconSrc}
@@ -163,7 +175,7 @@ export function TextField({
               className="block shrink-0"
             />
           </button>
-        ) : null}
+        )}
       </div>
     </FieldShell>
   );

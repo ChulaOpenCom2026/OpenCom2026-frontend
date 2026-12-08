@@ -1,6 +1,7 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
+import { Loader2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { Controller, useForm } from "react-hook-form";
 import { toast } from "sonner";
@@ -130,7 +131,7 @@ export function RegisterForm() {
           />
         </FormSection>
 
-        <FormSection title="ข้อมูลส่วนตัว" subtitle="(กรอกเป็นภาษาไทย)" delayMs={60}>
+        <FormSection title="ข้อมูลส่วนตัว" subtitle="(กรอกเป็นภาษาไทย)" delayMs={70}>
           <Controller
             control={control}
             name="title"
@@ -179,7 +180,7 @@ export function RegisterForm() {
           />
         </FormSection>
 
-        <FormSection title="การศึกษา" delayMs={120}>
+        <FormSection title="การศึกษา" delayMs={140}>
           <Controller
             control={control}
             name="educationLevel"
@@ -232,7 +233,7 @@ export function RegisterForm() {
           />
         </FormSection>
 
-        <FormSection title="ช่องทางการติดต่อ" delayMs={180}>
+        <FormSection title="ช่องทางการติดต่อ" delayMs={210}>
           <TextField
             number="11"
             label="phone:"
@@ -260,9 +261,21 @@ export function RegisterForm() {
         </FormSection>
       </div>
 
-      <Button type="submit" disabled={isSubmitting} className={pixelButtonClass}>
-        {isSubmitting ? "กำลังส่งอีเมลยืนยัน..." : "ส่งอีเมลยืนยัน"}
-      </Button>
+      <div
+        className="animate-[auth-section-enter_440ms_cubic-bezier(0.22,1,0.36,1)_both] motion-reduce:animate-none"
+        style={{ animationDelay: "260ms" }}
+      >
+        <Button type="submit" disabled={isSubmitting} className={pixelButtonClass}>
+          {isSubmitting ? (
+            <span className="inline-flex items-center gap-2">
+              <Loader2 className="size-5 animate-spin motion-reduce:animate-none" aria-hidden />
+              <span>กำลังส่งอีเมลยืนยัน...</span>
+            </span>
+          ) : (
+            "ส่งอีเมลยืนยัน"
+          )}
+        </Button>
+      </div>
     </form>
   );
 }

@@ -1,11 +1,13 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
+import { Loader2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { ApiError } from "@/lib/api";
+import { cn } from "@/lib/utils";
 import { useLogin } from "../hooks/use-auth";
 import { loginSchema, type LoginValues } from "../schemas/login.schema";
 import { FormSection, pixelButtonClass } from "./field-shell";
@@ -76,20 +78,41 @@ export function LoginForm() {
           />
         </FormSection>
 
-        {errors.root ? (
-          <p
-            key={errors.root.message}
-            role="alert"
-            className="animate-[auth-error-in_280ms_cubic-bezier(0.22,1,0.36,1)_both] pl-10 text-[12px] leading-[1.6] font-bold text-lotus-pink motion-reduce:animate-none"
-          >
-            {`// ${errors.root.message}`}
-          </p>
-        ) : null}
+        <div
+          className={cn(
+            "grid transition-[grid-template-rows,opacity] duration-250 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none",
+            errors.root ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0",
+          )}
+        >
+          <div className="overflow-hidden">
+            {errors.root ? (
+              <p
+                key={errors.root.message}
+                role="alert"
+                className="animate-[auth-error-in_340ms_cubic-bezier(0.22,1,0.36,1)_both] pl-10 text-[12px] leading-[1.6] font-bold text-lotus-pink motion-reduce:animate-none"
+              >
+                {`// ${errors.root.message}`}
+              </p>
+            ) : null}
+          </div>
+        </div>
       </div>
 
-      <Button type="submit" disabled={login.isPending} className={pixelButtonClass}>
-        {login.isPending ? "กำลังเข้าสู่ระบบ..." : "เข้าสู่ระบบ"}
-      </Button>
+      <div
+        className="animate-[auth-section-enter_440ms_cubic-bezier(0.22,1,0.36,1)_both] motion-reduce:animate-none"
+        style={{ animationDelay: "110ms" }}
+      >
+        <Button type="submit" disabled={login.isPending} className={pixelButtonClass}>
+          {login.isPending ? (
+            <span className="inline-flex items-center gap-2">
+              <Loader2 className="size-5 animate-spin motion-reduce:animate-none" aria-hidden />
+              <span>กำลังเข้าสู่ระบบ...</span>
+            </span>
+          ) : (
+            "เข้าสู่ระบบ"
+          )}
+        </Button>
+      </div>
     </form>
   );
 }
