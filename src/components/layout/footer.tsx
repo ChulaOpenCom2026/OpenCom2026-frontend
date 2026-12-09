@@ -11,6 +11,15 @@ export interface SponsorLogoItem {
   width: number;
   height: number;
   row: 1 | 2;
+  /** Optional container background class (e.g. white backing card for dark-on-transparent logos). */
+  containerClassName?: string;
+  /** Optional inner logo bounds inside the sponsor slot matching Figma inset placement. */
+  imageRect?: {
+    left: number;
+    top: number;
+    width: number;
+    height: number;
+  };
 }
 
 export const DEFAULT_SPONSOR_LOGOS: readonly SponsorLogoItem[] = [
@@ -21,6 +30,13 @@ export const DEFAULT_SPONSOR_LOGOS: readonly SponsorLogoItem[] = [
     width: 74,
     height: 118,
     row: 1,
+    containerClassName: "bg-white",
+    imageRect: {
+      left: 5,
+      top: 8.06,
+      width: 63.65,
+      height: 102.05,
+    },
   },
   {
     id: "bright-hair-studio",
@@ -52,9 +68,64 @@ export interface SponsorFooterProps {
   className?: string;
 }
 
+function SponsorLogoSlot({
+  sponsor,
+  isVisible,
+  animationDelayMs,
+}: {
+  sponsor: SponsorLogoItem;
+  isVisible: boolean;
+  animationDelayMs: number;
+}) {
+  return (
+    <div
+      style={{
+        width: sponsor.width,
+        height: sponsor.height,
+        animationDelay: `${animationDelayMs}ms`,
+      }}
+      className={cn(
+        "relative shrink-0 will-change-transform transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-1 hover:scale-[1.03] motion-reduce:transition-none",
+        sponsor.containerClassName,
+        isVisible
+          ? "animate-[sponsor-logo-enter_580ms_cubic-bezier(0.22,1,0.36,1)_both] motion-reduce:animate-none"
+          : "opacity-0 motion-reduce:opacity-100"
+      )}
+    >
+      {sponsor.imageRect ? (
+        <div
+          style={{
+            left: sponsor.imageRect.left,
+            top: sponsor.imageRect.top,
+            width: sponsor.imageRect.width,
+            height: sponsor.imageRect.height,
+          }}
+          className="absolute"
+        >
+          <Image
+            src={sponsor.src}
+            alt={sponsor.name}
+            fill
+            unoptimized
+            className="object-contain"
+          />
+        </div>
+      ) : (
+        <Image
+          src={sponsor.src}
+          alt={sponsor.name}
+          fill
+          unoptimized
+          className="object-cover"
+        />
+      )}
+    </div>
+  );
+}
+
 /**
- * Reusable Sponsor Footer shared across Landing, Home, and inner pages (Figma 524:799 / 588:4086).
- * Includes decorative underwater wave borders, curved "สนับสนุนโดย" text path (527:811),
+ * Reusable Sponsor Footer shared across Landing, Home, and inner pages (Figma 611:14179 / 611:14008).
+ * Includes decorative underwater wave borders, curved "สนับสนุนโดย" text path (611:14002),
  * and smooth staggered scroll-reveal sponsor logos.
  */
 export function SponsorFooter({
@@ -99,7 +170,7 @@ export function SponsorFooter({
         className
       )}
     >
-      {/* Underwater seafloor wave borders (Figma 524:798 -> 501:911 & 501:913) */}
+      {/* Underwater seafloor wave borders (Figma 611:13998 -> 611:13999 & 611:14000) */}
       {showWaveBorder ? (
         <div
           aria-hidden="true"
@@ -138,12 +209,12 @@ export function SponsorFooter({
         </div>
       ) : null}
 
-      {/* Sponsor Heading + Logos (Figma 527:815) */}
-      <div className="relative z-20 mx-auto flex w-[306px] max-w-[calc(100%-32px)] flex-col items-center pt-[44px] pb-6">
-        {/* Curved "สนับสนุนโดย" text path nestled in the dark wave ribbon (Figma 527:811) */}
+      {/* Sponsor Heading + Logos (Figma 611:14001) */}
+      <div className="relative z-20 mx-auto flex w-[306px] max-w-[calc(100%-32px)] flex-col items-center pt-[50px] pb-[26px]">
+        {/* Curved "สนับสนุนโดย" text path nestled in the wave ribbon (Figma 611:14002) */}
         <h2
           className={cn(
-            "mb-[54px] flex w-full justify-center will-change-transform",
+            "mb-[60px] flex w-full justify-center will-change-transform",
             isVisible
               ? "animate-[sponsor-heading-enter_560ms_cubic-bezier(0.22,1,0.36,1)_both] motion-reduce:animate-none"
               : "opacity-0 motion-reduce:opacity-100"
@@ -152,15 +223,15 @@ export function SponsorFooter({
           <span className="sr-only">{heading}</span>
           <svg
             aria-hidden="true"
-            viewBox="0 0 220 56"
-            className="h-[52px] w-[206px] overflow-visible"
+            viewBox="0 0 220 60"
+            className="h-[60px] w-[220px] -translate-x-[5px] overflow-visible"
           >
             <defs>
-              <path id={arcId} d="M 16,12 Q 110,46 204,14" fill="none" />
+              <path id={arcId} d="M 16,10 Q 110,66 204,14" fill="none" />
             </defs>
             <text
               fill="#FFFFFF"
-              className="font-sans text-[20px] font-bold tracking-[0.2px]"
+              className="font-sans text-[24px] leading-[1.2] font-bold tracking-[1px]"
             >
               <textPath href={`#${arcId}`} startOffset="50%" textAnchor="middle">
                 {heading}
@@ -169,60 +240,28 @@ export function SponsorFooter({
           </svg>
         </h2>
 
-        {/* Sponsor Logos (Figma 527:814) */}
+        {/* Sponsor Logos (Figma 611:14003) */}
         <div className="flex w-full flex-col items-center gap-8">
           {row1.length > 0 ? (
             <div className="flex w-full items-center justify-center gap-8">
               {row1.map((sponsor, index) => (
-                <div
+                <SponsorLogoSlot
                   key={sponsor.id}
-                  style={{
-                    width: sponsor.width,
-                    height: sponsor.height,
-                    animationDelay: `${90 + index * 110}ms`,
-                  }}
-                  className={cn(
-                    "relative shrink-0 will-change-transform transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-1 hover:scale-[1.03] motion-reduce:transition-none",
-                    isVisible
-                      ? "animate-[sponsor-logo-enter_580ms_cubic-bezier(0.22,1,0.36,1)_both] motion-reduce:animate-none"
-                      : "opacity-0 motion-reduce:opacity-100"
-                  )}
-                >
-                  <Image
-                    src={sponsor.src}
-                    alt={sponsor.name}
-                    fill
-                    unoptimized
-                    className="object-cover"
-                  />
-                </div>
+                  sponsor={sponsor}
+                  isVisible={isVisible}
+                  animationDelayMs={90 + index * 110}
+                />
               ))}
             </div>
           ) : null}
 
           {row2.map((sponsor, index) => (
-            <div
+            <SponsorLogoSlot
               key={sponsor.id}
-              style={{
-                width: sponsor.width,
-                height: sponsor.height,
-                animationDelay: `${90 + (row1.length + index) * 110}ms`,
-              }}
-              className={cn(
-                "relative shrink-0 will-change-transform transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-1 hover:scale-[1.03] motion-reduce:transition-none",
-                isVisible
-                  ? "animate-[sponsor-logo-enter_580ms_cubic-bezier(0.22,1,0.36,1)_both] motion-reduce:animate-none"
-                  : "opacity-0 motion-reduce:opacity-100"
-              )}
-            >
-              <Image
-                src={sponsor.src}
-                alt={sponsor.name}
-                fill
-                unoptimized
-                className="object-cover"
-              />
-            </div>
+              sponsor={sponsor}
+              isVisible={isVisible}
+              animationDelayMs={90 + (row1.length + index) * 110}
+            />
           ))}
         </div>
       </div>
