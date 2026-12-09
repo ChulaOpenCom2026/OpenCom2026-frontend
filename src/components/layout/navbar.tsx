@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Suspense, useState } from "react";
+import { useCurrentUser } from "@/features/auth/hooks/use-auth";
 import { cn } from "@/lib/utils";
 
 export type NavPage = "Home" | "Q&A" | "Workshop" | "Map" | "Ticket";
@@ -280,8 +281,10 @@ export function NavigationBar({ page, onPageChange, className }: NavigationBarPr
 
 function FloatingNavbarContent() {
   const pathname = usePathname();
+  const { data: user } = useCurrentUser();
 
   if (
+    !user ||
     HIDDEN_ROUTE_PREFIXES.some(
       (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`)
     )
@@ -297,10 +300,12 @@ function FloatingNavbarContent() {
       <div aria-hidden="true" className="h-28 shrink-0" />
       <div className="pointer-events-none fixed inset-x-0 bottom-6 z-50 flex justify-center px-2">
         {/* The bar is 386px wide; scale steps keep it inside 400 / 374 / 349px and narrower viewports */}
-        <NavigationBarView
-          activePage={activePage}
-          className="pointer-events-auto origin-bottom max-[400px]:scale-[0.94] max-[374px]:scale-[0.9] max-[349px]:scale-[0.8]"
-        />
+        <div className="animate-[navbar-float-in_440ms_cubic-bezier(0.22,1,0.36,1)_both] motion-reduce:animate-none">
+          <NavigationBarView
+            activePage={activePage}
+            className="pointer-events-auto origin-bottom max-[400px]:scale-[0.94] max-[374px]:scale-[0.9] max-[349px]:scale-[0.8]"
+          />
+        </div>
       </div>
     </>
   );

@@ -1,4 +1,5 @@
 import Image from "next/image";
+import Link from "next/link";
 import { useId } from "react";
 import { cn } from "@/lib/utils";
 
@@ -7,6 +8,7 @@ export type AuthTransitionDirection = "initial" | "left" | "right";
 type AuthHeaderProps = {
   title: string;
   direction?: AuthTransitionDirection;
+  backHref?: string;
 };
 
 const titleAnimationByDirection: Record<AuthTransitionDirection, string> = {
@@ -17,9 +19,10 @@ const titleAnimationByDirection: Record<AuthTransitionDirection, string> = {
 
 /**
  * Mascot hero banner matching Figma Register Header (370:4300) and Login Header (370:4304).
- * Renders the 402x170 axolotl artwork with arched white title + deep-ocean outline on the forehead.
+ * Renders the 402x170 axolotl artwork with arched white title + deep-ocean outline on the forehead
+ * and the top-left pixel-art back button (Figma 611:11295 / 611:11315).
  */
-export function AuthHeader({ title, direction = "initial" }: AuthHeaderProps) {
+export function AuthHeader({ title, direction = "initial", backHref = "/" }: AuthHeaderProps) {
   const arcId = useId();
 
   return (
@@ -42,6 +45,25 @@ export function AuthHeader({ title, direction = "initial" }: AuthHeaderProps) {
         aria-hidden="true"
         className="pointer-events-none absolute -top-12 left-1/2 h-28 w-72 -translate-x-1/2 animate-[auth-sunbeam-drift_6s_ease-in-out_infinite] rounded-full bg-[radial-gradient(circle,rgba(165,200,248,0.42)_0%,rgba(165,200,248,0)_70%)] motion-reduce:animate-none"
       />
+
+      {/* Pixel-art back button (Figma 611:11295 / 611:11315): 40x40 at left 24px, top 16px */}
+      <div className="absolute top-4 left-6 z-10 animate-[auth-icon-pop_360ms_cubic-bezier(0.22,1,0.36,1)_80ms_both] motion-reduce:animate-none">
+        <Link
+          href={backHref}
+          aria-label="ย้อนกลับ"
+          className="flex size-10 items-center justify-center bg-azure-blue px-3 py-2 shadow-[0_4px_0_0_var(--color-deep-ocean),0_-4px_0_0_var(--color-deep-ocean),4px_0_0_0_var(--color-deep-ocean),-4px_0_0_0_var(--color-deep-ocean),inset_-4px_0_0_0_var(--color-twilight-indigo),inset_0_-4px_0_0_var(--color-twilight-indigo)] transition-[transform,filter,box-shadow] duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-0.5 hover:brightness-105 active:translate-y-0.5 active:shadow-[0_4px_0_0_var(--color-deep-ocean),0_-4px_0_0_var(--color-deep-ocean),4px_0_0_0_var(--color-deep-ocean),-4px_0_0_0_var(--color-deep-ocean),inset_-2px_0_0_0_var(--color-twilight-indigo),inset_0_-2px_0_0_var(--color-twilight-indigo)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white motion-reduce:transition-none motion-reduce:hover:translate-y-0 motion-reduce:active:translate-y-0"
+        >
+          <Image
+            src="/images/auth/arrow-left.svg"
+            alt=""
+            width={16}
+            height={16}
+            priority
+            unoptimized
+            className="block shrink-0"
+          />
+        </Link>
+      </div>
 
       <h1 className="sr-only">{title}</h1>
       <svg

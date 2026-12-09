@@ -1,0 +1,297 @@
+"use client";
+
+import { X } from "lucide-react";
+import Image from "next/image";
+import Link from "next/link";
+import { useEffect, useRef, useState } from "react";
+import { SponsorFooter } from "@/components/layout/footer";
+import { Dialog, DialogClose, DialogContent, DialogTitle } from "@/components/ui/dialog";
+import { useCurrentUser } from "@/features/auth/hooks/use-auth";
+import { ContactSection } from "@/features/contact/components/contact-section";
+import { LostFoundSection } from "@/features/lost-found/components/lost-found-section";
+import { cn } from "@/lib/utils";
+import type { UserProfile } from "@/types/user";
+import { EventCountdown } from "./event-countdown";
+import { ScheduleCard, ScheduleSection } from "./schedule-section";
+import { TopBar } from "./top-bar";
+
+const LANDING_BUTTON_BASE =
+  "flex h-14 w-full cursor-pointer items-center justify-center gap-2 px-8 py-4 text-[20px] leading-[1.2] font-bold tracking-[0.1px] whitespace-nowrap " +
+  "transition-[transform,filter,background-color] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-0.5 active:translate-y-0.5 active:scale-[0.99] " +
+  "focus-visible:outline-2 focus-visible:outline-offset-6 focus-visible:outline-white motion-reduce:transition-none";
+
+// Figma Button Style=Filled, Color=Pink: navy 4px outline, 8px sea-anemone bevel
+const LANDING_PRIMARY_BUTTON =
+  "bg-lotus-pink text-white hover:brightness-105 " +
+  "shadow-[0_4px_0_0_var(--color-deep-ocean),0_-4px_0_0_var(--color-deep-ocean),4px_0_0_0_var(--color-deep-ocean),-4px_0_0_0_var(--color-deep-ocean),inset_-8px_0_0_0_var(--color-lotus-pink-shadow),inset_0_-8px_0_0_var(--color-lotus-pink-shadow)]";
+
+// Figma Button Style=Outline, Color=Pink: sea-anemone 4px outline, 8px pink bevel
+const LANDING_SECONDARY_BUTTON =
+  "bg-white text-lotus-pink hover:bg-blush-dawn " +
+  "shadow-[0_4px_0_0_var(--color-lotus-pink-shadow),0_-4px_0_0_var(--color-lotus-pink-shadow),4px_0_0_0_var(--color-lotus-pink-shadow),-4px_0_0_0_var(--color-lotus-pink-shadow),inset_-8px_0_0_0_var(--color-lotus-pink),inset_0_-8px_0_0_var(--color-lotus-pink)]";
+
+const AMBIENT_BUBBLES = [
+  { left: "14%", top: "24%", size: 10, duration: "7.2s", delay: "-1.2s" },
+  { left: "84%", top: "18%", size: 14, duration: "8.6s", delay: "-4.5s" },
+  { left: "24%", top: "48%", size: 12, duration: "9.4s", delay: "-2.8s" },
+  { left: "76%", top: "44%", size: 8, duration: "6.8s", delay: "-5.1s" },
+  { left: "10%", top: "68%", size: 16, duration: "10.2s", delay: "-0.7s" },
+  { left: "89%", top: "64%", size: 11, duration: "8.1s", delay: "-6.0s" },
+  { left: "52%", top: "76%", size: 9, duration: "7.6s", delay: "-3.4s" },
+] as const;
+
+function UnderwaterBackdrop() {
+  return (
+    <>
+      <Image
+        src="/images/landing/background.png"
+        alt=""
+        fill
+        priority
+        unoptimized
+        className="pointer-events-none object-cover object-top select-none"
+      />
+
+      {/* Soft sunlit surface shimmer */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute top-[-120px] left-1/2 z-10 h-[340px] w-[420px] -translate-x-1/2 select-none"
+      >
+        <div className="size-full animate-[landing-sunbeam-shimmer_5.5s_ease-in-out_infinite] rounded-full bg-[radial-gradient(circle,rgba(165,200,248,0.45)_0%,rgba(165,200,248,0)_70%)] motion-reduce:animate-none" />
+      </div>
+
+      {/* Delicate rising underwater bubbles */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 z-10 overflow-hidden select-none"
+      >
+        {AMBIENT_BUBBLES.map((bubble, idx) => (
+          <span
+            key={idx}
+            style={{
+              left: bubble.left,
+              top: bubble.top,
+              width: bubble.size,
+              height: bubble.size,
+              animationDuration: bubble.duration,
+              animationDelay: bubble.delay,
+            }}
+            className="absolute animate-[landing-bubble-rise_8s_ease-in-out_infinite] rounded-full border border-white/35 bg-white/10 shadow-[inset_1px_1px_2px_rgba(255,255,255,0.45)] will-change-transform motion-reduce:hidden"
+          />
+        ))}
+      </div>
+    </>
+  );
+}
+
+/** Guest Landing View (Figma [GUEST] Landing 491:2096). Shown when unauthenticated. */
+function GuestLandingView() {
+  const [scheduleOpen, setScheduleOpen] = useState(false);
+  const illustrationRef = useRef<HTMLDivElement>(null);
+  const [illustrationVisible, setIllustrationVisible] = useState(false);
+
+  useEffect(() => {
+    const node = illustrationRef.current;
+    if (!node || illustrationVisible) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          setIllustrationVisible(true);
+          observer.disconnect();
+        }
+      },
+      { threshold: 0.1 }
+    );
+
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [illustrationVisible]);
+
+  return (
+    <div className="relative z-20 flex w-full flex-col items-center gap-8 pt-10 pb-0">
+      {/* Decorative silhouette fish above the logo (Figma 537:823 -> 501:907) */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none relative h-[30px] w-full max-w-[402px] shrink-0 select-none"
+      >
+        <div className="absolute top-0 left-[218px] h-[30px] w-[133px] animate-[home-nav-fish-drift_6s_ease-in-out_infinite] will-change-transform motion-reduce:animate-none">
+          <Image
+            src="/images/landing/fish-small.png"
+            alt=""
+            width={39}
+            height={24}
+            priority
+            unoptimized
+            className="absolute top-0 left-0 h-[24px] w-[39px] object-cover"
+          />
+          <Image
+            src="/images/landing/fish-large.png"
+            alt=""
+            width={54}
+            height={30}
+            priority
+            unoptimized
+            className="absolute top-0 left-[79px] h-[30px] w-[54px] object-cover"
+          />
+        </div>
+      </div>
+
+      {/* Event Content (Figma 537:817) */}
+      <div className="flex w-full flex-col items-center gap-8">
+        {/* Event Overview (Figma 501:898) */}
+        <div className="flex w-full max-w-[402px] flex-col items-center gap-12">
+          <header className="flex w-full flex-col items-center gap-2 px-4">
+            <h1 className="w-full animate-[landing-logo-enter_560ms_cubic-bezier(0.22,1,0.36,1)_both] select-none motion-reduce:animate-none">
+              <span className="sr-only">OpenCom CU 2026</span>
+              <span className="relative block aspect-[370/112] w-full animate-[landing-logo-float_5.4s_ease-in-out_infinite] overflow-hidden will-change-transform motion-reduce:animate-none">
+                <Image
+                  src="/images/landing/opencom-logo.png"
+                  alt=""
+                  width={806}
+                  height={357}
+                  priority
+                  unoptimized
+                  className="pointer-events-none absolute top-[-22.19%] left-0 h-[146.32%] w-full max-w-none"
+                />
+              </span>
+            </h1>
+
+            <div className="flex w-full flex-col items-center gap-1 text-center">
+              <p className="animate-[landing-fade-up_500ms_cubic-bezier(0.22,1,0.36,1)_120ms_both] bg-[linear-gradient(90deg,#efcdfc_0%,#f9d2f1_50%,#a4d4fc_100%)] bg-clip-text text-[min(32px,7.8vw)] leading-[1.2] font-bold tracking-[0.48px] whitespace-nowrap text-transparent [filter:drop-shadow(0_4px_8px_rgba(0,0,0,0.06))_drop-shadow(0_0_4px_rgba(0,0,0,0.04))] motion-reduce:animate-none">
+                งานเปิดบ้านวิศวะคอม จุฬาฯ
+              </p>
+              <p className="animate-[landing-fade-up_500ms_cubic-bezier(0.22,1,0.36,1)_190ms_both] text-[min(20px,5vw)] leading-[1.2] font-bold tracking-[0.1px] whitespace-nowrap text-[#ebbbfe] motion-reduce:animate-none">
+                <time dateTime="2026-12-12T09:00:00+07:00">12 ธันวาคม 2026</time> เวลา 9:00-16:00 น.
+              </p>
+              <p className="animate-[landing-fade-up_500ms_cubic-bezier(0.22,1,0.36,1)_240ms_both] text-[min(13px,3.2vw)] leading-[1.6] font-bold whitespace-nowrap text-[#ebbbfe] motion-reduce:animate-none">
+                อาคารวิศวฯ 100 ปี คณะวิศวกรรมศาสตร์ จุฬาลงกรณ์มหาวิทยาลัย
+              </p>
+            </div>
+          </header>
+
+          <EventCountdown />
+
+          <nav
+            aria-label="เริ่มต้นใช้งาน"
+            className="flex w-[354px] max-w-[calc(100%-32px)] flex-col gap-4"
+          >
+            <div className="animate-[landing-fade-up_520ms_cubic-bezier(0.22,1,0.36,1)_460ms_both] motion-reduce:animate-none">
+              <Link href="/auth" className={`${LANDING_BUTTON_BASE} ${LANDING_PRIMARY_BUTTON}`}>
+                ลงทะเบียนเข้าร่วมงาน
+              </Link>
+            </div>
+            <div className="animate-[landing-fade-up_520ms_cubic-bezier(0.22,1,0.36,1)_540ms_both] motion-reduce:animate-none">
+              <button
+                type="button"
+                onClick={() => setScheduleOpen(true)}
+                className={`${LANDING_BUTTON_BASE} ${LANDING_SECONDARY_BUTTON}`}
+              >
+                ดูกำหนดการ
+              </button>
+            </div>
+          </nav>
+        </div>
+
+        {/* Event Illustration: squid & bubble (Figma 574:1652 -> 537:819 & 537:820) */}
+        <div
+          ref={illustrationRef}
+          aria-hidden="true"
+          className={cn(
+            "pointer-events-none relative h-[131px] w-full max-w-[402px] shrink-0 select-none will-change-transform",
+            illustrationVisible
+              ? "animate-[home-illustration-enter_620ms_cubic-bezier(0.22,1,0.36,1)_both] motion-reduce:animate-none"
+              : "opacity-0 motion-reduce:opacity-100"
+          )}
+        >
+          <div className="absolute top-0 left-0 h-[131px] w-[121px] animate-[home-squid-float_4.5s_ease-in-out_infinite] opacity-70 will-change-transform motion-reduce:animate-none">
+            <Image
+              src="/images/landing/squid.png"
+              alt=""
+              fill
+              unoptimized
+              className="object-cover"
+            />
+          </div>
+          <div className="absolute top-0 left-[132px] size-[86px] animate-[home-bubble-float_5s_ease-in-out_infinite] will-change-transform motion-reduce:animate-none">
+            <Image
+              src="/images/landing/bubble.png"
+              alt=""
+              fill
+              unoptimized
+              className="object-cover"
+            />
+          </div>
+        </div>
+
+        {/* Contact / Social Media Links (Figma 574:1628) */}
+        <ContactSection />
+
+        {/* Shared Sponsor Footer (Figma 524:799) */}
+        <SponsorFooter />
+      </div>
+
+      {/* Full Schedule Modal for Guest visitors clicking "ดูกำหนดการ" */}
+      <Dialog open={scheduleOpen} onOpenChange={setScheduleOpen}>
+        <DialogContent
+          showCloseButton={false}
+          className="w-[378px] max-w-[calc(100%-1.5rem)] rounded-none border-0 bg-transparent p-0 shadow-none ring-0 duration-250 ease-[cubic-bezier(0.22,1,0.36,1)] sm:max-w-[378px]"
+        >
+          <div className="flex flex-col gap-3">
+            <div className="flex items-center justify-between px-1">
+              <DialogTitle className="font-display text-[32px] leading-[1.2] font-bold tracking-[0.48px] text-white">
+                Schedule
+              </DialogTitle>
+              <DialogClose
+                aria-label="ปิดกำหนดการ"
+                className="flex size-9 cursor-pointer items-center justify-center bg-deep-ocean text-white shadow-[0_3px_0_0_var(--color-sapphire-blue),0_-3px_0_0_var(--color-sapphire-blue),3px_0_0_0_var(--color-sapphire-blue),-3px_0_0_0_var(--color-sapphire-blue)] transition-[transform,background-color] duration-200 hover:bg-twilight-indigo active:scale-95 motion-reduce:transition-none"
+              >
+                <X className="size-5" aria-hidden="true" />
+              </DialogClose>
+            </div>
+            <ScheduleCard defaultExpanded hideToggleButton />
+          </div>
+        </DialogContent>
+      </Dialog>
+    </div>
+  );
+}
+
+/** Authenticated User Home View (Figma [USER] Home 588:3849 / 611:7234 / 611:7811). */
+function UserHomeView({ user }: { user: UserProfile }) {
+  return (
+    <div className="relative z-20 flex w-full flex-col items-center gap-6 pt-[calc(env(safe-area-inset-top)+48px)] pb-[152px]">
+      <TopBar user={user} />
+
+      <div className="flex w-full flex-col items-center gap-8">
+        <ScheduleSection />
+        <LostFoundSection contactSectionId="contact-section" />
+      </div>
+
+      <ContactSection id="contact-section" />
+      <SponsorFooter />
+    </div>
+  );
+}
+
+/**
+ * Auth-aware Home Page client controller.
+ * - Unauthenticated: renders `[GUEST] Landing` (Navbar hidden).
+ * - Authenticated: renders `[USER] Home` with Schedule, Lost & Found, Contact, Sponsors (Navbar visible).
+ */
+export function HomePageClient() {
+  const { data: user } = useCurrentUser();
+  const isLoggedIn = Boolean(user);
+
+  return (
+    <main
+      className={cn(
+        "relative flex min-h-dvh w-full flex-1 flex-col items-center overflow-hidden bg-deep-ocean text-white",
+        isLoggedIn && "-mb-28"
+      )}
+    >
+      <UnderwaterBackdrop />
+      {user ? <UserHomeView user={user} /> : <GuestLandingView />}
+    </main>
+  );
+}

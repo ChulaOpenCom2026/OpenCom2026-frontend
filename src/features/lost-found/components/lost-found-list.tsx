@@ -1,4 +1,1 @@
-// TODO: implement per Figma user flow
-export function LostFoundList() {
-  return null;
-}
+export { LostFoundSection as LostFoundList } from "./lost-found-section";

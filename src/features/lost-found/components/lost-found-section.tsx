@@ -1,0 +1,190 @@
+"use client";
+
+import Image from "next/image";
+import { useMemo, useState } from "react";
+import { cn } from "@/lib/utils";
+import { MOCK_LOST_FOUND_ITEMS } from "../mock-data";
+import type { LostFoundItem, LostFoundStatus } from "../types";
+import { LostFoundCard } from "./lost-found-post-card";
+
+const TABS: readonly LostFoundStatus[] = ["Lost", "Found", "Done"] as const;
+
+export interface LostFoundSectionProps {
+  items?: readonly LostFoundItem[];
+  /** Element ID to smoothly scroll to when pressing "ติดต่อ Staff" (Figma note 611:5647). */
+  contactSectionId?: string;
+  className?: string;
+}
+
+/**
+ * Lost & Found Section on User Home (Figma 588:4041).
+ * Includes staff notice banner (scrolls to Contact), Blush Dawn search bar,
+ * Lost/Found/Done tabs with live counts, and a 2-column card grid.
+ */
+export function LostFoundSection({
+  items = MOCK_LOST_FOUND_ITEMS,
+  contactSectionId = "contact-section",
+  className,
+}: LostFoundSectionProps) {
+  const [activeTab, setActiveTab] = useState<LostFoundStatus>("Lost");
+  const [query, setQuery] = useState("");
+
+  const normalizedQuery = query.trim().toLowerCase();
+
+  const matchingItems = useMemo(() => {
+    if (!normalizedQuery) return items;
+    return items.filter(
+      (item) =>
+        item.name.toLowerCase().includes(normalizedQuery) ||
+        (item.location?.toLowerCase().includes(normalizedQuery) ?? false) ||
+        item.time.includes(normalizedQuery)
+    );
+  }, [items, normalizedQuery]);
+
+  const countsByStatus = useMemo(() => {
+    const counts: Record<LostFoundStatus, number> = { Lost: 0, Found: 0, Done: 0 };
+    for (const item of matchingItems) {
+      counts[item.status] += 1;
+    }
+    return counts;
+  }, [matchingItems]);
+
+  const visibleItems = useMemo(
+    () => matchingItems.filter((item) => item.status === activeTab),
+    [matchingItems, activeTab]
+  );
+
+  function handleScrollToContact() {
+    const target = document.getElementById(contactSectionId);
+    if (target) {
+      target.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  }
+
+  return (
+    <section
+      aria-labelledby="home-lost-found-heading"
+      className={cn(
+        "flex w-full max-w-[402px] animate-[home-section-enter_560ms_cubic-bezier(0.22,1,0.36,1)_160ms_both] flex-col items-start gap-6 px-6 motion-reduce:animate-none",
+        className
+      )}
+    >
+      <h2
+        id="home-lost-found-heading"
+        className="w-full font-display text-[40px] leading-[1.2] font-bold tracking-[0.6px] text-white"
+      >
+        <span>Lost </span>
+        <span className="text-lotus-pink">&amp;</span>
+        <span> Found</span>
+      </h2>
+
+      {/* Lost & Found Notice Banner (Figma 588:4012) */}
+      <div className="flex w-full items-center justify-between gap-3 bg-twilight-indigo px-4 py-2 shadow-[0_4px_0_0_var(--color-deep-midnight),0_-4px_0_0_var(--color-deep-midnight),4px_0_0_0_var(--color-deep-midnight),-4px_0_0_0_var(--color-deep-midnight)]">
+        <div className="min-w-0 flex-1 text-white">
+          <p className="text-[16px] leading-[1.6] font-bold">
+            ทำของหายหรือเก็บของได้ แจ้ง Staff ได้ทันที
+          </p>
+          <p className="text-[14px] leading-[1.6] font-light">(Instagram/Facebook)</p>
+        </div>
+
+        <button
+          type="button"
+          onClick={handleScrollToContact}
+          className="relative flex h-[40px] shrink-0 cursor-pointer items-center justify-center bg-lotus-pink px-4 py-2 text-[14px] leading-[1.6] font-bold whitespace-nowrap text-white shadow-[0_4px_0_0_var(--color-deep-ocean),0_-4px_0_0_var(--color-deep-ocean),4px_0_0_0_var(--color-deep-ocean),-4px_0_0_0_var(--color-deep-ocean),inset_-4px_0_0_0_var(--color-lotus-pink-shadow),inset_0_-4px_0_0_var(--color-lotus-pink-shadow)] transition-[transform,filter] duration-150 hover:brightness-105 active:translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white motion-reduce:transition-none"
+        >
+          ติดต่อ Staff
+        </button>
+      </div>
+
+      {/* Search Bar (Figma 380:4595 — Color=Blush Dawn) */}
+      <label className="flex h-[48px] w-full items-center gap-3 overflow-clip bg-blush-dawn px-4 py-2 shadow-[0_4px_0_0_var(--color-deep-ocean),0_-4px_0_0_var(--color-deep-ocean),4px_0_0_0_var(--color-deep-ocean),-4px_0_0_0_var(--color-deep-ocean)] focus-within:ring-2 focus-within:ring-lotus-pink">
+        <span className="flex min-w-0 flex-1 items-center gap-2 text-[16px] leading-[1.6] font-light">
+          <span aria-hidden="true" className="shrink-0 whitespace-nowrap text-lotus-pink">
+            &gt;_
+          </span>
+          <input
+            type="search"
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+            placeholder="ค้นหาของ เช่น กุญแจ กระเป๋า"
+            aria-label="ค้นหาสิ่งของใน Lost & Found"
+            className="w-full min-w-0 bg-transparent text-[16px] leading-[1.6] font-light text-deep-ocean placeholder:text-deep-ocean/50 focus:outline-none"
+          />
+        </span>
+        <Image
+          src="/images/lost-found/search.svg"
+          alt=""
+          width={24}
+          height={24}
+          unoptimized
+          className="block shrink-0"
+        />
+      </label>
+
+      {/* Category Tabs (Figma 601:3238 + Tab 601:3214) */}
+      <div
+        role="tablist"
+        aria-label="หมวดหมู่ Lost & Found"
+        className="grid w-full grid-cols-3 gap-4 bg-deep-ocean p-2 shadow-[0_4px_0_0_var(--color-sapphire-blue),0_-4px_0_0_var(--color-sapphire-blue),4px_0_0_0_var(--color-sapphire-blue),-4px_0_0_0_var(--color-sapphire-blue)]"
+      >
+        {TABS.map((tab) => {
+          const isSelected = activeTab === tab;
+          return (
+            <button
+              key={tab}
+              type="button"
+              role="tab"
+              aria-selected={isSelected}
+              onClick={() => setActiveTab(tab)}
+              className={cn(
+                "relative flex h-[44px] w-full cursor-pointer items-center justify-center gap-1 overflow-clip p-2 font-bold whitespace-nowrap transition-[background-color,color,box-shadow,transform] duration-250 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-reduce:transition-none",
+                isSelected
+                  ? "bg-lotus-pink text-deep-ocean shadow-[0_4px_0_0_var(--color-deep-coral),0_-4px_0_0_var(--color-deep-coral),4px_0_0_0_var(--color-deep-coral),-4px_0_0_0_var(--color-deep-coral),inset_0_-4px_0_0_var(--color-lotus-pink-shadow),inset_-4px_0_0_0_var(--color-lotus-pink-shadow)]"
+                  : "text-white hover:bg-white/10"
+              )}
+            >
+              <span className="text-[20px] leading-[1.2] tracking-[0.1px]">{tab}</span>
+              <span className="text-[16px] leading-[1.6] tabular-nums">
+                {countsByStatus[tab]}
+              </span>
+            </button>
+          );
+        })}
+      </div>
+
+      {/* Lost & Found Cards Grid (Figma 588:3961) */}
+      {visibleItems.length > 0 ? (
+        <div
+          key={activeTab}
+          role="tabpanel"
+          aria-label={`รายการ ${activeTab}`}
+          className="grid w-full grid-cols-2 gap-4"
+        >
+          {visibleItems.map((item, idx) => (
+            <div
+              key={item.id}
+              style={{ animationDelay: `${idx * 55}ms` }}
+              className="animate-[home-card-enter_380ms_cubic-bezier(0.22,1,0.36,1)_both] motion-reduce:animate-none"
+            >
+              <LostFoundCard item={item} />
+            </div>
+          ))}
+        </div>
+      ) : (
+        <div
+          key={`${activeTab}-empty`}
+          role="tabpanel"
+          aria-label={`รายการ ${activeTab}`}
+          className="flex w-full animate-[home-card-enter_320ms_cubic-bezier(0.22,1,0.36,1)_both] flex-col items-center justify-center rounded-[4px] bg-deep-midnight/70 px-4 py-8 text-center text-white/80 motion-reduce:animate-none"
+        >
+          <p className="text-[16px] leading-[1.6] font-bold text-white">
+            ไม่พบรายการที่ตรงกับคำค้นหา
+          </p>
+          <p className="mt-1 text-[14px] leading-[1.6] font-light text-dreamy-sky">
+            ลองเปลี่ยนคำค้นหาหรือสลับหมวดหมู่ดูนะ
+          </p>
+        </div>
+      )}
+    </section>
+  );
+}
