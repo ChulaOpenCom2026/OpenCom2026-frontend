@@ -8,11 +8,15 @@ export type QaQueueState =
 
 export interface QaQueueData {
   state: QaQueueState;
-  currentQueueNo: number;
-  waitingCount: number;
+  currentQueueNo: number | null;
+  waitingCount: number | null;
   userQueueNo: number | null;
-  /** Remaining check-in window in seconds (max 180s = 3 minutes) */
+  queuesAhead?: number | null;
+  /** Remaining check-in window in seconds (default 180s = 3 minutes) */
   remainingSeconds: number;
+  /** Total check-in window in seconds from session.call_grace_seconds */
+  totalSeconds?: number;
+  canCancel?: boolean;
   venueName: string;
   venueImageSrc: string;
 }
