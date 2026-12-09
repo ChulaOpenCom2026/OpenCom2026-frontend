@@ -45,7 +45,7 @@ export function ContactSection({ id = "contact-section", className }: ContactSec
       id={id}
       aria-label="ช่องทางการติดต่อ OpenCom CU 2026"
       className={cn(
-        "relative z-20 mx-auto h-[596px] w-full max-w-[402px] shrink-0 scroll-mt-10 select-none",
+        "relative z-20 mx-auto h-[596px] w-full max-w-[402px] shrink-0 scroll-mt-24 select-none",
         className
       )}
     >

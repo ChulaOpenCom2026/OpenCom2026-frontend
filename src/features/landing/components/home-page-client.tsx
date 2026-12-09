@@ -1,18 +1,17 @@
 "use client";
 
-import { X } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useSearchParams } from "next/navigation";
+import { Suspense, useEffect, useRef, useState } from "react";
 import { SponsorFooter } from "@/components/layout/footer";
-import { Dialog, DialogClose, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { useCurrentUser } from "@/features/auth/hooks/use-auth";
 import { ContactSection } from "@/features/contact/components/contact-section";
 import { LostFoundSection } from "@/features/lost-found/components/lost-found-section";
 import { cn } from "@/lib/utils";
 import type { UserProfile } from "@/types/user";
 import { EventCountdown } from "./event-countdown";
-import { ScheduleCard, ScheduleSection } from "./schedule-section";
+import { ScheduleSection } from "./schedule-section";
 import { TopBar } from "./top-bar";
 
 const LANDING_BUTTON_BASE =
@@ -42,29 +41,26 @@ const AMBIENT_BUBBLES = [
 
 function UnderwaterBackdrop() {
   return (
-    <>
+    <div
+      aria-hidden="true"
+      className="pointer-events-none absolute inset-0 overflow-hidden select-none"
+    >
       <Image
         src="/images/landing/background.png"
         alt=""
         fill
         priority
         unoptimized
-        className="pointer-events-none object-cover object-top select-none"
+        className="object-cover object-top"
       />
 
       {/* Soft sunlit surface shimmer */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute top-[-120px] left-1/2 z-10 h-[340px] w-[420px] -translate-x-1/2 select-none"
-      >
+      <div className="absolute top-[-120px] left-1/2 z-10 h-[340px] w-[420px] -translate-x-1/2">
         <div className="size-full animate-[landing-sunbeam-shimmer_5.5s_ease-in-out_infinite] rounded-full bg-[radial-gradient(circle,rgba(165,200,248,0.45)_0%,rgba(165,200,248,0)_70%)] motion-reduce:animate-none" />
       </div>
 
       {/* Delicate rising underwater bubbles */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 z-10 overflow-hidden select-none"
-      >
+      <div className="absolute inset-0 z-10 overflow-hidden">
         {AMBIENT_BUBBLES.map((bubble, idx) => (
           <span
             key={idx}
@@ -80,13 +76,12 @@ function UnderwaterBackdrop() {
           />
         ))}
       </div>
-    </>
+    </div>
   );
 }
 
 /** Guest Landing View (Figma [GUEST] Landing 491:2096). Shown when unauthenticated. */
 function GuestLandingView() {
-  const [scheduleOpen, setScheduleOpen] = useState(false);
   const illustrationRef = useRef<HTMLDivElement>(null);
   const [illustrationVisible, setIllustrationVisible] = useState(false);
 
@@ -182,13 +177,12 @@ function GuestLandingView() {
               </Link>
             </div>
             <div className="animate-[landing-fade-up_520ms_cubic-bezier(0.22,1,0.36,1)_540ms_both] motion-reduce:animate-none">
-              <button
-                type="button"
-                onClick={() => setScheduleOpen(true)}
+              <Link
+                href="/?view=home"
                 className={`${LANDING_BUTTON_BASE} ${LANDING_SECONDARY_BUTTON}`}
               >
                 ดูกำหนดการ
-              </button>
+              </Link>
             </div>
           </nav>
         </div>
@@ -230,38 +224,19 @@ function GuestLandingView() {
         {/* Shared Sponsor Footer (Figma 524:799) */}
         <SponsorFooter />
       </div>
-
-      {/* Full Schedule Modal for Guest visitors clicking "ดูกำหนดการ" */}
-      <Dialog open={scheduleOpen} onOpenChange={setScheduleOpen}>
-        <DialogContent
-          showCloseButton={false}
-          className="w-[378px] max-w-[calc(100%-1.5rem)] rounded-none border-0 bg-transparent p-0 shadow-none ring-0 duration-250 ease-[cubic-bezier(0.22,1,0.36,1)] sm:max-w-[378px]"
-        >
-          <div className="flex flex-col gap-3">
-            <div className="flex items-center justify-between px-1">
-              <DialogTitle className="font-display text-[32px] leading-[1.2] font-bold tracking-[0.48px] text-white">
-                Schedule
-              </DialogTitle>
-              <DialogClose
-                aria-label="ปิดกำหนดการ"
-                className="flex size-9 cursor-pointer items-center justify-center bg-deep-ocean text-white shadow-[0_3px_0_0_var(--color-sapphire-blue),0_-3px_0_0_var(--color-sapphire-blue),3px_0_0_0_var(--color-sapphire-blue),-3px_0_0_0_var(--color-sapphire-blue)] transition-[transform,background-color] duration-200 hover:bg-twilight-indigo active:scale-95 motion-reduce:transition-none"
-              >
-                <X className="size-5" aria-hidden="true" />
-              </DialogClose>
-            </div>
-            <ScheduleCard defaultExpanded hideToggleButton />
-          </div>
-        </DialogContent>
-      </Dialog>
     </div>
   );
 }
 
-/** Authenticated User Home View (Figma [USER] Home 588:3849 / 611:7234 / 611:7811). */
-function UserHomeView({ user }: { user: UserProfile }) {
+/**
+ * Guest Home View (Figma [GUEST] Home 611:12593).
+ * Reached via "ดูกำหนดการ" on Landing; displays Back-only TopBar (no avatar),
+ * Schedule, Lost & Found, Contact, and SponsorFooter with no bottom Navbar.
+ */
+function GuestHomeView() {
   return (
-    <div className="relative z-20 flex w-full flex-col items-center gap-6 pt-[calc(env(safe-area-inset-top)+48px)] pb-[152px]">
-      <TopBar user={user} />
+    <div className="relative z-20 flex w-full flex-col items-center gap-6 pb-0">
+      <TopBar time="Guest" backHref="/" sticky />
 
       <div className="flex w-full flex-col items-center gap-8">
         <ScheduleSection />
@@ -274,24 +249,65 @@ function UserHomeView({ user }: { user: UserProfile }) {
   );
 }
 
-/**
- * Auth-aware Home Page client controller.
- * - Unauthenticated: renders `[GUEST] Landing` (Navbar hidden).
- * - Authenticated: renders `[USER] Home` with Schedule, Lost & Found, Contact, Sponsors (Navbar visible).
- */
-export function HomePageClient() {
+/** Authenticated User Home View (Figma [USER] Home 588:3849 / 611:7234 / 611:7811). */
+function UserHomeView({ user }: { user: UserProfile }) {
+  return (
+    <div className="relative z-20 flex w-full flex-col items-center gap-6 pb-[152px]">
+      <TopBar user={user} sticky />
+
+      <div className="flex w-full flex-col items-center gap-8">
+        <ScheduleSection />
+        <LostFoundSection contactSectionId="contact-section" />
+      </div>
+
+      <ContactSection id="contact-section" />
+      <SponsorFooter />
+    </div>
+  );
+}
+
+function HomePageContent() {
   const { data: user } = useCurrentUser();
+  const searchParams = useSearchParams();
   const isLoggedIn = Boolean(user);
+  const showGuestHome = !isLoggedIn && searchParams.get("view") === "home";
 
   return (
     <main
       className={cn(
-        "relative flex min-h-dvh w-full flex-1 flex-col items-center overflow-hidden bg-deep-ocean text-white",
+        "relative flex min-h-dvh w-full flex-1 flex-col items-center overflow-clip bg-deep-ocean text-white",
         isLoggedIn && "-mb-28"
       )}
     >
       <UnderwaterBackdrop />
-      {user ? <UserHomeView user={user} /> : <GuestLandingView />}
+      {user ? (
+        <UserHomeView user={user} />
+      ) : showGuestHome ? (
+        <GuestHomeView />
+      ) : (
+        <GuestLandingView />
+      )}
     </main>
+  );
+}
+
+/**
+ * Auth-aware Home Page client controller.
+ * - Unauthenticated at `/`: renders `[GUEST] Landing` (Navbar hidden).
+ * - Unauthenticated at `/?view=home`: renders `[GUEST] Home` with Back TopBar, Schedule, Lost & Found, Contact, Sponsors (Navbar hidden).
+ * - Authenticated: renders `[USER] Home` with sticky greeting+avatar TopBar, Schedule, Lost & Found, Contact, Sponsors (Navbar visible).
+ */
+export function HomePageClient() {
+  return (
+    <Suspense
+      fallback={
+        <main className="relative flex min-h-dvh w-full flex-1 flex-col items-center overflow-clip bg-deep-ocean text-white">
+          <UnderwaterBackdrop />
+          <GuestLandingView />
+        </main>
+      }
+    >
+      <HomePageContent />
+    </Suspense>
   );
 }
