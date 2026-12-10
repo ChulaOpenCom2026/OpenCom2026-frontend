@@ -153,7 +153,11 @@ function WorkshopPageView({
           </header>
 
           {myTicket?.status === "registered" ? (
-            <MyWorkshopTicketCard ticket={myTicket} onCancel={() => onCancelOpenChange(true)} />
+            <MyWorkshopTicketCard
+              ticket={myTicket}
+              onCancel={() => onCancelOpenChange(true)}
+              isCancelling={isCancelling}
+            />
           ) : null}
 
           {slots.length > 0 ? (
