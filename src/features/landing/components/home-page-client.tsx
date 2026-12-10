@@ -272,6 +272,21 @@ function HomePageContent() {
   const isLoggedIn = Boolean(user);
   const showGuestHome = !isLoggedIn && searchParams.get("view") === "home";
 
+  useEffect(() => {
+    if (window.location.hash !== "#contact-section") {
+      return;
+    }
+
+    const frameId = window.requestAnimationFrame(() => {
+      const target = document.getElementById("contact-section");
+      if (target) {
+        target.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+    });
+
+    return () => window.cancelAnimationFrame(frameId);
+  }, [isLoggedIn, showGuestHome]);
+
   return (
     <main
       className={cn(

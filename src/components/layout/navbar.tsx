@@ -285,6 +285,7 @@ function FloatingNavbarContent() {
 
   if (
     !user ||
+    pathname.startsWith("/lost-found/") ||
     HIDDEN_ROUTE_PREFIXES.some(
       (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`)
     )
