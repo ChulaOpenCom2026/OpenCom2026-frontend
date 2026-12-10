@@ -4,6 +4,7 @@ import { ChevronLeft, ChevronRight, Loader2, ShieldAlert } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { UserAvatarMenu } from "@/components/layout/user-avatar-menu";
 import { useCurrentUser } from "@/features/auth/hooks/use-auth";
 import { cn } from "@/lib/utils";
 import { getLostFoundErrorMessage, useAdminLostFoundTabs } from "../hooks/use-lost-found";
@@ -17,7 +18,6 @@ import {
   AdminSuccessModal,
   type AdminSuccessModalState,
 } from "./admin-lost-found-modals";
-import { AdminNavbar } from "./admin-navbar";
 import { LostFoundLoadingScreen, LostFoundSpinner } from "./lost-found-loading";
 
 const SEARCH_DEBOUNCE_MS = 300;
@@ -198,16 +198,13 @@ export function AdminLostFoundControl() {
         : "ผู้รับคืน";
 
   return (
-    <main className="relative flex min-h-dvh w-full flex-1 flex-col items-center overflow-x-clip bg-deep-ocean text-white">
+    <main className="relative flex min-h-dvh w-full flex-1 flex-col items-center overflow-x-clip bg-deep-ocean text-white max-lg:-mb-28">
       <AdminBackdrop />
 
-      <div className="relative z-20 flex w-full max-w-[1440px] flex-col items-center gap-8 px-4 py-6 sm:px-8 lg:gap-10 lg:px-[120px] lg:py-10">
-        {/* Desktop Submarine Navbar (Figma 777:8100) */}
-        <AdminNavbar user={user} />
-
+      <div className="relative z-20 flex w-full max-w-[1440px] flex-col items-center px-4 pt-6 pb-36 sm:px-8 lg:px-[120px] lg:pt-[144px] lg:pb-12 xl:pt-[160px]">
         {/* Page Title & Main Two-Column Workspace */}
         <div className="flex w-full max-w-[1200px] flex-col gap-4">
-          <div className="flex flex-wrap items-baseline justify-between gap-4">
+          <div className="flex items-center justify-between gap-4">
             <h1 className="font-display leading-[1.2] font-bold text-white">
               <span className="text-[44px] tracking-[1.6px] sm:text-[58px] lg:text-[72px] lg:tracking-[2.88px]">
                 Lost
@@ -222,6 +219,8 @@ export function AdminLostFoundControl() {
                 Control
               </span>
             </h1>
+
+            <UserAvatarMenu user={user} className="lg:hidden" />
           </div>
 
           <div className="flex w-full flex-col items-start justify-between gap-6 lg:flex-row">

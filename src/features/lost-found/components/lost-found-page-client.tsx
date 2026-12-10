@@ -16,7 +16,7 @@ export function LostFoundPageClient() {
     <main
       className={cn(
         "relative flex min-h-dvh w-full flex-1 flex-col items-center overflow-clip bg-deep-ocean text-white",
-        isLoggedIn && "-mb-28",
+        isLoggedIn && "max-lg:-mb-28",
       )}
     >
       <div
@@ -36,7 +36,7 @@ export function LostFoundPageClient() {
       <div
         className={cn(
           "relative z-20 flex w-full flex-col items-center gap-6",
-          isLoggedIn ? "pb-[152px]" : "pb-0",
+          isLoggedIn ? "pb-[152px] lg:pb-0" : "pb-0",
         )}
       >
         <TopBar
