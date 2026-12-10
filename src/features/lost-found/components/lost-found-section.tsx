@@ -2,6 +2,10 @@
 
 import Image from "next/image";
 import { useMemo, useState } from "react";
+import {
+  IN_DEVELOPMENT_PAGE_META,
+  IN_DEVELOPMENT_PAGES,
+} from "@/components/page/in-development-page/const";
 import { cn } from "@/lib/utils";
 import { MOCK_LOST_FOUND_ITEMS } from "../mock-data";
 import type { LostFoundItem, LostFoundStatus } from "../types";
@@ -16,12 +20,65 @@ export interface LostFoundSectionProps {
   className?: string;
 }
 
+function LostFoundInDevelopmentSection({ className }: { className?: string }) {
+  const meta = IN_DEVELOPMENT_PAGE_META.lostFound;
+
+  return (
+    <section
+      aria-labelledby="home-lost-found-heading"
+      className={cn(
+        "flex w-full max-w-[402px] animate-[home-section-enter_560ms_cubic-bezier(0.22,1,0.36,1)_160ms_both] flex-col items-start gap-6 px-6 motion-reduce:animate-none",
+        className
+      )}
+    >
+      <h2
+        id="home-lost-found-heading"
+        className="w-full font-display text-[40px] leading-[1.2] font-bold tracking-[0.6px] text-white"
+      >
+        <span>Lost </span>
+        <span className="text-lotus-pink">&amp;</span>
+        <span> Found</span>
+      </h2>
+
+      <div className="flex w-full flex-col items-center gap-4 rounded-[8px] bg-deep-midnight px-6 py-6 text-center text-white">
+        <div className="flex size-14 items-center justify-center rounded-full border-2 border-lotus-pink bg-blush-dawn">
+          <Image
+            src={meta.iconSrc}
+            alt=""
+            width={28}
+            height={28}
+            unoptimized
+            className="block shrink-0"
+          />
+        </div>
+        <div className="flex flex-col items-center gap-1">
+          <p className="text-[20px] leading-[1.2] font-bold tracking-[0.24px] text-white">
+            กำลังพัฒนาฟีเจอร์นี้
+          </p>
+          <p className="text-[14px] leading-[1.6] font-bold text-dreamy-sky">
+            พบกันวันที่ <time dateTime="2026-12-12T09:00:00+07:00">12 ธันวาคม 2026</time>
+          </p>
+        </div>
+        <p className="text-[16px] leading-[1.6] font-light text-white/90">{meta.description}</p>
+      </div>
+    </section>
+  );
+}
+
 /**
  * Lost & Found Section on User Home (Figma 588:4041).
  * Includes staff notice banner (scrolls to Contact), Blush Dawn search bar,
  * Lost/Found/Done tabs with live counts, and a 2-column card grid.
  */
-export function LostFoundSection({
+export function LostFoundSection(props: LostFoundSectionProps) {
+  if (IN_DEVELOPMENT_PAGES.lostFound) {
+    return <LostFoundInDevelopmentSection className={props.className} />;
+  }
+
+  return <LostFoundSectionContent {...props} />;
+}
+
+function LostFoundSectionContent({
   items = MOCK_LOST_FOUND_ITEMS,
   contactSectionId = "contact-section",
   className,
