@@ -1,17 +1,28 @@
 "use client";
 
 import Image from "next/image";
-import { useMemo, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { useEffect, useMemo, useState } from "react";
+import { toast } from "sonner";
+import { SponsorsSection } from "@/components/layout/sponsors-section";
+import { useCurrentUser } from "@/features/auth/hooks/use-auth";
+import { QaTopBar } from "@/features/qa/components/qa-top-bar";
+import {
+  useCancelWorkshopRegistration,
+  useMyWorkshopTicket,
+  useWorkshopCatalog,
+} from "../hooks/use-workshop";
 import { MOCK_MY_TICKET, MOCK_NOW, MOCK_SESSIONS, MOCK_WORKSHOPS } from "../mock-data";
-import type { MyWorkshopTicket, WorkshopSession } from "../types";
+import type { MyWorkshopTicket, Workshop, WorkshopSession } from "../types";
 import { formatTimeRange } from "../utils";
 import { MyWorkshopTicketCard } from "./my-workshop-ticket";
 import { WorkshopFilter, type WorkshopTimeSlot } from "./workshop-filter";
 import { WorkshopList } from "./workshop-list";
-import { CancelWorkshopModal } from "./workshop-modals";
-
-// Mock clock (see mock-data.ts); switch to Date.now() once the API is wired up
-const NOW = Date.parse(MOCK_NOW);
+import {
+  CancelWorkshopModal,
+  CancelledWorkshopModal,
+  JoinedWorkshopModal,
+} from "./workshop-modals";
 
 function getTimeSlots(sessions: readonly WorkshopSession[]): WorkshopTimeSlot[] {
   const slots = new Map<string, WorkshopTimeSlot>();
@@ -30,83 +41,179 @@ function getTimeSlots(sessions: readonly WorkshopSession[]): WorkshopTimeSlot[] 
 function getDefaultSlot(
   slots: readonly WorkshopTimeSlot[],
   sessions: readonly WorkshopSession[],
-  myTicket: MyWorkshopTicket | null
+  myTicket: MyWorkshopTicket | null,
+  now: number,
 ): string {
   if (myTicket?.status === "registered") {
-    return myTicket.session.start_at;
+    const hasRegisteredSlot = slots.some((slot) => slot.startAt === myTicket.session.start_at);
+    if (hasRegisteredSlot) {
+      return myTicket.session.start_at;
+    }
   }
   const upcoming = slots.find((slot) =>
-    sessions.some((session) => session.start_at === slot.startAt && Date.parse(session.end_at) > NOW)
+    sessions.some((session) => session.start_at === slot.startAt && Date.parse(session.end_at) > now),
   );
   return (upcoming ?? slots[0])?.startAt ?? "";
 }
 
-export function WorkshopPage() {
-  const [sessions, setSessions] = useState<readonly WorkshopSession[]>(MOCK_SESSIONS);
-  const [myTicket, setMyTicket] = useState<MyWorkshopTicket | null>(MOCK_MY_TICKET);
-  const [cancelOpen, setCancelOpen] = useState(false);
+interface WorkshopPageViewProps {
+  workshops: readonly Workshop[];
+  sessions: readonly WorkshopSession[];
+  myTicket: MyWorkshopTicket | null;
+  now: number;
+  isLoading?: boolean;
+  isError?: boolean;
+  onRetry?: () => void;
+  isCancelling?: boolean;
+  cancelOpen: boolean;
+  onCancelOpenChange: (open: boolean) => void;
+  cancelSuccessOpen: boolean;
+  onCancelSuccessOpenChange: (open: boolean) => void;
+  joinedOpen: boolean;
+  onJoinedOpenChange: (open: boolean) => void;
+  onConfirmCancel: () => void;
+  onScanQrClick: () => void;
+}
 
+function WorkshopPageView({
+  workshops,
+  sessions,
+  myTicket,
+  now,
+  isLoading = false,
+  isError = false,
+  onRetry,
+  isCancelling = false,
+  cancelOpen,
+  onCancelOpenChange,
+  cancelSuccessOpen,
+  onCancelSuccessOpenChange,
+  joinedOpen,
+  onJoinedOpenChange,
+  onConfirmCancel,
+  onScanQrClick,
+}: WorkshopPageViewProps) {
   const slots = useMemo(() => getTimeSlots(sessions), [sessions]);
-  const [selectedSlot, setSelectedSlot] = useState(() =>
-    getDefaultSlot(slots, sessions, myTicket)
-  );
-  const slotSessions = sessions.filter((session) => session.start_at === selectedSlot);
+  const [selectedSlot, setSelectedSlot] = useState<string>("");
 
-  function confirmCancel() {
-    if (!myTicket) return;
-    // Mock of POST /api/workshops/registrations/:registrationId/cancel (frees the seat)
-    const cancelledSessionId = myTicket.session.id;
-    setSessions((current) =>
-      current.map((session) =>
-        session.id === cancelledSessionId
-          ? { ...session, registered_count: Math.max(0, session.registered_count - 1) }
-          : session
-      )
-    );
-    setMyTicket(null);
-    setCancelOpen(false);
-  }
+  const effectiveSlot =
+    selectedSlot && slots.some((slot) => slot.startAt === selectedSlot)
+      ? selectedSlot
+      : getDefaultSlot(slots, sessions, myTicket, now);
+
+  const slotSessions = useMemo(
+    () => sessions.filter((session) => session.start_at === effectiveSlot),
+    [sessions, effectiveSlot],
+  );
 
   return (
-    <main className="relative flex min-h-dvh w-full flex-1 flex-col items-center bg-blush-dawn px-6 pt-12 pb-[136px] -mb-28">
-      <div className="flex w-full max-w-[354px] flex-col items-center gap-8">
-        {/* Avatar from Figma (Workshop > Ellipse 1); its purpose is not defined yet */}
+    <main className="relative -mb-28 flex min-h-dvh w-full flex-1 flex-col items-center overflow-hidden bg-deep-ocean pb-48">
+      {/* Underwater ocean background (Figma node 556:2978) */}
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0">
         <Image
-          src="/images/workshop/avatar.png"
+          src="/images/workshop/workshop-ocean-bg.png"
           alt=""
-          width={40}
-          height={40}
-          className="absolute top-[9px] right-6 size-10 rounded-full"
+          fill
+          priority
+          sizes="100vw"
+          className="object-cover"
         />
+      </div>
 
-        <header className="flex w-full flex-col gap-1">
-          <h1 className="w-fit bg-linear-to-r from-lotus-pink to-moonlit-lavender bg-clip-text font-display text-[48px] leading-[1.2] font-bold tracking-[0.96px] text-transparent">
-            Workshop
-          </h1>
-          <p className="text-[14px] leading-[1.6] font-light text-twilight-indigo">
-            กิจกรรมลงมือทำสำหรับน้อง ม.ปลาย ห้องละ 1 หัวข้อ รอบละไม่เกิน 45 นาที ไม่ต้องมีพื้นฐาน
-            ให้น้องลองเรียนวิศวกรรมคอมจริงผ่านเกมสั้น ๆ เห็นว่าภาคเรียนอะไร ทำอะไรได้
-          </p>
-        </header>
+      <div className="relative z-20 flex w-full max-w-[402px] flex-col items-center gap-6 pt-6">
+        <QaTopBar />
 
-        {myTicket?.status === "registered" ? (
-          <MyWorkshopTicketCard ticket={myTicket} onCancel={() => setCancelOpen(true)} />
-        ) : null}
+        <div className="flex w-full flex-col items-center gap-8 px-6 pb-6">
+          <header className="flex w-full flex-col items-center gap-1 text-center">
+            <div className="flex w-full items-center justify-between">
+              <Image
+                src="/images/workshop/mascot-jellyfish.png"
+                alt=""
+                width={64}
+                height={64}
+                priority
+                className="block size-16 shrink-0 object-contain"
+              />
+              <h1 className="font-display text-[48px] leading-[1.2] font-bold tracking-[0.96px] text-white">
+                Workshop
+              </h1>
+              <Image
+                src="/images/workshop/mascot-turtle.png"
+                alt=""
+                width={56}
+                height={56}
+                priority
+                className="block size-14 shrink-0 object-contain"
+              />
+            </div>
+            <p className="text-[14px] leading-[1.6] font-light text-white">
+              กิจกรรมลงมือทำสำหรับน้อง ม.ปลาย ห้องละ 1 หัวข้อ รอบละไม่เกิน 45 นาที ไม่ต้องมีพื้นฐาน
+              ให้น้องลองเป็นวิศวะคอมผ่านเกมสั้น ๆ
+            </p>
+          </header>
 
-        <WorkshopFilter slots={slots} selected={selectedSlot} onSelect={setSelectedSlot} />
+          {myTicket?.status === "registered" ? (
+            <MyWorkshopTicketCard ticket={myTicket} onCancel={() => onCancelOpenChange(true)} />
+          ) : null}
 
-        <WorkshopList
-          workshops={MOCK_WORKSHOPS}
-          sessions={slotSessions}
-          myTicket={myTicket}
-          now={NOW}
-        />
+          {slots.length > 0 ? (
+            <WorkshopFilter slots={slots} selected={effectiveSlot} onSelect={setSelectedSlot} />
+          ) : null}
 
-        {/* Figma gives no action for this button yet (no scanner flow designed) */}
+          {isLoading ? (
+            <div
+              className="flex w-full flex-col gap-6"
+              aria-busy="true"
+              aria-label="กำลังโหลดรายการ Workshop"
+            >
+              {[0, 1].map((idx) => (
+                <div
+                  key={idx}
+                  className="h-[290px] w-full animate-pulse bg-white/90 shadow-[0_4px_0_0_var(--color-dreamy-sky),4px_0_0_0_var(--color-dreamy-sky),0_-4px_0_0_var(--color-dreamy-sky),-4px_0_0_0_var(--color-dreamy-sky)]"
+                />
+              ))}
+            </div>
+          ) : isError ? (
+            <div className="flex w-full flex-col items-center gap-3 bg-white/10 p-6 text-center text-white">
+              <p className="text-[14px] leading-[1.6]">ไม่สามารถโหลดรายการ Workshop ได้ในขณะนี้</p>
+              {onRetry ? (
+                <button
+                  type="button"
+                  onClick={onRetry}
+                  className="cursor-pointer bg-white px-4 py-2 text-[14px] font-bold text-deep-ocean"
+                >
+                  ลองใหม่อีกครั้ง
+                </button>
+              ) : null}
+            </div>
+          ) : workshops.length === 0 ? (
+            <p className="w-full py-8 text-center text-[14px] leading-[1.6] font-light text-white/90">
+              ยังไม่มีรายการ Workshop ที่เปิดให้บริการในขณะนี้
+            </p>
+          ) : sessions.length === 0 ? (
+            <p className="w-full py-8 text-center text-[14px] leading-[1.6] font-light text-white/90">
+              ยังไม่มีรอบเวลาของ Workshop ในขณะนี้
+            </p>
+          ) : (
+            <WorkshopList
+              workshops={workshops}
+              sessions={slotSessions}
+              myTicket={myTicket}
+              now={now}
+            />
+          )}
+        </div>
+      </div>
+
+      <SponsorsSection />
+
+      {/* Floating Scan QR CTA button above the submarine bottom navigation bar (Figma 556:3016) */}
+      <div className="pointer-events-none fixed inset-x-0 bottom-[120px] z-40 flex justify-center px-6">
         <button
           type="button"
+          onClick={onScanQrClick}
           className={
-            "mt-2 flex h-14 w-[calc(100%-2px)] cursor-pointer items-center justify-center gap-2 bg-lotus-pink px-8 py-4 text-[20px] leading-[1.2] font-bold tracking-[0.1px] whitespace-nowrap text-white " +
+            "pointer-events-auto flex h-14 w-full max-w-[352px] cursor-pointer items-center justify-center gap-2 bg-lotus-pink px-8 py-4 text-[20px] leading-[1.2] font-bold tracking-[0.1px] whitespace-nowrap text-white " +
             "shadow-[0_4px_0_0_var(--color-deep-ocean),0_-4px_0_0_var(--color-deep-ocean),4px_0_0_0_var(--color-deep-ocean),-4px_0_0_0_var(--color-deep-ocean),inset_-8px_0_0_0_var(--color-lotus-pink-shadow),inset_0_-8px_0_0_var(--color-lotus-pink-shadow)] " +
             "transition-[transform,filter] duration-150 hover:brightness-105 active:translate-y-0.5 " +
             "focus-visible:outline-2 focus-visible:outline-offset-6 focus-visible:outline-lotus-pink motion-reduce:transition-none"
@@ -126,9 +233,183 @@ export function WorkshopPage() {
 
       <CancelWorkshopModal
         open={cancelOpen}
-        onOpenChange={setCancelOpen}
-        onConfirmCancel={confirmCancel}
+        onOpenChange={onCancelOpenChange}
+        onConfirmCancel={onConfirmCancel}
+        isPending={isCancelling}
       />
+
+      <CancelledWorkshopModal
+        open={cancelSuccessOpen}
+        onOpenChange={onCancelSuccessOpenChange}
+      />
+
+      <JoinedWorkshopModal open={joinedOpen} onOpenChange={onJoinedOpenChange} />
     </main>
   );
+}
+
+/** Preview mode (`?preview=mock`) using the Figma mock dataset */
+function MockWorkshopPage() {
+  const [sessions, setSessions] = useState<readonly WorkshopSession[]>(MOCK_SESSIONS);
+  const [myTicket, setMyTicket] = useState<MyWorkshopTicket | null>(MOCK_MY_TICKET);
+  const [cancelOpen, setCancelOpen] = useState(false);
+  const [cancelSuccessOpen, setCancelSuccessOpen] = useState(false);
+  const [joinedOpen, setJoinedOpen] = useState(false);
+
+  function handleConfirmCancel() {
+    if (!myTicket) return;
+    const cancelledSessionId = myTicket.session.id;
+    setSessions((current) =>
+      current.map((session) =>
+        session.id === cancelledSessionId && typeof session.registered_count === "number"
+          ? { ...session, registered_count: Math.max(0, session.registered_count - 1) }
+          : session,
+      ),
+    );
+    setMyTicket(null);
+    setCancelOpen(false);
+    setCancelSuccessOpen(true);
+  }
+
+  function handleScanQrClick() {
+    setJoinedOpen(true);
+  }
+
+  return (
+    <WorkshopPageView
+      workshops={MOCK_WORKSHOPS}
+      sessions={sessions}
+      myTicket={myTicket}
+      now={Date.parse(MOCK_NOW)}
+      cancelOpen={cancelOpen}
+      onCancelOpenChange={setCancelOpen}
+      cancelSuccessOpen={cancelSuccessOpen}
+      onCancelSuccessOpenChange={setCancelSuccessOpen}
+      joinedOpen={joinedOpen}
+      onJoinedOpenChange={setJoinedOpen}
+      onConfirmCancel={handleConfirmCancel}
+      onScanQrClick={handleScanQrClick}
+    />
+  );
+}
+
+/** Live mode connected to `/api/workshops/*` backend endpoints */
+export function WorkshopPage() {
+  const router = useRouter();
+  const [cancelOpen, setCancelOpen] = useState(false);
+  const [cancelSuccessOpen, setCancelSuccessOpen] = useState(false);
+  const [joinedOpen, setJoinedOpen] = useState(false);
+  const [now, setNow] = useState(0);
+
+  useEffect(() => {
+    const initId = window.setTimeout(() => {
+      setNow(Date.now());
+    }, 0);
+    const timerId = window.setInterval(() => {
+      setNow(Date.now());
+    }, 30_000);
+    return () => {
+      window.clearTimeout(initId);
+      window.clearInterval(timerId);
+    };
+  }, []);
+
+  const { data: currentUser } = useCurrentUser();
+  const isAuthenticated = Boolean(currentUser);
+
+  const {
+    data: catalog,
+    isLoading: isCatalogLoading,
+    isError: isCatalogError,
+    refetch: refetchCatalog,
+  } = useWorkshopCatalog();
+  const { data: myTicket = null } = useMyWorkshopTicket(isAuthenticated);
+  const cancelMutation = useCancelWorkshopRegistration();
+
+  function handleConfirmCancel() {
+    if (!myTicket) {
+      setCancelOpen(false);
+      return;
+    }
+
+    cancelMutation.mutate(myTicket.registration_id, {
+      onSuccess: () => {
+        setCancelOpen(false);
+        setCancelSuccessOpen(true);
+      },
+      onError: (error) => {
+        toast.error(error.message || "ไม่สามารถยกเลิกการลงทะเบียนได้ กรุณาลองใหม่อีกครั้ง");
+      },
+    });
+  }
+
+  function handleScanQrClick() {
+    if (!isAuthenticated) {
+      toast.info("กรุณาเข้าสู่ระบบก่อนลงทะเบียน Workshop");
+      router.push("/auth?tab=login");
+      return;
+    }
+
+    if (myTicket?.status === "registered") {
+      toast.info("คุณมีบัตรลงทะเบียน Workshop อยู่แล้ว กรุณายกเลิกบัตรเดิมก่อนลงทะเบียนรอบใหม่");
+      return;
+    }
+
+    toast.info("ระบบลงทะเบียนผ่านการสแกน QR กำลังรอเชื่อม endpoint จาก Backend");
+  }
+
+  return (
+    <WorkshopPageView
+      workshops={catalog?.workshops ?? []}
+      sessions={catalog?.sessions ?? []}
+      myTicket={myTicket}
+      now={now}
+      isLoading={isCatalogLoading}
+      isError={isCatalogError}
+      onRetry={() => void refetchCatalog()}
+      isCancelling={cancelMutation.isPending}
+      cancelOpen={cancelOpen}
+      onCancelOpenChange={setCancelOpen}
+      cancelSuccessOpen={cancelSuccessOpen}
+      onCancelSuccessOpenChange={setCancelSuccessOpen}
+      joinedOpen={joinedOpen}
+      onJoinedOpenChange={setJoinedOpen}
+      onConfirmCancel={handleConfirmCancel}
+      onScanQrClick={handleScanQrClick}
+    />
+  );
+}
+
+/** Static loading shell safe for Next.js 16 cacheComponents prerendering */
+export function WorkshopPageFallback() {
+  return (
+    <main className="relative -mb-28 flex min-h-dvh w-full flex-1 flex-col items-center overflow-hidden bg-deep-ocean pb-48">
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0">
+        <Image
+          src="/images/workshop/workshop-ocean-bg.png"
+          alt=""
+          fill
+          priority
+          sizes="100vw"
+          className="object-cover"
+        />
+      </div>
+      <div className="relative z-20 flex w-full max-w-[402px] flex-col items-center gap-6 px-6 pt-24">
+        <div className="h-14 w-56 animate-pulse rounded bg-white/20" />
+        <div className="h-[290px] w-full animate-pulse bg-white/80" />
+      </div>
+    </main>
+  );
+}
+
+/**
+ * Route-aware wrapper: renders the live backend-connected Workshop page by default,
+ * and supports `?preview=mock` for inspecting all Figma states with mock data.
+ */
+export function WorkshopPageWithParams() {
+  const searchParams = useSearchParams();
+  if (searchParams.get("preview") === "mock") {
+    return <MockWorkshopPage />;
+  }
+  return <WorkshopPage />;
 }

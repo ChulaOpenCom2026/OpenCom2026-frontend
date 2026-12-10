@@ -147,7 +147,7 @@ function selectActiveSession(
 function mapTicketToQueueData(
   ticket: MyQaTicket | null | undefined,
   activeSession: PublicQaSession | null,
-  remainingSeconds: number,
+  remainingSeconds: number | null,
 ): QaQueueData {
   const venueName =
     ticket?.session.location ?? activeSession?.location ?? DEFAULT_VENUE_NAME;
@@ -174,7 +174,7 @@ function mapTicketToQueueData(
   if (ticket.display_status === "waiting") {
     state = "waiting";
   } else if (ticket.display_status === "called") {
-    if (ticket.call_expires_at && remainingSeconds <= 0) {
+    if (ticket.call_expires_at && remainingSeconds !== null && remainingSeconds <= 0) {
       state = "expired";
     } else if (ticket.in_grace_zone) {
       state = "skipped";
@@ -193,7 +193,7 @@ function mapTicketToQueueData(
     waitingCount: ticket.session.waiting_count,
     userQueueNo: ticket.queue_no,
     queuesAhead: ticket.queues_ahead,
-    remainingSeconds,
+    remainingSeconds: remainingSeconds ?? totalSeconds,
     totalSeconds,
     canCancel: ticket.can_cancel,
     venueName,

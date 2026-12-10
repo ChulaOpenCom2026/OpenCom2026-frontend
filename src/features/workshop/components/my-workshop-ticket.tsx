@@ -17,16 +17,13 @@ export function MyWorkshopTicketCard({ ticket, onCancel }: MyWorkshopTicketCardP
     <section aria-label="Workshop ที่ลงทะเบียนไว้" className="relative flex h-40 w-full">
       <div className="relative flex h-40 w-[208px] shrink-0 items-center justify-center">
         <Image
-          src="/images/workshop/ticket-stub-left.svg"
-          alt=""
+          src="/images/workshop/ticket-artwork.png"
+          alt="OpenCom CU 2026"
           width={160}
           height={208}
           unoptimized
           className={ROTATED}
         />
-        <div className="relative flex h-[72px] w-[120px] items-center justify-center bg-morning-blue">
-          <p className="w-16 text-[14px] leading-[1.6] font-bold text-white">OpenCom CU 2026</p>
-        </div>
       </div>
 
       <div className="relative flex h-40 min-w-0 flex-1 flex-col gap-3 px-2 py-3">
@@ -39,7 +36,7 @@ export function MyWorkshopTicketCard({ ticket, onCancel }: MyWorkshopTicketCardP
           className={ROTATED}
         />
         <div className="relative flex min-h-0 flex-1 flex-col gap-1">
-          <p className="text-[14px] leading-[1.6] font-bold text-black">{ticket.workshop.name}</p>
+          <p className="text-[14px] leading-[1.6] font-bold text-deep-ocean">{ticket.workshop.name}</p>
           <div className="flex flex-col text-[12px] leading-[1.6] font-bold whitespace-nowrap text-deep-ocean">
             {ticket.workshop.location ? (
               <p className="flex items-center gap-1">

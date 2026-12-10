@@ -12,10 +12,10 @@ interface WorkshopFilterProps {
   onSelect: (startAt: string) => void;
 }
 
-/** Time-slot chips (Figma Filter Chip: Default = selected, Variant3 = unselected, Variant2 = hover) */
+/** Time-slot chips (Figma 556:3042 Selected / 556:3046 Default pixel outline) */
 export function WorkshopFilter({ slots, selected, onSelect }: WorkshopFilterProps) {
   return (
-    <div role="group" aria-label="เลือกรอบเวลา" className="grid w-full grid-cols-2 gap-2">
+    <div role="group" aria-label="เลือกรอบเวลา" className="grid w-full grid-cols-2 gap-3">
       {slots.map((slot) => {
         const isSelected = slot.startAt === selected;
 
@@ -26,11 +26,11 @@ export function WorkshopFilter({ slots, selected, onSelect }: WorkshopFilterProp
             aria-pressed={isSelected}
             onClick={() => onSelect(slot.startAt)}
             className={cn(
-              "flex h-10 cursor-pointer items-center justify-center rounded-[4px] border px-4 py-2 text-[14px] leading-[1.6] font-bold whitespace-nowrap",
-              "transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lotus-pink motion-reduce:transition-none",
+              "flex h-10 cursor-pointer items-center justify-center px-4 py-2 text-[14px] leading-[1.6] font-bold whitespace-nowrap",
+              "transition-[background-color,transform] duration-150 active:translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-lotus-pink motion-reduce:transition-none",
               isSelected
-                ? "border-lotus-pink bg-lotus-pink text-deep-ocean"
-                : "border-morning-blue bg-white text-dreamy-sky hover:bg-blush-dawn"
+                ? "bg-lotus-pink text-deep-ocean shadow-[0_4px_0_0_var(--color-deep-ocean),0_-4px_0_0_var(--color-deep-ocean),4px_0_0_0_var(--color-deep-ocean),-4px_0_0_0_var(--color-deep-ocean)]"
+                : "bg-white text-twilight-indigo shadow-[0_4px_0_0_var(--color-twilight-indigo),0_-4px_0_0_var(--color-twilight-indigo),4px_0_0_0_var(--color-twilight-indigo),-4px_0_0_0_var(--color-twilight-indigo)] hover:bg-blush-dawn"
             )}
           >
             {slot.label}

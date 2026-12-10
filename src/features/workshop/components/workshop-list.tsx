@@ -22,7 +22,7 @@ export function WorkshopList({ workshops, sessions, myTicket, now }: WorkshopLis
 
   if (items.length === 0) {
     return (
-      <p className="w-full py-8 text-center text-[14px] leading-[1.6] font-light text-twilight-indigo">
+      <p className="w-full py-8 text-center text-[14px] leading-[1.6] font-light text-white/90">
         ไม่มี Workshop ในรอบนี้
       </p>
     );

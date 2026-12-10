@@ -76,8 +76,8 @@ export function useQaCountdown(
   active: boolean,
   clockOffsetMs: number,
   onExpire?: () => void,
-): number {
-  const [nowMs, setNowMs] = useState(() => Date.now());
+): number | null {
+  const [nowMs, setNowMs] = useState(0);
 
   useEffect(() => {
     if (!active || !callExpiresAt) {
@@ -90,25 +90,31 @@ export function useQaCountdown(
     }
 
     let expiredNotified = false;
-    const timerId = window.setInterval(() => {
+    const tick = () => {
       const current = Date.now();
       setNowMs(current);
       if (!expiredNotified && current + clockOffsetMs >= expiresAtMs) {
         expiredNotified = true;
         onExpire?.();
       }
-    }, 1000);
+    };
 
-    return () => window.clearInterval(timerId);
+    const initId = window.setTimeout(tick, 0);
+    const timerId = window.setInterval(tick, 1000);
+
+    return () => {
+      window.clearTimeout(initId);
+      window.clearInterval(timerId);
+    };
   }, [active, callExpiresAt, clockOffsetMs, onExpire]);
 
-  if (!callExpiresAt) {
-    return 0;
+  if (!callExpiresAt || nowMs === 0) {
+    return null;
   }
 
   const expiresAtMs = Date.parse(callExpiresAt);
   if (Number.isNaN(expiresAtMs)) {
-    return 0;
+    return null;
   }
 
   const remainingMs = expiresAtMs - (nowMs + clockOffsetMs);
