@@ -2,8 +2,7 @@
 
 import { useQueryClient } from "@tanstack/react-query";
 import Image from "next/image";
-import Link from "next/link";
-import { useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 import { UnderwaterAmbience } from "@/components/layout/underwater-ambience";
@@ -493,9 +492,21 @@ function LiveAdminQaControlPage({
 }: {
   initialTab: AdminQaTab;
 }) {
+  const router = useRouter();
   const queryClient = useQueryClient();
-  const { data: currentUser, isLoading: isAuthLoading } = useCurrentUser();
-  const isAdmin = currentUser?.role === "admin";
+  const {
+    data: currentUser,
+    isPending: isAuthPending,
+    isError: isAuthError,
+  } = useCurrentUser();
+  const isAdmin = !isAuthError && currentUser?.role === "admin";
+  const shouldRedirectHome = !isAuthPending && !isAdmin;
+
+  useEffect(() => {
+    if (shouldRedirectHome) {
+      router.replace("/");
+    }
+  }, [shouldRedirectHome, router]);
 
   const {
     data: sessions,
@@ -937,58 +948,12 @@ function LiveAdminQaControlPage({
     }
   }, [activeSessionId, activeSession, debouncedSearch]);
 
-  // Auth loading state
-  if (isAuthLoading) {
+  // Auth loading or unauthorized redirect state
+  if (isAuthPending || shouldRedirectHome) {
     return (
       <AdminQaBackground>
         <div className="flex w-full max-w-[480px] flex-col items-center gap-4 rounded-[16px] border border-dreamy-sky/30 bg-twilight-indigo/25 p-10 text-center backdrop-blur-[2px]">
           <p className="text-[20px] font-bold text-white">กำลังตรวจสอบสิทธิ์ผู้ดูแลระบบ...</p>
-        </div>
-      </AdminQaBackground>
-    );
-  }
-
-  // Unauthenticated state
-  if (!currentUser) {
-    return (
-      <AdminQaBackground>
-        <div className="flex w-full max-w-[480px] flex-col items-center gap-6 rounded-[16px] border border-dreamy-sky/30 bg-twilight-indigo/25 p-10 text-center backdrop-blur-[2px]">
-          <div className="flex flex-col gap-2">
-            <h1 className="font-display text-[36px] font-bold leading-[1.2] text-white">
-              Q<span className="text-lotus-pink">&amp;</span>A Control
-            </h1>
-            <p className="text-[16px] font-light text-dreamy-sky">
-              กรุณาเข้าสู่ระบบด้วยบัญชีผู้ดูแลระบบ (Admin) เพื่อจัดการคิว Q&amp;A
-            </p>
-          </div>
-          <Link href="/auth?tab=login&redirect=%2Fadmin">
-            <AdminQaPixelButton variant="pink-lg">
-              เข้าสู่ระบบ (Login)
-            </AdminQaPixelButton>
-          </Link>
-        </div>
-      </AdminQaBackground>
-    );
-  }
-
-  // Authenticated non-admin state
-  if (!isAdmin) {
-    return (
-      <AdminQaBackground>
-        <div className="flex w-full max-w-[480px] flex-col items-center gap-6 rounded-[16px] border border-dreamy-sky/30 bg-twilight-indigo/25 p-10 text-center backdrop-blur-[2px]">
-          <div className="flex flex-col gap-2">
-            <h1 className="font-display text-[36px] font-bold leading-[1.2] text-white">
-              Admin Only
-            </h1>
-            <p className="text-[16px] font-light text-dreamy-sky">
-              หน้านี้สำหรับผู้ดูแลระบบ (Admin) เท่านั้น บัญชีปัจจุบันไม่มีสิทธิ์เข้าถึง
-            </p>
-          </div>
-          <Link href="/qa">
-            <AdminQaPixelButton variant="blue-lg">
-              กลับไปหน้า Q&amp;A
-            </AdminQaPixelButton>
-          </Link>
         </div>
       </AdminQaBackground>
     );

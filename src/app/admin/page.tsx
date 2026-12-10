@@ -4,6 +4,7 @@ import {
   AdminQaControlFallback,
   AdminQaControlPageWithParams,
 } from "@/features/admin/components/admin-qa-control-page";
+import { AdminRouteGuard } from "@/features/admin/components/admin-route-guard";
 
 export const metadata: Metadata = {
   title: "Q&A Control | Admin | OpenCom 2026",
@@ -12,8 +13,10 @@ export const metadata: Metadata = {
 
 export default function AdminPage() {
   return (
-    <Suspense fallback={<AdminQaControlFallback />}>
-      <AdminQaControlPageWithParams />
-    </Suspense>
+    <AdminRouteGuard>
+      <Suspense fallback={<AdminQaControlFallback />}>
+        <AdminQaControlPageWithParams />
+      </Suspense>
+    </AdminRouteGuard>
   );
 }
