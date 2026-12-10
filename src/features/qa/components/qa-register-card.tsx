@@ -32,8 +32,8 @@ import { CancelQueueModal, JoinedQueueModal } from "./qa-modals";
 import { QueueStatus } from "./queue-status";
 import { TicketDivider } from "./ticket-divider";
 
-const DEFAULT_VENUE_NAME = "ลานเกียร์";
-const DEFAULT_VENUE_IMAGE = "/images/qa/venue-gear-court.png";
+const DEFAULT_VENUE_NAME = "ตึก 100 ปี ห้อง 402, 403";
+const DEFAULT_VENUE_IMAGE = "/images/event-map/qa.webp";
 
 /** Preload all modal and secondary-state icons so interactions never flash missing images. */
 const PRELOAD_QA_ASSETS = [

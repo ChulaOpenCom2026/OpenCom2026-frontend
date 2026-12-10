@@ -176,9 +176,11 @@ function WorkshopPageView({
           </header>
 
           {myTicket?.status === "registered" ? (
-            <div className="w-full animate-[home-card-enter_500ms_cubic-bezier(0.22,1,0.36,1)_180ms_both] will-change-transform motion-reduce:animate-none">
-              <MyWorkshopTicketCard ticket={myTicket} onCancel={() => onCancelOpenChange(true)} />
-            </div>
+            <MyWorkshopTicketCard
+              ticket={myTicket}
+              onCancel={() => onCancelOpenChange(true)}
+              isCancelling={isCancelling}
+            />
           ) : null}
 
           {slots.length > 0 ? (

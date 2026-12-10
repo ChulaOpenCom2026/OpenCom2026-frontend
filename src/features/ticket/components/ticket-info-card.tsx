@@ -32,23 +32,24 @@ export function TicketInfoCard({
   const isSessionCancelled = Boolean(ticket?.session.is_cancelled);
 
   return (
-    <div className="flex w-full justify-center max-[395px]:h-[147px] max-[365px]:h-[134px]">
-      <div
-        aria-label={isJoined ? "บัตร Workshop ที่ลงทะเบียนไว้" : "ยังไม่ได้ลงทะเบียน Workshop"}
-        className="relative flex h-[160px] w-[354px] shrink-0 origin-top transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-1 max-[395px]:scale-[0.92] max-[365px]:scale-[0.84] motion-reduce:transition-none"
-      >
-        {/* Left illustrated underwater stub (208x160) */}
-        <div className="relative h-[160px] w-[208px] shrink-0">
-          <Image
-            src="/images/ticket/workshop-stub-art.png"
-            alt="OpenCom CU 2026 Workshop Ticket"
-            width={160}
-            height={208}
-            priority
-            unoptimized
-            className={ROTATED}
-          />
-        </div>
+    <div className="flex w-full flex-col items-center gap-3">
+      <div className="flex w-full justify-center max-[395px]:h-[147px] max-[365px]:h-[134px]">
+        <div
+          aria-label={isJoined ? "บัตร Workshop ที่ลงทะเบียนไว้" : "ยังไม่ได้ลงทะเบียน Workshop"}
+          className="relative flex h-[160px] w-[354px] shrink-0 origin-top max-[395px]:scale-[0.92] max-[365px]:scale-[0.84]"
+        >
+          {/* Left illustrated underwater stub (208x160) */}
+          <div className="relative h-[160px] w-[208px] shrink-0">
+            <Image
+              src="/images/ticket/workshop-stub-art.png"
+              alt="OpenCom CU 2026 Workshop Ticket"
+              width={160}
+              height={208}
+              priority
+              unoptimized
+              className={ROTATED}
+            />
+          </div>
 
         {/* Right white notched stub (146x160) */}
         <div className="relative flex h-[160px] w-[146px] shrink-0 flex-col px-2 py-3">
@@ -165,21 +166,34 @@ export function TicketInfoCard({
           )}
         </div>
 
-        {/* Dashed tear line centered between the left and right stubs */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute top-0 left-[207px] z-20 h-[160px] w-0.5"
-        >
-          <Image
-            src="/images/ticket/workshop-divider.svg"
-            alt=""
-            width={112}
-            height={2}
-            unoptimized
-            className={ROTATED}
-          />
+          {/* Dashed tear line centered between the left and right stubs */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute top-0 left-[207px] z-20 h-[160px] w-0.5"
+          >
+            <Image
+              src="/images/ticket/workshop-divider.svg"
+              alt=""
+              width={112}
+              height={2}
+              unoptimized
+              className={ROTATED}
+            />
+          </div>
         </div>
       </div>
+
+      {isJoined ? (
+        <div className="relative h-[147px] w-full max-w-[354px] overflow-hidden bg-white shadow-[0_4px_0_0_var(--color-moonlit-lavender),4px_0_0_0_var(--color-moonlit-lavender),0_-4px_0_0_var(--color-moonlit-lavender),-4px_0_0_0_var(--color-moonlit-lavender)]">
+          <Image
+            src="/images/event-map/workshop.webp"
+            alt={`พื้นที่จัดกิจกรรม Workshop ชั้น 5 (${ticket.workshop.location ?? "อาคารวิศวฯ 100 ปี"})`}
+            fill
+            sizes="354px"
+            className="object-cover"
+          />
+        </div>
+      ) : null}
     </div>
   );
 }
