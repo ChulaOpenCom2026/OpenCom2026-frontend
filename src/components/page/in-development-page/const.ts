@@ -17,7 +17,7 @@ export const IN_DEVELOPMENT_PAGES: Record<InDevelopmentPageKey, boolean> = {
   qa: false,
   workshop: false,
   map: false,
-  myTicket: true,
+  myTicket: false,
   lostFound: true,
 };
 

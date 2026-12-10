@@ -41,8 +41,9 @@ export function QueueStatus({
           กำลังเรียกคิว
         </p>
         <p
+          key={currentQueueNo ?? "none"}
           className={cn(
-            "font-display font-bold leading-[1.2] text-moonlit-lavender tabular-nums",
+            "animate-[landing-digit-tick_260ms_cubic-bezier(0.22,1,0.36,1)] font-display font-bold leading-[1.2] text-moonlit-lavender tabular-nums motion-reduce:animate-none",
             isCompact
               ? "text-[32px] tracking-[0.48px]"
               : "text-[48px] tracking-[0.96px]"
@@ -63,8 +64,9 @@ export function QueueStatus({
           มีคิวรออยู่อีก
         </p>
         <p
+          key={waitingCount ?? "none"}
           className={cn(
-            "font-bold tabular-nums",
+            "animate-[landing-digit-tick_260ms_cubic-bezier(0.22,1,0.36,1)] font-bold tabular-nums motion-reduce:animate-none",
             isDark ? "text-dreamy-sky" : "text-sapphire-blue",
             isCompact
               ? "text-[16px] leading-[1.6]"

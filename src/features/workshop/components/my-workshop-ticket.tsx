@@ -14,7 +14,10 @@ interface MyWorkshopTicketCardProps {
 /** Ticket stub for the signed-in user's registration (Figma Workshop > Frame 61) */
 export function MyWorkshopTicketCard({ ticket, onCancel }: MyWorkshopTicketCardProps) {
   return (
-    <section aria-label="Workshop ที่ลงทะเบียนไว้" className="relative flex h-40 w-full">
+    <section
+      aria-label="Workshop ที่ลงทะเบียนไว้"
+      className="relative flex h-40 w-full transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-1 motion-reduce:transition-none"
+    >
       <div className="relative flex h-40 w-[208px] shrink-0 items-center justify-center">
         <Image
           src="/images/workshop/ticket-artwork.png"
@@ -71,7 +74,7 @@ export function MyWorkshopTicketCard({ ticket, onCancel }: MyWorkshopTicketCardP
           className={
             "relative ml-1 flex h-10 w-fit shrink-0 cursor-pointer items-center justify-center bg-white px-4 py-2 text-[14px] leading-[1.6] font-bold whitespace-nowrap text-lotus-pink " +
             "shadow-[0_4px_0_0_var(--color-lotus-pink-shadow),0_-4px_0_0_var(--color-lotus-pink-shadow),4px_0_0_0_var(--color-lotus-pink-shadow),-4px_0_0_0_var(--color-lotus-pink-shadow),inset_-4px_0_0_0_var(--color-lotus-pink),inset_0_-4px_0_0_var(--color-lotus-pink)] " +
-            "transition-[transform,background-color] duration-150 hover:bg-blush-dawn active:translate-y-0.5 " +
+            "transition-[transform,background-color] duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-0.5 hover:bg-blush-dawn active:translate-y-0.5 " +
             "focus-visible:outline-2 focus-visible:outline-offset-6 focus-visible:outline-lotus-pink " +
             "disabled:pointer-events-none disabled:opacity-50 motion-reduce:transition-none"
           }

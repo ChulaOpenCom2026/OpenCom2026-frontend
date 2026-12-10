@@ -35,7 +35,7 @@ export function TicketInfoCard({
     <div className="flex w-full justify-center max-[395px]:h-[147px] max-[365px]:h-[134px]">
       <div
         aria-label={isJoined ? "บัตร Workshop ที่ลงทะเบียนไว้" : "ยังไม่ได้ลงทะเบียน Workshop"}
-        className="relative flex h-[160px] w-[354px] shrink-0 origin-top max-[395px]:scale-[0.92] max-[365px]:scale-[0.84]"
+        className="relative flex h-[160px] w-[354px] shrink-0 origin-top transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-1 max-[395px]:scale-[0.92] max-[365px]:scale-[0.84] motion-reduce:transition-none"
       >
         {/* Left illustrated underwater stub (208x160) */}
         <div className="relative h-[160px] w-[208px] shrink-0">
@@ -91,7 +91,10 @@ export function TicketInfoCard({
               ) : null}
             </div>
           ) : isJoined ? (
-            <div className="relative z-10 flex min-h-0 flex-1 flex-col justify-between gap-2">
+            <div
+              key="joined"
+              className="relative z-10 flex min-h-0 flex-1 animate-[qa-content-fade-up_320ms_cubic-bezier(0.22,1,0.36,1)_both] flex-col justify-between gap-2 motion-reduce:animate-none"
+            >
               <div className="flex min-h-0 flex-col gap-1">
                 <p className="line-clamp-2 text-[13px] leading-[1.35] font-bold text-deep-ocean">
                   {ticket.workshop.name}
@@ -142,7 +145,7 @@ export function TicketInfoCard({
                   className={
                     "relative mx-auto mb-0.5 flex h-[38px] w-[calc(100%-8px)] shrink-0 cursor-pointer items-center justify-center bg-white px-2 text-[13px] leading-[1.6] font-bold whitespace-nowrap text-lotus-pink " +
                     "shadow-[0_4px_0_0_var(--color-lotus-pink-shadow),0_-4px_0_0_var(--color-lotus-pink-shadow),4px_0_0_0_var(--color-lotus-pink-shadow),-4px_0_0_0_var(--color-lotus-pink-shadow),inset_-4px_0_0_0_var(--color-lotus-pink),inset_0_-4px_0_0_var(--color-lotus-pink)] " +
-                    "transition-[transform,background-color] duration-150 hover:bg-blush-dawn active:translate-y-0.5 " +
+                    "transition-[transform,background-color] duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-0.5 hover:bg-blush-dawn active:translate-y-0.5 " +
                     "focus-visible:outline-2 focus-visible:outline-offset-6 focus-visible:outline-lotus-pink " +
                     "disabled:pointer-events-none disabled:opacity-50 motion-reduce:transition-none"
                   }
@@ -152,7 +155,10 @@ export function TicketInfoCard({
               )}
             </div>
           ) : (
-            <div className="relative z-10 flex flex-1 flex-col items-center justify-center text-center text-[22px] leading-[1.25] font-bold tracking-[0.22px] text-azure-blue">
+            <div
+              key="empty"
+              className="relative z-10 flex flex-1 animate-[qa-content-fade-up_320ms_cubic-bezier(0.22,1,0.36,1)_both] flex-col items-center justify-center text-center text-[22px] leading-[1.25] font-bold tracking-[0.22px] text-azure-blue motion-reduce:animate-none"
+            >
               <p className="whitespace-nowrap">คุณยังไม่ได้</p>
               <p className="whitespace-nowrap">ลงทะเบียน</p>
             </div>
