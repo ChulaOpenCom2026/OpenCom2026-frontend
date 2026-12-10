@@ -1,13 +1,5 @@
-import { Suspense, type ReactNode } from "react";
-import {
-  AdminRouteGuard,
-  AdminRouteGuardFallback,
-} from "@/features/admin/components/admin-route-guard";
+import type { ReactNode } from "react";
 
 export default function AdminLayout({ children }: { children: ReactNode }) {
-  return (
-    <Suspense fallback={<AdminRouteGuardFallback />}>
-      <AdminRouteGuard>{children}</AdminRouteGuard>
-    </Suspense>
-  );
+  return children;
 }
