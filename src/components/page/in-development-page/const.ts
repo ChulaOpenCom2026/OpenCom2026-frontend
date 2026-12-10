@@ -1,4 +1,4 @@
-export type InDevelopmentPageKey = "qa" | "workshop" | "map" | "myTicket";
+export type InDevelopmentPageKey = "qa" | "workshop" | "map" | "myTicket" | "lostFound";
 
 export interface InDevelopmentPageConfig {
   /** Display heading rendered in the Baloo 2 display font. */
@@ -18,6 +18,7 @@ export const IN_DEVELOPMENT_PAGES: Record<InDevelopmentPageKey, boolean> = {
   workshop: true,
   map: false,
   myTicket: true,
+  lostFound: true,
 };
 
 export const IN_DEVELOPMENT_PAGE_META: Record<
@@ -47,6 +48,12 @@ export const IN_DEVELOPMENT_PAGE_META: Record<
     description:
       "หน้าดูบัตรเข้าร่วมงาน บัตรคิว Q&A และรอบ Workshop ของคุณกำลังอยู่ในระหว่างการพัฒนา",
     iconSrc: "/images/navbar/ticket-active.svg",
+  },
+  lostFound: {
+    title: "Lost & Found",
+    description:
+      "ระบบประกาศของหายและเก็บของได้ภายในงาน OpenCom CU 2026 กำลังอยู่ในระหว่างการพัฒนา อดใจรออีกนิดนะ!",
+    iconSrc: "/images/lost-found/search.svg",
   },
 };
 
