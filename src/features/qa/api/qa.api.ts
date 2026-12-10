@@ -122,6 +122,45 @@ export interface CreateQaSessionInput {
   call_grace_seconds?: number;
 }
 
+export interface AdminQaTicketLogItem {
+  id: string;
+  session_id: string;
+  user_id: string;
+  queue_no: number;
+  status: QaTicketStatus;
+  display_status: QaDisplayStatus;
+  in_grace_zone: boolean;
+  created_at: string;
+  called_at: string | null;
+  call_expires_at: string | null;
+  grace_at: string | null;
+  joined_at: string | null;
+  skipped_at: string | null;
+  cancelled_at: string | null;
+  updated_at: string;
+}
+
+export interface AdminQaTicketLogPagination {
+  total: number;
+  page: number;
+  pageSize: number;
+  totalPages: number;
+}
+
+export interface AdminQaTicketLogResponse {
+  session_id: string;
+  session_total: number;
+  tickets: AdminQaTicketLogItem[];
+  pagination: AdminQaTicketLogPagination;
+}
+
+export interface GetQaSessionTicketsParams {
+  search?: string;
+  status?: QaTicketStatus;
+  page?: number;
+  pageSize?: number;
+}
+
 /** GET /api/qa/sessions — public list of all Q&A sessions with live queue stats */
 export async function getQaSessions(): Promise<PublicQaSession[]> {
   const { data } = await api.get<ApiSuccessResponse<PublicQaSession[]>>("/qa/sessions");
@@ -240,6 +279,25 @@ export async function updateQaSessionStatus(
 export async function getQaSessionQueue(sessionId: string): Promise<AdminQaQueueView> {
   const { data } = await api.get<ApiSuccessResponse<AdminQaQueueView>>(
     `/qa/sessions/${sessionId}/queue`,
+  );
+  return data.data;
+}
+
+/** GET /api/qa/sessions/:sessionId/tickets — admin ticket history log */
+export async function getQaSessionTickets(
+  sessionId: string,
+  params?: GetQaSessionTicketsParams,
+): Promise<AdminQaTicketLogResponse> {
+  const { data } = await api.get<ApiSuccessResponse<AdminQaTicketLogResponse>>(
+    `/qa/sessions/${sessionId}/tickets`,
+    {
+      params: {
+        ...(params?.search ? { search: params.search } : {}),
+        ...(params?.status ? { status: params.status } : {}),
+        ...(params?.page ? { page: params.page } : {}),
+        ...(params?.pageSize ? { pageSize: params.pageSize } : {}),
+      },
+    },
   );
   return data.data;
 }

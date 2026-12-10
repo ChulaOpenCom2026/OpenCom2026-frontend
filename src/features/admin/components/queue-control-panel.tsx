@@ -1,4 +1,1 @@
-// TODO: staff/admin Q&A controls: "Call next" and "Skip" buttons
-export function QueueControlPanel() {
-  return null;
-}
+export { AdminQaControlPageWithParams as QueueControlPanel } from "./admin-qa-control-page";
