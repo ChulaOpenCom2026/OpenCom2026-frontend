@@ -24,7 +24,10 @@ import {
   formatBangkokTimeWithUnit,
   isoToBangkokTimeInput,
 } from "../utils";
-import { AdminImageDropzone, compressImageForUpload } from "./admin-image-dropzone";
+import {
+  AdminImageDropzone,
+  compressImageForUpload,
+} from "./admin-image-dropzone";
 
 const INPUT_CLASS =
   "h-[40px] w-full rounded-[4px] bg-deep-ocean px-3 py-1.5 text-[16px] leading-[1.6] font-light text-white placeholder:text-dreamy-sky/65 focus:outline-none focus:ring-2 focus:ring-lotus-pink";
@@ -150,9 +153,13 @@ function AdminEditItemModalInner({
   onDeleted,
 }: Omit<AdminEditItemModalProps, "item"> & { item: AdminLostFoundItem }) {
   const [name, setName] = useState(item.name);
-  const [timeValue, setTimeValue] = useState(() => isoToBangkokTimeInput(item.occurred_at));
+  const [timeValue, setTimeValue] = useState(() =>
+    isoToBangkokTimeInput(item.occurred_at),
+  );
   const [location, setLocation] = useState(item.location ?? "");
-  const [reporterNickname, setReporterNickname] = useState(item.reporter_nickname ?? "");
+  const [reporterNickname, setReporterNickname] = useState(
+    item.reporter_nickname ?? "",
+  );
   const [reporterPhone, setReporterPhone] = useState(item.reporter_phone ?? "");
   const [description, setDescription] = useState(item.description ?? "");
   const [newImageFile, setNewImageFile] = useState<File | null>(null);
@@ -164,7 +171,8 @@ function AdminEditItemModalInner({
   const updateItem = useUpdateLostFoundItem();
   const deleteItem = useDeleteLostFoundItem();
 
-  const isBusy = uploadImage.isPending || updateItem.isPending || deleteItem.isPending;
+  const isBusy =
+    uploadImage.isPending || updateItem.isPending || deleteItem.isPending;
 
   useModalEscape(true, onClose, isBusy);
 
@@ -187,7 +195,8 @@ function AdminEditItemModalInner({
       if (!normalizedPhone) {
         errors.reporterPhone = "กรุณาระบุเบอร์โทรศัพท์";
       } else if (!THAI_PHONE_REGEX.test(normalizedPhone)) {
-        errors.reporterPhone = "กรุณาระบุเบอร์โทรศัพท์ 9-10 หลัก (ขึ้นต้นด้วย 0)";
+        errors.reporterPhone =
+          "กรุณาระบุเบอร์โทรศัพท์ 9-10 หลัก (ขึ้นต้นด้วย 0)";
       }
     } else if (!newImageFile && !effectiveExistingImageUrl) {
       errors.image = "รายการเจอของต้องมีรูปภาพประกอบ";
@@ -234,7 +243,12 @@ function AdminEditItemModalInner({
       await updateItem.mutateAsync({ itemId: item.id, input: payload });
       onSaved();
     } catch (error) {
-      toast.error(getLostFoundErrorMessage(error, "แก้ไขข้อมูลไม่สำเร็จ กรุณาลองใหม่อีกครั้ง"));
+      toast.error(
+        getLostFoundErrorMessage(
+          error,
+          "แก้ไขข้อมูลไม่สำเร็จ กรุณาลองใหม่อีกครั้ง",
+        ),
+      );
     }
   }
 
@@ -245,7 +259,12 @@ function AdminEditItemModalInner({
       toast.success("ลบรายการเรียบร้อยแล้ว");
       onDeleted();
     } catch (error) {
-      toast.error(getLostFoundErrorMessage(error, "ลบรายการไม่สำเร็จ กรุณาลองใหม่อีกครั้ง"));
+      toast.error(
+        getLostFoundErrorMessage(
+          error,
+          "ลบรายการไม่สำเร็จ กรุณาลองใหม่อีกครั้ง",
+        ),
+      );
     }
   }
 
@@ -281,7 +300,11 @@ function AdminEditItemModalInner({
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} noValidate className="flex w-full flex-col gap-3">
+        <form
+          onSubmit={handleSubmit}
+          noValidate
+          className="flex w-full flex-col gap-3"
+        >
           {/* Name */}
           <div className="flex flex-col gap-1">
             <label
@@ -299,13 +322,19 @@ function AdminEditItemModalInner({
               disabled={isBusy}
               onChange={(e) => {
                 setName(e.target.value);
-                if (fieldErrors.name) setFieldErrors((prev) => ({ ...prev, name: "" }));
+                if (fieldErrors.name)
+                  setFieldErrors((prev) => ({ ...prev, name: "" }));
               }}
               placeholder="เช่น กระเป๋าสตางค์สีดำ"
-              className={cn(INPUT_CLASS, fieldErrors.name && "ring-2 ring-lotus-pink")}
+              className={cn(
+                INPUT_CLASS,
+                fieldErrors.name && "ring-2 ring-lotus-pink",
+              )}
             />
             {fieldErrors.name ? (
-              <p className="text-[13px] font-medium text-lotus-pink">{fieldErrors.name}</p>
+              <p className="text-[13px] font-medium text-lotus-pink">
+                {fieldErrors.name}
+              </p>
             ) : null}
           </div>
 
@@ -326,7 +355,8 @@ function AdminEditItemModalInner({
                 disabled={isBusy}
                 onChange={(e) => {
                   setTimeValue(e.target.value);
-                  if (fieldErrors.time) setFieldErrors((prev) => ({ ...prev, time: "" }));
+                  if (fieldErrors.time)
+                    setFieldErrors((prev) => ({ ...prev, time: "" }));
                 }}
                 className="w-full bg-transparent pr-7 text-[16px] leading-[1.6] font-bold text-white [color-scheme:dark] focus:outline-none [&::-webkit-calendar-picker-indicator]:opacity-0"
               />
@@ -340,7 +370,9 @@ function AdminEditItemModalInner({
               />
             </div>
             {fieldErrors.time ? (
-              <p className="text-[13px] font-medium text-lotus-pink">{fieldErrors.time}</p>
+              <p className="text-[13px] font-medium text-lotus-pink">
+                {fieldErrors.time}
+              </p>
             ) : null}
           </div>
 
@@ -384,7 +416,10 @@ function AdminEditItemModalInner({
                     onChange={(e) => {
                       setReporterNickname(e.target.value);
                       if (fieldErrors.reporterNickname) {
-                        setFieldErrors((prev) => ({ ...prev, reporterNickname: "" }));
+                        setFieldErrors((prev) => ({
+                          ...prev,
+                          reporterNickname: "",
+                        }));
                       }
                     }}
                     placeholder="เช่น มะนาว"
@@ -418,7 +453,10 @@ function AdminEditItemModalInner({
                     onChange={(e) => {
                       setReporterPhone(e.target.value);
                       if (fieldErrors.reporterPhone) {
-                        setFieldErrors((prev) => ({ ...prev, reporterPhone: "" }));
+                        setFieldErrors((prev) => ({
+                          ...prev,
+                          reporterPhone: "",
+                        }));
                       }
                     }}
                     placeholder="เช่น 0812345678"
@@ -469,14 +507,17 @@ function AdminEditItemModalInner({
               onFileChange={(file) => {
                 setNewImageFile(file);
                 if (file) setClearExistingImage(false);
-                if (fieldErrors.image) setFieldErrors((prev) => ({ ...prev, image: "" }));
+                if (fieldErrors.image)
+                  setFieldErrors((prev) => ({ ...prev, image: "" }));
               }}
               onClearExisting={() => setClearExistingImage(true)}
               allowClear={isLost}
               disabled={isBusy}
               isUploading={uploadImage.isPending}
               error={fieldErrors.image}
-              onValidationError={(msg) => setFieldErrors((prev) => ({ ...prev, image: msg }))}
+              onValidationError={(msg) =>
+                setFieldErrors((prev) => ({ ...prev, image: msg }))
+              }
             />
           </div>
 
@@ -530,7 +571,10 @@ function AdminEditItemModalInner({
                     className="inline-flex cursor-pointer items-center gap-1 rounded-[4px] bg-deep-coral px-3 py-1 text-[13px] font-bold text-white hover:brightness-110 disabled:opacity-60"
                   >
                     {deleteItem.isPending ? (
-                      <Loader2 className="size-3.5 animate-spin" aria-hidden="true" />
+                      <Loader2
+                        className="size-3.5 animate-spin"
+                        aria-hidden="true"
+                      />
                     ) : null}
                     <span>ยืนยันลบ</span>
                   </button>
@@ -581,9 +625,12 @@ function AdminCompleteItemModalInner({
   onClose,
   onCompleted,
 }: Omit<AdminCompleteItemModalProps, "item"> & { item: AdminLostFoundItem }) {
-  const [claimerType, setClaimerType] = useState<LostFoundClaimerType>("participant");
+  const [claimerType, setClaimerType] =
+    useState<LostFoundClaimerType>("participant");
   const [claimerUsername, setClaimerUsername] = useState("");
-  const [verifiedUser, setVerifiedUser] = useState<UserLookupSummary | null>(null);
+  const [verifiedUser, setVerifiedUser] = useState<UserLookupSummary | null>(
+    null,
+  );
   const [lookupError, setLookupError] = useState<string | null>(null);
 
   const [claimerName, setClaimerName] = useState("");
@@ -608,7 +655,9 @@ function AdminCompleteItemModalInner({
       return;
     }
     if (!USERNAME_REGEX.test(trimmed)) {
-      setLookupError("รูปแบบ Username ไม่ถูกต้อง (4-20 ตัวอักษรภาษาอังกฤษ ตัวเลข . หรือ _)");
+      setLookupError(
+        "รูปแบบ Username ไม่ถูกต้อง (4-20 ตัวอักษรภาษาอังกฤษ ตัวเลข . หรือ _)",
+      );
       return;
     }
 
@@ -619,7 +668,9 @@ function AdminCompleteItemModalInner({
       setVerifiedUser(user);
       setFieldErrors((prev) => ({ ...prev, claimerUsername: "" }));
     } catch (error) {
-      setLookupError(getLostFoundErrorMessage(error, "ไม่พบผู้ร่วมงานที่ใช้ Username นี้"));
+      setLookupError(
+        getLostFoundErrorMessage(error, "ไม่พบผู้ร่วมงานที่ใช้ Username นี้"),
+      );
     }
   }
 
@@ -641,7 +692,8 @@ function AdminCompleteItemModalInner({
       if (!normalizedPhone) {
         errors.claimerPhone = "กรุณาระบุเบอร์โทรศัพท์ผู้มารับคืน";
       } else if (!THAI_PHONE_REGEX.test(normalizedPhone)) {
-        errors.claimerPhone = "กรุณาระบุเบอร์โทรศัพท์ 9-10 หลัก (ขึ้นต้นด้วย 0)";
+        errors.claimerPhone =
+          "กรุณาระบุเบอร์โทรศัพท์ 9-10 หลัก (ขึ้นต้นด้วย 0)";
       }
       if (!phoneVerified) {
         errors.phoneVerified = "กรุณายืนยันว่าได้โทรตรวจสอบเบอร์โทรศัพท์แล้ว";
@@ -692,7 +744,12 @@ function AdminCompleteItemModalInner({
 
       onCompleted();
     } catch (error) {
-      toast.error(getLostFoundErrorMessage(error, "ปิดเคสไม่สำเร็จ กรุณาตรวจสอบข้อมูลแล้วลองใหม่"));
+      toast.error(
+        getLostFoundErrorMessage(
+          error,
+          "ปิดเคสไม่สำเร็จ กรุณาตรวจสอบข้อมูลแล้วลองใหม่",
+        ),
+      );
     }
   }
 
@@ -752,7 +809,9 @@ function AdminCompleteItemModalInner({
             )}
           </div>
           <div className="min-w-0 flex-1">
-            <p className="truncate text-[16px] font-bold text-white">{item.name}</p>
+            <p className="truncate text-[16px] font-bold text-white">
+              {item.name}
+            </p>
             <p className="text-[13px] font-light text-dreamy-sky">
               {item.type === "lost" ? "ของหาย" : "เจอของ"} ·{" "}
               {formatBangkokTimeWithUnit(item.occurred_at)}
@@ -803,7 +862,11 @@ function AdminCompleteItemModalInner({
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} noValidate className="flex w-full flex-col gap-3">
+        <form
+          onSubmit={handleSubmit}
+          noValidate
+          className="flex w-full flex-col gap-3"
+        >
           {claimerType === "participant" ? (
             <div className="flex flex-col gap-1.5">
               <label
@@ -824,13 +887,17 @@ function AdminCompleteItemModalInner({
                     setVerifiedUser(null);
                     setLookupError(null);
                     if (fieldErrors.claimerUsername) {
-                      setFieldErrors((prev) => ({ ...prev, claimerUsername: "" }));
+                      setFieldErrors((prev) => ({
+                        ...prev,
+                        claimerUsername: "",
+                      }));
                     }
                   }}
                   placeholder="เช่น somchai01"
                   className={cn(
                     INPUT_CLASS,
-                    (fieldErrors.claimerUsername || lookupError) && "ring-2 ring-lotus-pink",
+                    (fieldErrors.claimerUsername || lookupError) &&
+                      "ring-2 ring-lotus-pink",
                   )}
                 />
                 <button
@@ -840,7 +907,10 @@ function AdminCompleteItemModalInner({
                   className="inline-flex h-[40px] shrink-0 cursor-pointer items-center gap-1.5 bg-azure-blue px-4 text-[14px] font-bold whitespace-nowrap text-white shadow-[0_3px_0_0_var(--color-deep-ocean),0_-3px_0_0_var(--color-deep-ocean),3px_0_0_0_var(--color-deep-ocean),-3px_0_0_0_var(--color-deep-ocean)] transition-[filter,transform] hover:brightness-110 active:translate-y-0.5 disabled:opacity-60"
                 >
                   {lookupUser.isPending ? (
-                    <Loader2 className="size-4 animate-spin" aria-hidden="true" />
+                    <Loader2
+                      className="size-4 animate-spin"
+                      aria-hidden="true"
+                    />
                   ) : (
                     <UserCheck className="size-4" aria-hidden="true" />
                   )}
@@ -854,7 +924,9 @@ function AdminCompleteItemModalInner({
                 </p>
               ) : null}
               {lookupError ? (
-                <p className="text-[13px] font-medium text-lotus-pink">{lookupError}</p>
+                <p className="text-[13px] font-medium text-lotus-pink">
+                  {lookupError}
+                </p>
               ) : null}
 
               {verifiedUser ? (
@@ -865,8 +937,7 @@ function AdminCompleteItemModalInner({
                   />
                   <div className="min-w-0">
                     <p className="font-bold">
-                      {verifiedUser.title}
-                      {verifiedUser.first_name} {verifiedUser.last_name} ({verifiedUser.nickname})
+                      {`${verifiedUser.title} ${verifiedUser.first_name} ${verifiedUser.last_name} (${verifiedUser.nickname})`}
                     </p>
                     <p className="text-[13px] font-light text-dreamy-sky">
                       @{verifiedUser.username} · {verifiedUser.school}
@@ -898,7 +969,10 @@ function AdminCompleteItemModalInner({
                     }
                   }}
                   placeholder="เช่น สมหญิง รักดี"
-                  className={cn(INPUT_CLASS, fieldErrors.claimerName && "ring-2 ring-lotus-pink")}
+                  className={cn(
+                    INPUT_CLASS,
+                    fieldErrors.claimerName && "ring-2 ring-lotus-pink",
+                  )}
                 />
                 {fieldErrors.claimerName ? (
                   <p className="text-[13px] font-medium text-lotus-pink">
@@ -929,7 +1003,10 @@ function AdminCompleteItemModalInner({
                     }
                   }}
                   placeholder="เช่น 0898765432"
-                  className={cn(INPUT_CLASS, fieldErrors.claimerPhone && "ring-2 ring-lotus-pink")}
+                  className={cn(
+                    INPUT_CLASS,
+                    fieldErrors.claimerPhone && "ring-2 ring-lotus-pink",
+                  )}
                 />
                 {fieldErrors.claimerPhone ? (
                   <p className="text-[13px] font-medium text-lotus-pink">
@@ -946,13 +1023,17 @@ function AdminCompleteItemModalInner({
                   onChange={(e) => {
                     setPhoneVerified(e.target.checked);
                     if (fieldErrors.phoneVerified) {
-                      setFieldErrors((prev) => ({ ...prev, phoneVerified: "" }));
+                      setFieldErrors((prev) => ({
+                        ...prev,
+                        phoneVerified: "",
+                      }));
                     }
                   }}
                   className="mt-1 size-4 shrink-0 accent-lotus-pink"
                 />
                 <span>
-                  ยืนยันว่า Staff ได้โทรตรวจสอบเบอร์โทรศัพท์ของผู้มารับคืนเรียบร้อยแล้ว{" "}
+                  ยืนยันว่า Staff
+                  ได้โทรตรวจสอบเบอร์โทรศัพท์ของผู้มารับคืนเรียบร้อยแล้ว{" "}
                   <span className="text-lotus-pink">*</span>
                 </span>
               </label>
@@ -974,9 +1055,12 @@ function AdminCompleteItemModalInner({
               file={evidenceFile}
               onFileChange={(file) => {
                 setEvidenceFile(file);
-                if (fieldErrors.evidence) setFieldErrors((prev) => ({ ...prev, evidence: "" }));
+                if (fieldErrors.evidence)
+                  setFieldErrors((prev) => ({ ...prev, evidence: "" }));
               }}
-              onValidationError={(msg) => setFieldErrors((prev) => ({ ...prev, evidence: msg }))}
+              onValidationError={(msg) =>
+                setFieldErrors((prev) => ({ ...prev, evidence: msg }))
+              }
               disabled={isBusy}
               isUploading={uploadImage.isPending}
               error={fieldErrors.evidence}
@@ -1053,7 +1137,12 @@ function AdminDoneDetailModalInner({
       toast.success("ลบรายการเรียบร้อยแล้ว");
       onDeleted();
     } catch (error) {
-      toast.error(getLostFoundErrorMessage(error, "ลบรายการไม่สำเร็จ กรุณาลองใหม่อีกครั้ง"));
+      toast.error(
+        getLostFoundErrorMessage(
+          error,
+          "ลบรายการไม่สำเร็จ กรุณาลองใหม่อีกครั้ง",
+        ),
+      );
     }
   }
 
@@ -1091,7 +1180,9 @@ function AdminDoneDetailModalInner({
 
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <div className="flex flex-col gap-1.5">
-            <span className="text-[13px] font-bold text-dreamy-sky">รูปภาพสิ่งของ</span>
+            <span className="text-[13px] font-bold text-dreamy-sky">
+              รูปภาพสิ่งของ
+            </span>
             <div className="relative aspect-square w-full overflow-hidden rounded-[8px] bg-deep-ocean">
               {item.image_url ? (
                 <Image
@@ -1110,7 +1201,9 @@ function AdminDoneDetailModalInner({
           </div>
 
           <div className="flex flex-col gap-1.5">
-            <span className="text-[13px] font-bold text-dreamy-sky">หลักฐานการส่งมอบคืน</span>
+            <span className="text-[13px] font-bold text-dreamy-sky">
+              หลักฐานการส่งมอบคืน
+            </span>
             <div className="relative aspect-square w-full overflow-hidden rounded-[8px] bg-deep-ocean">
               {item.claim_evidence_image_url ? (
                 <Image
@@ -1132,10 +1225,15 @@ function AdminDoneDetailModalInner({
         <div className="flex flex-col gap-2 rounded-[8px] bg-deep-ocean/90 p-4 text-[14px] text-white">
           <p className="text-[18px] font-bold">{item.name}</p>
           <p className="text-dreamy-sky">
-            ประเภท: <span className="text-white">{item.type === "lost" ? "ของหาย" : "เจอของ"}</span>
+            ประเภท:{" "}
+            <span className="text-white">
+              {item.type === "lost" ? "ของหาย" : "เจอของ"}
+            </span>
             {" · "}
             เวลาแจ้ง:{" "}
-            <span className="text-white">{formatBangkokTimeWithUnit(item.occurred_at)}</span>
+            <span className="text-white">
+              {formatBangkokTimeWithUnit(item.occurred_at)}
+            </span>
             {" · "}
             ปิดเคส:{" "}
             <span className="text-white">
@@ -1145,7 +1243,8 @@ function AdminDoneDetailModalInner({
 
           {item.location ? (
             <p className="text-dreamy-sky">
-              สถานที่พบล่าสุด: <span className="text-white">{item.location}</span>
+              สถานที่พบล่าสุด:{" "}
+              <span className="text-white">{item.location}</span>
             </p>
           ) : null}
 
@@ -1200,7 +1299,10 @@ function AdminDoneDetailModalInner({
                 className="inline-flex cursor-pointer items-center gap-1 rounded-[4px] bg-deep-coral px-3 py-1.5 text-[13px] font-bold text-white hover:brightness-110 disabled:opacity-60"
               >
                 {deleteItem.isPending ? (
-                  <Loader2 className="size-3.5 animate-spin" aria-hidden="true" />
+                  <Loader2
+                    className="size-3.5 animate-spin"
+                    aria-hidden="true"
+                  />
                 ) : null}
                 <span>ยืนยันลบ</span>
               </button>
