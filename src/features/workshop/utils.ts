@@ -31,7 +31,7 @@ export function getSessionStatus(
   if (now < Date.parse(session.registration_open_at)) {
     return "not-open-yet";
   }
-  if (session.registered_count >= session.capacity) {
+  if (typeof session.registered_count === "number" && session.registered_count >= session.capacity) {
     return "full";
   }
   return "open";

@@ -14,8 +14,8 @@ export interface InDevelopmentPageConfig {
  * Set a page flag to `false` once that page is ready to go live.
  */
 export const IN_DEVELOPMENT_PAGES: Record<InDevelopmentPageKey, boolean> = {
-  qa: true,
-  workshop: true,
+  qa: false,
+  workshop: false,
   map: false,
   myTicket: true,
   lostFound: true,

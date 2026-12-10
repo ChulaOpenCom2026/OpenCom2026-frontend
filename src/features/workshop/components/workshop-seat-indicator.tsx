@@ -3,7 +3,7 @@ import type { WorkshopCardStatus } from "../types";
 
 interface WorkshopSeatIndicatorProps {
   status: WorkshopCardStatus;
-  registered: number;
+  registered?: number | null;
   capacity: number;
   /** Registration opening time ("11:00"), shown while the session is not open yet */
   opensAt: string;
@@ -12,7 +12,10 @@ interface WorkshopSeatIndicatorProps {
 function seatLabel({ status, registered, capacity, opensAt }: WorkshopSeatIndicatorProps) {
   switch (status) {
     case "open":
-      return `เหลือ ${capacity - registered} ที่นั่ง`;
+      if (typeof registered === "number") {
+        return `เหลือ ${Math.max(0, capacity - registered)} ที่นั่ง`;
+      }
+      return `รับ ${capacity} ที่นั่ง`;
     case "not-open-yet":
       return `รับสมัคร ${opensAt}`;
     case "full":
@@ -45,7 +48,7 @@ export function WorkshopSeatIndicator(props: WorkshopSeatIndicatorProps) {
             !muted && !strong && "text-twilight-indigo"
           )}
         >
-          {registered}
+          {typeof registered === "number" ? registered : "-"}
         </span>
         <span className={cn("text-[20px] tracking-[0.1px]", !muted && !strong && "text-deep-ocean")}>
           /{capacity}

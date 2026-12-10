@@ -88,12 +88,14 @@ export interface CancelQueueModalProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onConfirmCancel: () => void;
+  isPending?: boolean;
 }
 
 export function CancelQueueModal({
   open,
   onOpenChange,
   onConfirmCancel,
+  isPending = false,
 }: CancelQueueModalProps) {
   return (
     <DialogPrimitive.Root open={open} onOpenChange={onOpenChange}>
@@ -129,6 +131,7 @@ export function CancelQueueModal({
                   color="white"
                   size="sm"
                   className="flex-1"
+                  disabled={isPending}
                   onClick={() => onOpenChange(false)}
                 >
                   ไม่ยกเลิก
@@ -137,9 +140,10 @@ export function CancelQueueModal({
                   color="pink"
                   size="sm"
                   className="flex-1"
+                  disabled={isPending}
                   onClick={onConfirmCancel}
                 >
-                  ยกเลิกคิว
+                  {isPending ? "กำลังยกเลิก..." : "ยกเลิกคิว"}
                 </QaPixelButton>
               </div>
             </div>
