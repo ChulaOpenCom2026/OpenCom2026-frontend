@@ -328,7 +328,7 @@ export function TicketView({
     <main
       className={cn(
         "relative flex min-h-dvh w-full flex-1 flex-col items-center overflow-clip bg-deep-ocean text-white",
-        isAuthenticated ? "-mb-28 pb-[152px]" : "pb-16",
+        isAuthenticated ? "max-lg:-mb-28 pb-[152px] lg:pb-16" : "pb-16",
       )}
     >
       <TicketBackdrop />

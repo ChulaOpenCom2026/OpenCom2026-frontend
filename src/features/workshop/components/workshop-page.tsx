@@ -118,7 +118,7 @@ function WorkshopPageView({
   );
 
   return (
-    <main className="relative -mb-28 flex min-h-dvh w-full flex-1 flex-col items-center overflow-clip bg-deep-ocean pb-48">
+    <main className="relative max-lg:-mb-28 flex min-h-dvh w-full flex-1 flex-col items-center overflow-clip bg-deep-ocean pb-48 lg:pb-16">
       {/* Underwater ocean background (Figma node 556:2978) */}
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden select-none">
         <Image
@@ -421,7 +421,7 @@ export function WorkshopPage({ initialJoined = false }: { initialJoined?: boolea
 /** Static loading shell safe for Next.js 16 cacheComponents prerendering */
 export function WorkshopPageFallback() {
   return (
-    <main className="relative -mb-28 flex min-h-dvh w-full flex-1 flex-col items-center overflow-hidden bg-deep-ocean pb-48">
+    <main className="relative max-lg:-mb-28 flex min-h-dvh w-full flex-1 flex-col items-center overflow-hidden bg-deep-ocean pb-48 lg:pb-16">
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden select-none">
         <Image
           src="/images/workshop/workshop-ocean-bg.png"

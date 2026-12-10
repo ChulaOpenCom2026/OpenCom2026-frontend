@@ -252,7 +252,7 @@ function GuestHomeView() {
 /** Authenticated User Home View (Figma [USER] Home 588:3849 / 611:7234 / 611:7811). */
 function UserHomeView({ user }: { user: UserProfile }) {
   return (
-    <div className="relative z-20 flex w-full flex-col items-center gap-6 pb-[152px]">
+    <div className="relative z-20 flex w-full flex-col items-center gap-6 pb-[152px] lg:pb-0">
       <TopBar user={user} sticky />
 
       <div className="flex w-full flex-col items-center gap-8">
@@ -276,7 +276,7 @@ function HomePageContent() {
     <main
       className={cn(
         "relative flex min-h-dvh w-full flex-1 flex-col items-center overflow-clip bg-deep-ocean text-white",
-        isLoggedIn && "-mb-28"
+        isLoggedIn && "max-lg:-mb-28"
       )}
     >
       <UnderwaterBackdrop />

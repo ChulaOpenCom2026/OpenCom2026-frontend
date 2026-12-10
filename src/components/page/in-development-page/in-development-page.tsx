@@ -44,7 +44,7 @@ export function InDevelopmentPage({
   const resolvedIconSrc = iconSrc ?? preset.iconSrc;
 
   return (
-    <main className="flex min-h-dvh w-full flex-1 flex-col items-center bg-deep-ocean px-3 pt-12 pb-[152px] -mb-28 text-white">
+    <main className="flex min-h-dvh w-full flex-1 flex-col items-center bg-deep-ocean px-3 pt-12 pb-[152px] max-lg:-mb-28 text-white lg:pt-36 lg:pb-16">
       <h1 className="w-[332px] max-w-full text-center font-display text-[min(56px,13vw)] leading-[1.2] font-bold tracking-[1.68px]">
         {resolvedTitle}
       </h1>

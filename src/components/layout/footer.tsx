@@ -166,7 +166,7 @@ export function SponsorFooter({
       aria-label="ผู้สนับสนุนการจัดงาน"
       className={cn(
         "relative z-10 min-h-[408px] w-full shrink-0 select-none",
-        reserveNavbarSpace && "pb-[148px]",
+        reserveNavbarSpace && "max-lg:pb-[148px]",
         className
       )}
     >

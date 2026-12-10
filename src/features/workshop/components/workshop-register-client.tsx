@@ -108,7 +108,7 @@ export function WorkshopRegisterClient() {
       : null;
 
   return (
-    <main className="relative -mb-28 flex min-h-dvh w-full flex-1 flex-col items-center overflow-clip bg-deep-ocean pb-32">
+    <main className="relative max-lg:-mb-28 flex min-h-dvh w-full flex-1 flex-col items-center overflow-clip bg-deep-ocean pb-32 lg:pb-16">
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden select-none">
         <Image
           src="/images/workshop/workshop-ocean-bg.png"

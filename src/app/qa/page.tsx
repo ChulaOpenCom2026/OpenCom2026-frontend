@@ -22,7 +22,7 @@ export default function QaPage() {
   }
 
   return (
-    <main className="relative -mb-28 flex min-h-dvh w-full flex-1 flex-col items-center overflow-clip bg-deep-ocean pb-32">
+    <main className="relative max-lg:-mb-28 flex min-h-dvh w-full flex-1 flex-col items-center overflow-clip bg-deep-ocean pb-32 lg:pb-0">
       {/* Underwater light-rays background (Figma node 537:2271) */}
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden select-none">
         <Image
