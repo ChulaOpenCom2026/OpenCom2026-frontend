@@ -7,7 +7,7 @@ import { Suspense, useState } from "react";
 import { useCurrentUser } from "@/features/auth/hooks/use-auth";
 import { cn } from "@/lib/utils";
 
-export type NavPage = "Home" | "Q&A" | "Workshop" | "Map" | "Ticket";
+export type NavPage = "Home" | "Q&A" | "Workshop" | "Map" | "Ticket" | "Admin";
 
 interface NavItem {
   page: NavPage;
@@ -55,14 +55,32 @@ const NAV_ITEMS: readonly NavItem[] = [
   },
 ] as const;
 
-const HIDDEN_ROUTE_PREFIXES = ["/auth", "/admin"] as const;
+const ADMIN_NAV_ITEM: NavItem = {
+  page: "Admin",
+  label: "Admin",
+  href: "/admin",
+  activeIcon: "/images/navbar/admin-active.svg",
+  inactiveIcon: "/images/navbar/admin-inactive.svg",
+};
 
-function resolvePageFromPathname(pathname: string): NavPage | null {
+const ADMIN_NAV_ITEMS: readonly NavItem[] = [...NAV_ITEMS, ADMIN_NAV_ITEM];
+
+const HIDDEN_ROUTE_PREFIXES = ["/auth"] as const;
+
+function getNavItems(isAdmin: boolean): readonly NavItem[] {
+  return isAdmin ? ADMIN_NAV_ITEMS : NAV_ITEMS;
+}
+
+function isAdminRoute(pathname: string): boolean {
+  return pathname === "/admin" || pathname.startsWith("/admin/");
+}
+
+function resolvePageFromPathname(pathname: string, isAdmin = false): NavPage | null {
   if (pathname === "/") {
     return "Home";
   }
 
-  for (const item of NAV_ITEMS) {
+  for (const item of getNavItems(isAdmin)) {
     if (item.href !== "/" && (pathname === item.href || pathname.startsWith(`${item.href}/`))) {
       return item.page;
     }
@@ -74,6 +92,8 @@ function resolvePageFromPathname(pathname: string): NavPage | null {
 export interface NavigationBarProps {
   /** Explicitly control the active tab; defaults to matching the current route pathname. */
   page?: NavPage;
+  /** Show the 6th Admin tab; defaults to matching the signed-in user's role (or true when `page === "Admin"`). */
+  isAdmin?: boolean;
   /** Optional handler for controlled usage (renders buttons instead of links when provided). */
   onPageChange?: (page: NavPage) => void;
   className?: string;
@@ -81,12 +101,26 @@ export interface NavigationBarProps {
 
 interface NavigationBarViewProps {
   activePage: NavPage | null;
+  isAdmin?: boolean;
   onPageChange?: (page: NavPage) => void;
   className?: string;
 }
 
-function NavigationBarView({ activePage, onPageChange, className }: NavigationBarViewProps) {
+function NavigationBarView({
+  activePage,
+  isAdmin = false,
+  onPageChange,
+  className,
+}: NavigationBarViewProps) {
   const [propellerPulse, setPropellerPulse] = useState(0);
+  const items = getNavItems(isAdmin);
+  const isWideAdminTabActive =
+    isAdmin && (activePage === "Workshop" || activePage === "Ticket");
+  const hullPaddingClassName = !isAdmin || activePage === null
+    ? "px-6"
+    : isWideAdminTabActive
+      ? "px-2.5"
+      : "px-[22px]";
 
   function triggerPropellerPulse(targetPage: NavPage) {
     if (targetPage !== activePage) {
@@ -115,11 +149,17 @@ function NavigationBarView({ activePage, onPageChange, className }: NavigationBa
       </div>
 
       {/* Main submarine pill hull */}
-      <div className="relative z-10 ml-[16px] flex h-[80px] w-[354px] items-center justify-between overflow-clip rounded-full bg-gradient-to-r from-deep-ocean to-deep-midnight px-6 py-4">
-        {NAV_ITEMS.map((item) => {
+      <div
+        className={cn(
+          "relative z-10 ml-[16px] flex h-[80px] w-[354px] items-center justify-between overflow-clip rounded-full bg-gradient-to-r from-deep-ocean to-deep-midnight py-4 transition-[padding] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none",
+          hullPaddingClassName
+        )}
+      >
+        {items.map((item) => {
           const isActive = activePage === item.page;
           const tabClassName = cn(
-            "relative inline-flex shrink-0 cursor-pointer items-center rounded-full before:absolute before:-inset-[3px] before:content-[''] border-2 border-solid p-2 transition-[background-color,border-color,transform,filter] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lotus-pink motion-reduce:transition-none",
+            "relative inline-flex shrink-0 cursor-pointer items-center rounded-full before:absolute before:content-[''] border-2 border-solid p-2 transition-[background-color,border-color,transform,filter] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lotus-pink motion-reduce:transition-none",
+            isAdmin ? "before:-inset-y-[3px] before:-inset-x-[1px]" : "before:-inset-[3px]",
             isActive
               ? "border-lotus-pink bg-blush-dawn"
               : "border-dreamy-sky bg-twilight-indigo hover:brightness-110"
@@ -238,26 +278,31 @@ function NavigationBarView({ activePage, onPageChange, className }: NavigationBa
 }
 
 function RouteAwareNavigationBar({
+  isAdmin,
   onPageChange,
   className,
 }: Omit<NavigationBarProps, "page">) {
   const pathname = usePathname();
-  const activePage = resolvePageFromPathname(pathname);
+  const { data: user } = useCurrentUser();
+  const showAdmin = isAdmin ?? user?.role === "admin";
+  const activePage = resolvePageFromPathname(pathname, showAdmin);
 
   return (
     <NavigationBarView
       activePage={activePage}
+      isAdmin={showAdmin}
       onPageChange={onPageChange}
       className={className}
     />
   );
 }
 
-export function NavigationBar({ page, onPageChange, className }: NavigationBarProps) {
+export function NavigationBar({ page, isAdmin, onPageChange, className }: NavigationBarProps) {
   if (page !== undefined) {
     return (
       <NavigationBarView
         activePage={page}
+        isAdmin={isAdmin ?? page === "Admin"}
         onPageChange={onPageChange}
         className={className}
       />
@@ -269,12 +314,17 @@ export function NavigationBar({ page, onPageChange, className }: NavigationBarPr
       fallback={
         <NavigationBarView
           activePage={null}
+          isAdmin={isAdmin ?? false}
           onPageChange={onPageChange}
           className={className}
         />
       }
     >
-      <RouteAwareNavigationBar onPageChange={onPageChange} className={className} />
+      <RouteAwareNavigationBar
+        isAdmin={isAdmin}
+        onPageChange={onPageChange}
+        className={className}
+      />
     </Suspense>
   );
 }
@@ -282,17 +332,19 @@ export function NavigationBar({ page, onPageChange, className }: NavigationBarPr
 function FloatingNavbarContent() {
   const pathname = usePathname();
   const { data: user } = useCurrentUser();
+  const isAdmin = user?.role === "admin";
 
   if (
     !user ||
     HIDDEN_ROUTE_PREFIXES.some(
       (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`)
-    )
+    ) ||
+    (!isAdmin && isAdminRoute(pathname))
   ) {
     return null;
   }
 
-  const activePage = resolvePageFromPathname(pathname);
+  const activePage = resolvePageFromPathname(pathname, isAdmin);
 
   return (
     <>
@@ -303,6 +355,7 @@ function FloatingNavbarContent() {
         <div className="animate-[navbar-float-in_440ms_cubic-bezier(0.22,1,0.36,1)_both] motion-reduce:animate-none">
           <NavigationBarView
             activePage={activePage}
+            isAdmin={isAdmin}
             className="pointer-events-auto origin-bottom max-[400px]:scale-[0.94] max-[374px]:scale-[0.9] max-[349px]:scale-[0.8]"
           />
         </div>
