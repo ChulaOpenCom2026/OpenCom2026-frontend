@@ -2,7 +2,7 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Loader2 } from "lucide-react";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -23,8 +23,19 @@ function getLoginErrorMessage(error: unknown): string {
   return "เข้าสู่ระบบไม่สำเร็จ กรุณาลองใหม่อีกครั้ง";
 }
 
+function getSafeRedirect(raw: string | null): string | null {
+  if (!raw) return null;
+  const trimmed = raw.trim();
+  if (!trimmed.startsWith("/") || trimmed.startsWith("//")) {
+    return null;
+  }
+  return trimmed;
+}
+
 export function LoginForm() {
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const redirectTo = getSafeRedirect(searchParams.get("redirect"));
   const login = useLogin();
   const {
     register,
@@ -40,7 +51,7 @@ export function LoginForm() {
     login.mutate(values, {
       onSuccess: () => {
         toast.success("เข้าสู่ระบบสำเร็จ");
-        router.push("/");
+        router.push(redirectTo ?? "/");
         router.refresh();
       },
       onError: (error) => {

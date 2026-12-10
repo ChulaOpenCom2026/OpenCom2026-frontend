@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import { Suspense } from "react";
-import { SponsorsSection } from "@/components/layout/sponsors-section";
+import { SponsorFooter } from "@/components/layout/footer";
 import { IN_DEVELOPMENT_PAGES } from "@/components/page/in-development-page/const";
 import { InDevelopmentPage } from "@/components/page/in-development-page/in-development-page";
 import {
@@ -44,7 +44,7 @@ export default function QaPage() {
         </div>
       </div>
 
-      <SponsorsSection />
+      <SponsorFooter />
     </main>
   );
 }

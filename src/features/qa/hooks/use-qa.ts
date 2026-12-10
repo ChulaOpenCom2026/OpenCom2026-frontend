@@ -8,7 +8,9 @@ import {
   getQaSessions,
   joinQaSession,
   subscribeMyQaTicketStream,
+  subscribePublicQaSessionStream,
   type MyQaTicketResponse,
+  type PublicQaSession,
 } from "../api/qa.api";
 
 export const QA_SESSIONS_QUERY_KEY = ["qa", "sessions"] as const;
@@ -21,6 +23,38 @@ export function useQaSessions() {
     staleTime: 30_000,
     refetchInterval: false,
   });
+}
+
+/**
+ * Subscribes to `GET /api/qa/sessions/:sessionId/stream` (public SSE) so
+ * unauthenticated or not-yet-queued visitors receive live `current_queue_no`,
+ * `waiting_count`, and `queue_is_open` updates only when the queue changes.
+ */
+export function usePublicQaSessionStream(sessionId: string | null, enabled: boolean) {
+  const queryClient = useQueryClient();
+
+  useEffect(() => {
+    if (!enabled || !sessionId) {
+      return;
+    }
+
+    const unsubscribe = subscribePublicQaSessionStream(sessionId, {
+      onSnapshot: (updated: PublicQaSession) => {
+        queryClient.setQueryData<PublicQaSession[]>(QA_SESSIONS_QUERY_KEY, (prev) => {
+          if (!prev) {
+            return [updated];
+          }
+          const exists = prev.some((item) => item.id === updated.id);
+          if (!exists) {
+            return [...prev, updated];
+          }
+          return prev.map((item) => (item.id === updated.id ? updated : item));
+        });
+      },
+    });
+
+    return unsubscribe;
+  }, [sessionId, enabled, queryClient]);
 }
 
 export function useMyQaTicket(enabled: boolean) {

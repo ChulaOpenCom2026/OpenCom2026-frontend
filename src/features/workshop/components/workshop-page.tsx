@@ -4,7 +4,7 @@ import Image from "next/image";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
-import { SponsorsSection } from "@/components/layout/sponsors-section";
+import { SponsorFooter } from "@/components/layout/footer";
 import { useCurrentUser } from "@/features/auth/hooks/use-auth";
 import { QaTopBar } from "@/features/qa/components/qa-top-bar";
 import {
@@ -205,7 +205,7 @@ function WorkshopPageView({
         </div>
       </div>
 
-      <SponsorsSection />
+      <SponsorFooter />
 
       {/* Floating Scan QR CTA button above the submarine bottom navigation bar (Figma 556:3016) */}
       <div className="pointer-events-none fixed inset-x-0 bottom-[120px] z-40 flex justify-center px-6">
@@ -294,12 +294,18 @@ function MockWorkshopPage() {
 }
 
 /** Live mode connected to `/api/workshops/*` backend endpoints */
-export function WorkshopPage() {
+export function WorkshopPage({ initialJoined = false }: { initialJoined?: boolean } = {}) {
   const router = useRouter();
   const [cancelOpen, setCancelOpen] = useState(false);
   const [cancelSuccessOpen, setCancelSuccessOpen] = useState(false);
-  const [joinedOpen, setJoinedOpen] = useState(false);
+  const [joinedOpen, setJoinedOpen] = useState(initialJoined);
   const [now, setNow] = useState(0);
+
+  useEffect(() => {
+    if (initialJoined) {
+      router.replace("/workshops", { scroll: false });
+    }
+  }, [initialJoined, router]);
 
   useEffect(() => {
     const initId = window.setTimeout(() => {
@@ -355,7 +361,7 @@ export function WorkshopPage() {
       return;
     }
 
-    toast.info("ระบบลงทะเบียนผ่านการสแกน QR กำลังรอเชื่อม endpoint จาก Backend");
+    toast.info("กรุณาใช้กล้องมือถือหรือ LINE สแกน QR Code ที่โต๊ะลงทะเบียนหน้าห้อง");
   }
 
   return (
@@ -411,5 +417,6 @@ export function WorkshopPageWithParams() {
   if (searchParams.get("preview") === "mock") {
     return <MockWorkshopPage />;
   }
-  return <WorkshopPage />;
+  const joined = searchParams.get("joined") === "true";
+  return <WorkshopPage key={joined ? "joined" : "live"} initialJoined={joined} />;
 }

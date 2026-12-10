@@ -15,6 +15,7 @@ import {
   useJoinQaSession,
   useMyQaTicket,
   useMyQaTicketStream,
+  usePublicQaSessionStream,
   useQaCountdown,
   useQaSessions,
 } from "../hooks/use-qa";
@@ -744,6 +745,9 @@ export function LiveQaRegisterCard() {
 
   const ticket = myTicketResponse?.qa_ticket ?? null;
   const activeSession = selectActiveSession(sessions, ticket);
+  const hasActiveTicket = isAuthenticated && Boolean(ticket && ticket.display_status !== "cancelled");
+
+  usePublicQaSessionStream(activeSession?.id ?? null, !hasActiveTicket);
 
   const isCountdownActive =
     ticket?.display_status === "called" && Boolean(ticket.call_expires_at);

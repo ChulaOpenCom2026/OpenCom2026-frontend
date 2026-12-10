@@ -35,7 +35,8 @@ export function useRegisterWorkshopSession() {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: (sessionId: string) => registerWorkshopSession(sessionId),
+    mutationFn: ({ sessionId, qrToken }: { sessionId: string; qrToken: string }) =>
+      registerWorkshopSession(sessionId, qrToken),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: WORKSHOP_MY_TICKET_QUERY_KEY });
       void queryClient.invalidateQueries({ queryKey: WORKSHOP_CATALOG_QUERY_KEY });

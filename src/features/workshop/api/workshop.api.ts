@@ -25,21 +25,22 @@ export async function getWorkshopSessions(workshopId: string): Promise<WorkshopS
   return data.data;
 }
 
-/** Fetches all workshops and their sessions in parallel */
+export interface WorkshopWithSessions extends Workshop {
+  sessions: WorkshopSession[];
+}
+
+/** Fetches all workshops and their sessions in a single request (GET /api/workshops/catalog) */
 export async function getWorkshopCatalog(): Promise<WorkshopCatalogData> {
-  const workshops = await getAllWorkshops();
-  if (workshops.length === 0) {
-    return { workshops: [], sessions: [] };
+  const { data } = await api.get<ApiSuccessResponse<WorkshopWithSessions[]>>("/workshops/catalog");
+  const workshops: Workshop[] = [];
+  const sessions: WorkshopSession[] = [];
+
+  for (const { sessions: workshopSessions, ...workshop } of data.data) {
+    workshops.push(workshop);
+    sessions.push(...workshopSessions);
   }
 
-  const sessionGroups = await Promise.all(
-    workshops.map((workshop) => getWorkshopSessions(workshop.id)),
-  );
-
-  return {
-    workshops,
-    sessions: sessionGroups.flat(),
-  };
+  return { workshops, sessions };
 }
 
 /** GET /api/workshops/registrations/me — current user's active workshop ticket (null when unauthenticated or none) */
@@ -57,15 +58,14 @@ export async function getMyWorkshopRegistration(): Promise<MyWorkshopTicket | nu
   }
 }
 
-/**
- * POST /api/workshops/sessions/:sessionId/registrations — register signed-in user for a session.
- * Pending backend implementation (documented in backend/docs/api-contract.md).
- */
+/** POST /api/workshops/sessions/:sessionId/registrations — register signed-in user via QR token */
 export async function registerWorkshopSession(
   sessionId: string,
+  qrToken: string,
 ): Promise<WorkshopRegistrationSummary> {
   const { data } = await api.post<ApiSuccessResponse<WorkshopRegistrationSummary>>(
     `/workshops/sessions/${sessionId}/registrations`,
+    { qr_token: qrToken },
   );
   return data.data;
 }

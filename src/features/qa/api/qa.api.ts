@@ -128,6 +128,37 @@ export async function getQaSessions(): Promise<PublicQaSession[]> {
   return data.data;
 }
 
+/** Subscribe to GET /api/qa/sessions/:sessionId/stream (public SSE event: public_session_snapshot) */
+export function subscribePublicQaSessionStream(
+  sessionId: string,
+  options: {
+    onSnapshot: (snapshot: PublicQaSession) => void;
+    onError?: (event: Event) => void;
+  },
+): () => void {
+  const source = new EventSource(`${API_BASE_URL}/qa/sessions/${sessionId}/stream`);
+
+  const handleSnapshot = (event: MessageEvent<string>) => {
+    try {
+      const parsed = JSON.parse(event.data) as PublicQaSession;
+      options.onSnapshot(parsed);
+    } catch {
+      // Ignore malformed SSE frames
+    }
+  };
+
+  source.addEventListener("public_session_snapshot", handleSnapshot as EventListener);
+
+  if (options.onError) {
+    source.onerror = options.onError;
+  }
+
+  return () => {
+    source.removeEventListener("public_session_snapshot", handleSnapshot as EventListener);
+    source.close();
+  };
+}
+
 /** POST /api/qa/sessions/:sessionId/tickets — join the Q&A queue */
 export async function joinQaSession(sessionId: string): Promise<QaTicketSummary> {
   const { data } = await api.post<ApiSuccessResponse<QaTicketSummary>>(
