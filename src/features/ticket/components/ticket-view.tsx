@@ -4,6 +4,8 @@ import Image from "next/image";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
+import { UnderwaterAmbience } from "@/components/layout/underwater-ambience";
+import { ScrollReveal } from "@/components/ui/scroll-reveal";
 import { useCurrentUser } from "@/features/auth/hooks/use-auth";
 import { TopBar } from "@/features/landing/components/top-bar";
 import { QaPixelLinkButton } from "@/features/qa/components/pixel-button";
@@ -74,7 +76,7 @@ function TicketBackdrop() {
         className="object-cover object-top"
       />
       <div className="relative mx-auto h-full w-full max-w-[402px]">
-        <div className="absolute top-[799px] left-[-45px] h-[521px] w-[580px]">
+        <div className="absolute top-[799px] left-[-45px] h-[521px] w-[580px] animate-[landing-wave-sway_11s_ease-in-out_infinite_reverse] will-change-transform motion-reduce:animate-none">
           <Image
             src="/images/landing/ocean-border-2.png"
             alt=""
@@ -84,7 +86,7 @@ function TicketBackdrop() {
             className="block size-full object-cover"
           />
         </div>
-        <div className="absolute top-[-29px] left-[-90px] h-[828px] w-[795px]">
+        <div className="absolute top-[-29px] left-[-90px] h-[828px] w-[795px] animate-[landing-wave-sway_8.5s_ease-in-out_infinite] will-change-transform motion-reduce:animate-none">
           <Image
             src="/images/landing/ocean-border-1.png"
             alt=""
@@ -96,6 +98,7 @@ function TicketBackdrop() {
           />
         </div>
       </div>
+      <UnderwaterAmbience />
     </div>
   );
 }
@@ -325,7 +328,7 @@ export function TicketView({
     <main
       className={cn(
         "relative flex min-h-dvh w-full flex-1 flex-col items-center overflow-clip bg-deep-ocean text-white",
-        isAuthenticated ? "-mb-28 pb-[152px]" : "pb-16",
+        isAuthenticated ? "max-lg:-mb-28 pb-[152px] lg:pb-16" : "pb-16",
       )}
     >
       <TicketBackdrop />
@@ -339,12 +342,12 @@ export function TicketView({
         />
 
         <div className="flex w-full max-w-[402px] flex-col items-center gap-8">
-          <h1 className="w-full animate-[home-section-enter_440ms_cubic-bezier(0.22,1,0.36,1)_both] text-center font-display text-[48px] leading-[1.2] font-bold tracking-[0.96px] text-white motion-reduce:animate-none">
+          <h1 className="w-full animate-[home-section-enter_480ms_cubic-bezier(0.22,1,0.36,1)_60ms_both] text-center font-display text-[48px] leading-[1.2] font-bold tracking-[0.96px] text-white motion-reduce:animate-none">
             My Ticket
           </h1>
 
           {showUnauthenticatedPrompt ? (
-            <div className="w-full px-6">
+            <div className="w-full animate-[home-card-enter_480ms_cubic-bezier(0.22,1,0.36,1)_100ms_both] px-6 will-change-transform motion-reduce:animate-none">
               <div className="flex w-full flex-col items-center gap-3 rounded-2xl border border-dreamy-sky/35 bg-deep-ocean/80 p-4 text-center backdrop-blur-sm">
                 <p className="text-[14px] leading-[1.6] font-bold text-white">
                   เข้าสู่ระบบเพื่อดูบัตร Workshop และบัตรคิว Q&amp;A ของคุณ
@@ -360,57 +363,75 @@ export function TicketView({
             {/* Workshop Section (Figma 611:13298 / 611:13420) */}
             <section
               aria-labelledby="my-ticket-workshop-heading"
-              className="flex w-full animate-[home-card-enter_480ms_cubic-bezier(0.22,1,0.36,1)_60ms_both] flex-col items-center gap-8 px-6 motion-reduce:animate-none"
+              className="flex w-full flex-col items-center gap-8 px-6"
             >
               <div className="flex w-full flex-col items-start gap-4">
                 <h2
                   id="my-ticket-workshop-heading"
-                  className="w-full text-[32px] leading-[1.2] font-bold tracking-[0.48px] text-white"
+                  className="w-full animate-[home-section-enter_480ms_cubic-bezier(0.22,1,0.36,1)_100ms_both] text-[32px] leading-[1.2] font-bold tracking-[0.48px] text-white motion-reduce:animate-none"
                 >
                   Workshop
                 </h2>
-                <TicketInfoCard
-                  ticket={activeWorkshopTicket}
-                  onCancel={() => setIsCancelWorkshopOpen(true)}
-                  isLoading={isWorkshopLoading}
-                  isError={isWorkshopError}
-                  onRetry={() => void workshopQuery.refetch()}
-                  isCancelling={cancelWorkshopMutation.isPending}
-                />
+                <div className="w-full animate-[home-card-enter_520ms_cubic-bezier(0.22,1,0.36,1)_160ms_both] will-change-transform motion-reduce:animate-none">
+                  <TicketInfoCard
+                    ticket={activeWorkshopTicket}
+                    onCancel={() => setIsCancelWorkshopOpen(true)}
+                    isLoading={isWorkshopLoading}
+                    isError={isWorkshopError}
+                    onRetry={() => void workshopQuery.refetch()}
+                    isCancelling={cancelWorkshopMutation.isPending}
+                  />
+                </div>
               </div>
 
-              <QaPixelLinkButton href="/workshops" color="white" size="md" className="w-full">
-                ไปหน้า Workshop
-              </QaPixelLinkButton>
+              <div className="w-full animate-[landing-fade-up_480ms_cubic-bezier(0.22,1,0.36,1)_220ms_both] motion-reduce:animate-none">
+                <QaPixelLinkButton href="/workshops" color="white" size="md" className="w-full">
+                  ไปหน้า Workshop
+                </QaPixelLinkButton>
+              </div>
             </section>
 
             {/* Q&A Section (Figma 611:13304 / 611:13445) */}
             <section
               aria-labelledby="my-ticket-qa-heading"
-              className="flex w-full animate-[home-card-enter_480ms_cubic-bezier(0.22,1,0.36,1)_120ms_both] flex-col items-start gap-8 px-6 motion-reduce:animate-none"
+              className="flex w-full flex-col items-start gap-8 px-6"
             >
               <div className="flex w-full flex-col items-start gap-4">
-                <h2
-                  id="my-ticket-qa-heading"
-                  className="w-full text-[32px] leading-[1.2] font-bold tracking-[0.48px] text-white"
+                <ScrollReveal className="w-full" delayMs={40}>
+                  <h2
+                    id="my-ticket-qa-heading"
+                    className="w-full text-[32px] leading-[1.2] font-bold tracking-[0.48px] text-white"
+                  >
+                    Q&amp;A
+                  </h2>
+                </ScrollReveal>
+                <ScrollReveal
+                  className="w-full"
+                  delayMs={100}
+                  animationClassName="animate-[home-card-enter_520ms_cubic-bezier(0.22,1,0.36,1)_both]"
                 >
-                  Q&amp;A
-                </h2>
-                <TicketQueueStatus
-                  data={activeQaData}
-                  onCancelClick={() => setIsCancelQaOpen(true)}
-                  onRejoinClick={handleRejoinQa}
-                  isLoading={isQaLoading}
-                  isError={isQaError}
-                  onRetry={() => void qaQuery.refetch()}
-                  isCancelling={cancelQaMutation.isPending}
-                  isJoining={joinQaMutation.isPending}
-                />
+                  <TicketQueueStatus
+                    data={activeQaData}
+                    onCancelClick={() => setIsCancelQaOpen(true)}
+                    onRejoinClick={handleRejoinQa}
+                    isLoading={isQaLoading}
+                    isError={isQaError}
+                    onRetry={() => void qaQuery.refetch()}
+                    isCancelling={cancelQaMutation.isPending}
+                    isJoining={joinQaMutation.isPending}
+                  />
+                </ScrollReveal>
               </div>
 
-              <QaPixelLinkButton href="/qa" color="white" size="md" className="w-full">
-                ไปหน้า Q&amp;A
-              </QaPixelLinkButton>
+              <ScrollReveal
+                className="w-full"
+                delayMs={150}
+                animationClassName="animate-[landing-fade-up_480ms_cubic-bezier(0.22,1,0.36,1)_both]"
+              >
+                <QaPixelLinkButton href="/qa" color="white" size="md" className="w-full">
+                  ไปหน้า Q&amp;A
+                </QaPixelLinkButton>
+              </ScrollReveal>
             </section>
           </div>
         </div>

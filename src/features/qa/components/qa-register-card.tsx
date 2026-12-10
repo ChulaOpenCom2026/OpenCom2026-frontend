@@ -32,8 +32,8 @@ import { CancelQueueModal, JoinedQueueModal } from "./qa-modals";
 import { QueueStatus } from "./queue-status";
 import { TicketDivider } from "./ticket-divider";
 
-const DEFAULT_VENUE_NAME = "ลานเกียร์";
-const DEFAULT_VENUE_IMAGE = "/images/qa/venue-gear-court.png";
+const DEFAULT_VENUE_NAME = "ตึก 100 ปี ห้อง 402, 403";
+const DEFAULT_VENUE_IMAGE = "/images/event-map/qa.webp";
 
 /** Preload all modal and secondary-state icons so interactions never flash missing images. */
 const PRELOAD_QA_ASSETS = [
@@ -257,7 +257,7 @@ function QaRegisterCardView({
     <>
       <section
         aria-label="Q&A Session Queue"
-        className="flex w-full max-w-[354px] flex-col items-center"
+        className="flex w-full max-w-[354px] animate-[home-card-enter_520ms_cubic-bezier(0.22,1,0.36,1)_80ms_both] flex-col items-center will-change-transform motion-reduce:animate-none"
       >
         {/* Top ticket half */}
         <div
@@ -278,30 +278,37 @@ function QaRegisterCardView({
                 <div className="flex w-full flex-col items-center gap-2">
                   <div className="flex w-full flex-col items-center">
                     <div className="flex items-start gap-1">
-                      <div className="relative size-[80px] shrink-0">
-                        <Image
-                          src="/images/qa/mascot-axolotl.png"
-                          alt="OpenCom Axolotl mascot"
-                          width={80}
-                          height={80}
-                          priority
-                          className="block size-[80px] -scale-x-100 object-cover"
-                        />
+                      <div className="animate-[contact-mascot-enter_520ms_cubic-bezier(0.34,1.56,0.64,1)_100ms_both] will-change-transform motion-reduce:animate-none">
+                        <div className="relative size-[80px] shrink-0 animate-[landing-octopus-bob_3.8s_ease-in-out_infinite] will-change-transform motion-reduce:animate-none">
+                          <Image
+                            src="/images/qa/mascot-axolotl.png"
+                            alt="OpenCom Axolotl mascot"
+                            width={80}
+                            height={80}
+                            priority
+                            className="block size-[80px] -scale-x-100 object-cover"
+                          />
+                        </div>
                       </div>
-                      <div className="relative size-[80px] shrink-0">
-                        <Image
-                          src="/images/qa/mascot-humanoid.png"
-                          alt="OpenCom Humanoid mascot"
-                          width={80}
-                          height={80}
-                          priority
-                          className="block size-[80px] object-cover"
-                        />
+                      <div className="animate-[contact-mascot-enter_520ms_cubic-bezier(0.34,1.56,0.64,1)_170ms_both] will-change-transform motion-reduce:animate-none">
+                        <div
+                          style={{ animationDelay: "-1.6s" }}
+                          className="relative size-[80px] shrink-0 animate-[landing-octopus-bob_4.2s_ease-in-out_infinite] will-change-transform motion-reduce:animate-none"
+                        >
+                          <Image
+                            src="/images/qa/mascot-humanoid.png"
+                            alt="OpenCom Humanoid mascot"
+                            width={80}
+                            height={80}
+                            priority
+                            className="block size-[80px] object-cover"
+                          />
+                        </div>
                       </div>
                     </div>
 
                     <div className="flex w-full flex-col items-center text-center">
-                      <h1 className="w-full leading-[1.2] font-bold text-deep-ocean">
+                      <h1 className="w-full animate-[landing-fade-up_480ms_cubic-bezier(0.22,1,0.36,1)_120ms_both] leading-[1.2] font-bold text-deep-ocean motion-reduce:animate-none">
                         <span className="font-display text-[48px] tracking-[0.96px]">
                           Q
                         </span>
@@ -315,19 +322,19 @@ function QaRegisterCardView({
                           Session
                         </span>
                       </h1>
-                      <p className="w-full text-[16px] leading-[1.6] font-bold text-twilight-indigo">
+                      <p className="w-full animate-[landing-fade-up_480ms_cubic-bezier(0.22,1,0.36,1)_170ms_both] text-[16px] leading-[1.6] font-bold text-twilight-indigo motion-reduce:animate-none">
                         ถาม-ตอบตัวต่อตัวกับรุ่นพี่
                       </p>
                     </div>
                   </div>
 
-                  <p className="w-full text-center text-[14px] font-light leading-[1.6] text-deep-ocean">
+                  <p className="w-full animate-[landing-fade-up_480ms_cubic-bezier(0.22,1,0.36,1)_220ms_both] text-center text-[14px] font-light leading-[1.6] text-deep-ocean motion-reduce:animate-none">
                     มีข้อสงสัยเกี่ยวกับการเรียน การใช้ชีวิต หรือการเตรียมตัวสอบของวิศวะคอมไหม
                     สามารถกดเข้าคิวเพื่อมาพูดคุยกันได้เลย!
                   </p>
                 </div>
 
-                <div className="flex w-full flex-col items-center gap-4">
+                <div className="flex w-full animate-[landing-fade-up_480ms_cubic-bezier(0.22,1,0.36,1)_270ms_both] flex-col items-center gap-4 motion-reduce:animate-none">
                   <QaPixelButton
                     color="pink"
                     size="md"
@@ -559,7 +566,7 @@ function QaRegisterCardView({
                     height={399}
                     unoptimized
                     loading="eager"
-                    className="block h-full w-full object-cover"
+                    className="block h-full w-full object-cover transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:scale-[1.03] motion-reduce:transition-none"
                   />
                 </div>
 

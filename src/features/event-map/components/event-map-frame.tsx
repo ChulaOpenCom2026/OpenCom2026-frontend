@@ -53,7 +53,7 @@ export function EventMapFrame({ backHref, children }: { backHref: string; childr
   const { data: user } = useCurrentUser();
 
   return (
-    <div className={cn(styles.page, user && "-mb-28")}>
+    <div className={cn(styles.page, user && "max-lg:-mb-28")}>
       <EventMapUnderwaterAmbience />
       <div className="relative z-20 flex min-h-dvh w-full flex-col">
         <TopBar user={user} time={user ? "Back" : "Guest"} backHref={backHref} />

@@ -4,9 +4,10 @@ import { Loader2 } from "lucide-react";
 import Image from "next/image";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useRef } from "react";
+import { UnderwaterAmbience } from "@/components/layout/underwater-ambience";
 import { useCurrentUser } from "@/features/auth/hooks/use-auth";
+import { TopBar } from "@/features/landing/components/top-bar";
 import { QaPixelLinkButton } from "@/features/qa/components/pixel-button";
-import { QaTopBar } from "@/features/qa/components/qa-top-bar";
 import { ApiError } from "@/lib/api";
 import { useRegisterWorkshopSession } from "../hooks/use-workshop";
 
@@ -42,7 +43,7 @@ function toThaiRegisterError(error: unknown): string {
 export function WorkshopRegisterFallback() {
   return (
     <main className="relative flex min-h-dvh w-full flex-1 flex-col items-center justify-center overflow-hidden bg-deep-ocean px-6 py-12">
-      <div aria-hidden="true" className="pointer-events-none absolute inset-0">
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden select-none">
         <Image
           src="/images/workshop/workshop-ocean-bg.png"
           alt=""
@@ -51,8 +52,9 @@ export function WorkshopRegisterFallback() {
           sizes="100vw"
           className="object-cover"
         />
+        <UnderwaterAmbience />
       </div>
-      <div className="relative z-20 flex w-full max-w-[354px] flex-col items-center gap-4 bg-white p-6 text-center shadow-[0_4px_0_0_var(--color-lotus-pink),4px_0_0_0_var(--color-lotus-pink),0_-4px_0_0_var(--color-lotus-pink),-4px_0_0_0_var(--color-lotus-pink)]">
+      <div className="relative z-20 flex w-full max-w-[354px] animate-[home-card-enter_480ms_cubic-bezier(0.22,1,0.36,1)_both] flex-col items-center gap-4 bg-white p-6 text-center shadow-[0_4px_0_0_var(--color-lotus-pink),4px_0_0_0_var(--color-lotus-pink),0_-4px_0_0_var(--color-lotus-pink),-4px_0_0_0_var(--color-lotus-pink)] will-change-transform motion-reduce:animate-none">
         <Loader2 className="size-10 animate-spin text-azure-blue" aria-hidden />
         <p className="text-[16px] font-bold text-deep-ocean">กำลังตรวจสอบข้อมูลลงทะเบียน...</p>
       </div>
@@ -106,8 +108,8 @@ export function WorkshopRegisterClient() {
       : null;
 
   return (
-    <main className="relative -mb-28 flex min-h-dvh w-full flex-1 flex-col items-center overflow-hidden bg-deep-ocean pb-32">
-      <div aria-hidden="true" className="pointer-events-none absolute inset-0">
+    <main className="relative max-lg:-mb-28 flex min-h-dvh w-full flex-1 flex-col items-center overflow-clip bg-deep-ocean pb-32 lg:pb-16">
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden select-none">
         <Image
           src="/images/workshop/workshop-ocean-bg.png"
           alt=""
@@ -116,26 +118,29 @@ export function WorkshopRegisterClient() {
           sizes="100vw"
           className="object-cover"
         />
+        <UnderwaterAmbience />
       </div>
 
-      <div className="relative z-20 flex w-full max-w-[402px] flex-1 flex-col items-center gap-10 pt-6">
-        <QaTopBar />
+      <TopBar user={user} time={user ? "Back" : "Guest"} backHref="/workshops" sticky />
 
+      <div className="relative z-20 flex w-full max-w-[402px] flex-1 flex-col items-center pt-8">
         <div className="flex w-full flex-1 flex-col items-center justify-center px-6 pb-16">
           <section
             aria-label="ลงทะเบียน Workshop"
-            className="flex w-full max-w-[354px] flex-col items-center gap-5 bg-white p-6 text-center shadow-[0_4px_0_0_var(--color-lotus-pink),4px_0_0_0_var(--color-lotus-pink),0_-4px_0_0_var(--color-lotus-pink),-4px_0_0_0_var(--color-lotus-pink)]"
+            className="flex w-full max-w-[354px] animate-[home-card-enter_480ms_cubic-bezier(0.22,1,0.36,1)_80ms_both] flex-col items-center gap-5 bg-white p-6 text-center shadow-[0_4px_0_0_var(--color-lotus-pink),4px_0_0_0_var(--color-lotus-pink),0_-4px_0_0_var(--color-lotus-pink),-4px_0_0_0_var(--color-lotus-pink)] will-change-transform motion-reduce:animate-none"
           >
             {errorMessage ? (
               <>
-                <Image
-                  src="/images/qa/triangle-alert.svg"
-                  alt=""
-                  width={56}
-                  height={56}
-                  unoptimized
-                  className="block shrink-0"
-                />
+                <div className="animate-[qa-icon-wobble_440ms_ease-out_50ms_both] motion-reduce:animate-none">
+                  <Image
+                    src="/images/qa/triangle-alert.svg"
+                    alt=""
+                    width={56}
+                    height={56}
+                    unoptimized
+                    className="block shrink-0"
+                  />
+                </div>
                 <div className="space-y-1.5">
                   <h1 className="text-[20px] leading-[1.2] font-bold text-deep-ocean">
                     ลงทะเบียนไม่สำเร็จ

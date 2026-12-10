@@ -5,8 +5,9 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 import { SponsorFooter } from "@/components/layout/footer";
+import { UnderwaterAmbience } from "@/components/layout/underwater-ambience";
 import { useCurrentUser } from "@/features/auth/hooks/use-auth";
-import { QaTopBar } from "@/features/qa/components/qa-top-bar";
+import { TopBar } from "@/features/landing/components/top-bar";
 import {
   useCancelWorkshopRegistration,
   useMyWorkshopTicket,
@@ -93,8 +94,18 @@ function WorkshopPageView({
   onConfirmCancel,
   onScanQrClick,
 }: WorkshopPageViewProps) {
+  const router = useRouter();
+  const { data: user } = useCurrentUser();
   const slots = useMemo(() => getTimeSlots(sessions), [sessions]);
   const [selectedSlot, setSelectedSlot] = useState<string>("");
+
+  function handleBack() {
+    if (typeof window !== "undefined" && window.history.length > 1) {
+      router.back();
+      return;
+    }
+    router.push("/");
+  }
 
   const effectiveSlot =
     selectedSlot && slots.some((slot) => slot.startAt === selectedSlot)
@@ -107,9 +118,9 @@ function WorkshopPageView({
   );
 
   return (
-    <main className="relative -mb-28 flex min-h-dvh w-full flex-1 flex-col items-center overflow-hidden bg-deep-ocean pb-48">
+    <main className="relative max-lg:-mb-28 flex min-h-dvh w-full flex-1 flex-col items-center overflow-clip bg-deep-ocean pb-48 lg:pb-16">
       {/* Underwater ocean background (Figma node 556:2978) */}
-      <div aria-hidden="true" className="pointer-events-none absolute inset-0">
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden select-none">
         <Image
           src="/images/workshop/workshop-ocean-bg.png"
           alt=""
@@ -118,46 +129,64 @@ function WorkshopPageView({
           sizes="100vw"
           className="object-cover"
         />
+        <UnderwaterAmbience />
       </div>
 
-      <div className="relative z-20 flex w-full max-w-[402px] flex-col items-center gap-6 pt-6">
-        <QaTopBar />
+      <TopBar user={user} time={user ? "Back" : "Guest"} onBack={handleBack} sticky />
 
-        <div className="flex w-full flex-col items-center gap-8 px-6 pb-6">
+      <div className="relative z-20 flex w-full max-w-[402px] flex-col items-center">
+        <div className="flex w-full flex-col items-center gap-8 px-6 pt-4 pb-6">
           <header className="flex w-full flex-col items-center gap-1 text-center">
             <div className="flex w-full items-center justify-between">
-              <Image
-                src="/images/workshop/mascot-jellyfish.png"
-                alt=""
-                width={64}
-                height={64}
-                priority
-                className="block size-16 shrink-0 object-contain"
-              />
-              <h1 className="font-display text-[48px] leading-[1.2] font-bold tracking-[0.96px] text-white">
+              <div className="shrink-0 animate-[contact-mascot-enter_540ms_cubic-bezier(0.34,1.56,0.64,1)_80ms_both] will-change-transform motion-reduce:animate-none">
+                <div className="animate-[contact-jellyfish-drift_4.5s_ease-in-out_infinite] will-change-transform motion-reduce:animate-none">
+                  <Image
+                    src="/images/workshop/mascot-jellyfish.png"
+                    alt=""
+                    width={64}
+                    height={64}
+                    priority
+                    className="block size-16 shrink-0 object-contain"
+                  />
+                </div>
+              </div>
+              <h1 className="animate-[landing-logo-enter_520ms_cubic-bezier(0.22,1,0.36,1)_40ms_both] font-display text-[48px] leading-[1.2] font-bold tracking-[0.96px] text-white motion-reduce:animate-none">
                 Workshop
               </h1>
-              <Image
-                src="/images/workshop/mascot-turtle.png"
-                alt=""
-                width={56}
-                height={56}
-                priority
-                className="block size-14 shrink-0 object-contain"
-              />
+              <div className="shrink-0 animate-[contact-mascot-enter_540ms_cubic-bezier(0.34,1.56,0.64,1)_140ms_both] will-change-transform motion-reduce:animate-none">
+                <div
+                  style={{ animationDelay: "-1.4s" }}
+                  className="animate-[landing-octopus-bob_4.2s_ease-in-out_infinite] will-change-transform motion-reduce:animate-none"
+                >
+                  <Image
+                    src="/images/workshop/mascot-turtle.png"
+                    alt=""
+                    width={56}
+                    height={56}
+                    priority
+                    className="block size-14 shrink-0 object-contain"
+                  />
+                </div>
+              </div>
             </div>
-            <p className="text-[14px] leading-[1.6] font-light text-white">
+            <p className="animate-[landing-fade-up_480ms_cubic-bezier(0.22,1,0.36,1)_160ms_both] text-[14px] leading-[1.6] font-light text-white motion-reduce:animate-none">
               กิจกรรมลงมือทำสำหรับน้อง ม.ปลาย ห้องละ 1 หัวข้อ รอบละไม่เกิน 45 นาที ไม่ต้องมีพื้นฐาน
               ให้น้องลองเป็นวิศวะคอมผ่านเกมสั้น ๆ
             </p>
           </header>
 
           {myTicket?.status === "registered" ? (
-            <MyWorkshopTicketCard ticket={myTicket} onCancel={() => onCancelOpenChange(true)} />
+            <MyWorkshopTicketCard
+              ticket={myTicket}
+              onCancel={() => onCancelOpenChange(true)}
+              isCancelling={isCancelling}
+            />
           ) : null}
 
           {slots.length > 0 ? (
-            <WorkshopFilter slots={slots} selected={effectiveSlot} onSelect={setSelectedSlot} />
+            <div className="w-full animate-[home-section-enter_460ms_cubic-bezier(0.22,1,0.36,1)_220ms_both] motion-reduce:animate-none">
+              <WorkshopFilter slots={slots} selected={effectiveSlot} onSelect={setSelectedSlot} />
+            </div>
           ) : null}
 
           {isLoading ? (
@@ -196,6 +225,7 @@ function WorkshopPageView({
             </p>
           ) : (
             <WorkshopList
+              key={effectiveSlot}
               workshops={workshops}
               sessions={slotSessions}
               myTicket={myTicket}
@@ -209,26 +239,28 @@ function WorkshopPageView({
 
       {/* Floating Scan QR CTA button above the submarine bottom navigation bar (Figma 556:3016) */}
       <div className="pointer-events-none fixed inset-x-0 bottom-[120px] z-40 flex justify-center px-6">
-        <button
-          type="button"
-          onClick={onScanQrClick}
-          className={
-            "pointer-events-auto flex h-14 w-full max-w-[352px] cursor-pointer items-center justify-center gap-2 bg-lotus-pink px-8 py-4 text-[20px] leading-[1.2] font-bold tracking-[0.1px] whitespace-nowrap text-white " +
-            "shadow-[0_4px_0_0_var(--color-deep-ocean),0_-4px_0_0_var(--color-deep-ocean),4px_0_0_0_var(--color-deep-ocean),-4px_0_0_0_var(--color-deep-ocean),inset_-8px_0_0_0_var(--color-lotus-pink-shadow),inset_0_-8px_0_0_var(--color-lotus-pink-shadow)] " +
-            "transition-[transform,filter] duration-150 hover:brightness-105 active:translate-y-0.5 " +
-            "focus-visible:outline-2 focus-visible:outline-offset-6 focus-visible:outline-lotus-pink motion-reduce:transition-none"
-          }
-        >
-          <Image
-            src="/images/workshop/scan-qr-code.svg"
-            alt=""
-            width={20}
-            height={20}
-            unoptimized
-            className="block shrink-0"
-          />
-          แสกน QR ที่โต๊ะลงทะเบียน
-        </button>
+        <div className="w-full max-w-[352px] animate-[navbar-float-in_520ms_cubic-bezier(0.22,1,0.36,1)_280ms_both] will-change-transform motion-reduce:animate-none">
+          <button
+            type="button"
+            onClick={onScanQrClick}
+            className={
+              "pointer-events-auto flex h-14 w-full cursor-pointer items-center justify-center gap-2 bg-lotus-pink px-8 py-4 text-[20px] leading-[1.2] font-bold tracking-[0.1px] whitespace-nowrap text-white " +
+              "shadow-[0_4px_0_0_var(--color-deep-ocean),0_-4px_0_0_var(--color-deep-ocean),4px_0_0_0_var(--color-deep-ocean),-4px_0_0_0_var(--color-deep-ocean),inset_-8px_0_0_0_var(--color-lotus-pink-shadow),inset_0_-8px_0_0_var(--color-lotus-pink-shadow)] " +
+              "transition-[transform,filter] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-0.5 hover:brightness-105 active:translate-y-0.5 active:scale-[0.99] " +
+              "focus-visible:outline-2 focus-visible:outline-offset-6 focus-visible:outline-lotus-pink motion-reduce:transition-none"
+            }
+          >
+            <Image
+              src="/images/workshop/scan-qr-code.svg"
+              alt=""
+              width={20}
+              height={20}
+              unoptimized
+              className="block shrink-0"
+            />
+            แสกน QR ที่โต๊ะลงทะเบียน
+          </button>
+        </div>
       </div>
 
       <CancelWorkshopModal
@@ -389,8 +421,8 @@ export function WorkshopPage({ initialJoined = false }: { initialJoined?: boolea
 /** Static loading shell safe for Next.js 16 cacheComponents prerendering */
 export function WorkshopPageFallback() {
   return (
-    <main className="relative -mb-28 flex min-h-dvh w-full flex-1 flex-col items-center overflow-hidden bg-deep-ocean pb-48">
-      <div aria-hidden="true" className="pointer-events-none absolute inset-0">
+    <main className="relative max-lg:-mb-28 flex min-h-dvh w-full flex-1 flex-col items-center overflow-hidden bg-deep-ocean pb-48 lg:pb-16">
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden select-none">
         <Image
           src="/images/workshop/workshop-ocean-bg.png"
           alt=""
@@ -399,6 +431,7 @@ export function WorkshopPageFallback() {
           sizes="100vw"
           className="object-cover"
         />
+        <UnderwaterAmbience />
       </div>
       <div className="relative z-20 flex w-full max-w-[402px] flex-col items-center gap-6 px-6 pt-24">
         <div className="h-14 w-56 animate-pulse rounded bg-white/20" />
