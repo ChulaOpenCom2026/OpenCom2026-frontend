@@ -1,4 +1,1 @@
-// TODO: Nav: view contact information
-export function ContactInfo() {
-  return null;
-}
+export { ContactSection as ContactInfo } from "./contact-section";

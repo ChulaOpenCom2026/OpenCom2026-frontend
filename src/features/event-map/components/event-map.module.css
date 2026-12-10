@@ -1,0 +1,192 @@
+.page {
+  flex: 1;
+  min-height: 100dvh;
+  overflow: clip;
+  color: white;
+  background: var(--color-deep-ocean) url("/images/event-map/background.webp") center top / cover no-repeat;
+}
+
+.mapOverview {
+  margin: 1rem 0.5rem 0;
+}
+
+.building {
+  position: absolute;
+  inset: 46% auto auto 77%;
+  display: grid;
+  width: 18.7%;
+  height: 22.5%;
+  place-items: center;
+  color: transparent;
+  font-weight: 700;
+}
+
+.building:is(:hover, :focus-visible, :active) {
+  color: var(--color-deep-ocean);
+  background: var(--color-lotus-pink);
+}
+
+.building:focus-visible {
+  outline: 3px solid var(--color-deep-ocean);
+  outline-offset: 2px;
+}
+
+.mapPreview {
+  height: 4rem;
+  margin: 1rem 0.5rem 0;
+}
+
+.sheet {
+  position: relative;
+  overflow: clip;
+  padding-top: 18.3%;
+}
+
+.sheet::before,
+.sheet::after {
+  position: absolute;
+  inset: 0 0 auto;
+  aspect-ratio: 402 / 85.5;
+  background: url("/images/event-map/wave.svg") center / 100% 100% no-repeat;
+  transform-origin: center bottom;
+  pointer-events: none;
+}
+
+.sheet::after {
+  content: "";
+}
+
+.sheetBody {
+  position: relative;
+  z-index: 1;
+  padding: 0 0 9rem;
+  background: linear-gradient(var(--color-dreamy-sky), var(--color-azure-blue) 25%, var(--color-sapphire-blue) 50%, var(--color-twilight-indigo) 75%, var(--color-deep-ocean));
+}
+
+.activities {
+  display: grid;
+  gap: 3.75rem;
+  margin-top: 2.25rem;
+}
+
+.activity {
+  width: 62%;
+  margin-left: 15%;
+}
+
+.activity:nth-child(even) {
+  margin-left: 23%;
+}
+
+.activity figcaption {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 1.5rem;
+}
+
+.activity h3 {
+  transform: rotate(8deg);
+}
+
+.activity:nth-child(even) figcaption {
+  flex-direction: row-reverse;
+  margin-inline: -6% 3%;
+}
+
+.activity:last-child figcaption {
+  margin-inline: -17% -6%;
+}
+
+.activity:nth-child(even) h3,
+.activity:nth-child(even) span {
+  transform: rotate(-6deg);
+}
+
+.activity img {
+  width: 100%;
+  height: auto;
+}
+
+@media (min-width: 640px) {
+  .page {
+    background-size: max(100%, 1100px) auto;
+  }
+}
+
+@keyframes riseIn {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes waterRise {
+  from { transform: translateY(clamp(64px, 13vh, 120px)); }
+  70% { transform: translateY(-4px); }
+  to { transform: translateY(0); }
+}
+
+@keyframes waveSettle {
+  from { transform: translateX(-6%) scale(1.16, 0.65); }
+  45% { transform: translateX(4%) scale(1.12, 1.12); }
+  75% { transform: translateX(-1.5%) scale(1.04, 0.96); }
+  to { transform: translateX(-3%) scale(1.08, 0.98); }
+}
+
+@keyframes waveDrift {
+  from { transform: translateX(-3%) scale(1.08, 0.98); }
+  to { transform: translateX(3%) scale(1.08, 0.88); }
+}
+
+@keyframes waveWash {
+  from { opacity: 0; transform: translateX(5%) scale(1.14, 1.08); }
+  35% { opacity: 0.55; }
+  to { opacity: 0; transform: translateX(-5%) scale(1.14, 0.88); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .mapOverview {
+    animation: riseIn 420ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .sheet {
+    animation: waterRise 650ms cubic-bezier(0.22, 0.8, 0.3, 1);
+  }
+
+  .sheet::before {
+    content: "";
+    opacity: 0;
+    animation: waveWash 820ms ease-in-out;
+  }
+
+  .sheet::after {
+    animation: waveSettle 820ms ease-in-out, waveDrift 5s ease-in-out 820ms infinite alternate;
+  }
+
+  .building {
+    transition: color 160ms ease-out, background-color 160ms ease-out;
+  }
+
+  .building span {
+    transform: translateY(3px);
+    transition: transform 180ms ease-out;
+  }
+
+  .building:is(:hover, :focus-visible, :active) span {
+    transform: translateY(0);
+  }
+
+  @supports (animation-timeline: view()) and (animation-range: entry 0% entry 85%) {
+    .activity {
+      animation: riseIn 1s ease-out both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 85%;
+    }
+  }
+}
