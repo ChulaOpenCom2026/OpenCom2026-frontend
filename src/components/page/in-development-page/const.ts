@@ -16,7 +16,7 @@ export interface InDevelopmentPageConfig {
 export const IN_DEVELOPMENT_PAGES: Record<InDevelopmentPageKey, boolean> = {
   qa: true,
   workshop: true,
-  map: true,
+  map: false,
   myTicket: true,
 };
 
