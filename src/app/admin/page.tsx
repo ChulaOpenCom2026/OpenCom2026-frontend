@@ -1,22 +1,16 @@
 import type { Metadata } from "next";
-import { Suspense } from "react";
-import {
-  AdminQaControlFallback,
-  AdminQaControlPageWithParams,
-} from "@/features/admin/components/admin-qa-control-page";
+import { AdminHubPage } from "@/features/admin/components/admin-hub-page";
 import { AdminRouteGuard } from "@/features/admin/components/admin-route-guard";
 
 export const metadata: Metadata = {
-  title: "Q&A Control | Admin | OpenCom 2026",
-  description: "หน้าควบคุมคิว Q&A Session และตรวจสอบประวัติคิวสำหรับผู้ดูแลระบบ",
+  title: "Admin | OpenCom 2026",
+  description: "ศูนย์รวมเครื่องมือจัดการระบบสำหรับผู้ดูแลงาน OpenCom CU 2026",
 };
 
 export default function AdminPage() {
   return (
     <AdminRouteGuard>
-      <Suspense fallback={<AdminQaControlFallback />}>
-        <AdminQaControlPageWithParams />
-      </Suspense>
+      <AdminHubPage />
     </AdminRouteGuard>
   );
 }
