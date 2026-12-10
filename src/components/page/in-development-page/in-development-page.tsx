@@ -80,9 +80,6 @@ export function InDevelopmentPage({
         <Link href="/" className={`${BUTTON_BASE} ${PRIMARY_BUTTON}`}>
           กลับหน้าหลัก
         </Link>
-        <Link href="/auth" className={`${BUTTON_BASE} ${SECONDARY_BUTTON}`}>
-          ลงทะเบียนเข้าร่วมงาน
-        </Link>
       </nav>
     </main>
   );
