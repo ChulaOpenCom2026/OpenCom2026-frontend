@@ -1,6 +1,6 @@
 "use client";
 
-import { Loader2 } from "lucide-react";
+import { ChevronLeft, ChevronRight, Loader2 } from "lucide-react";
 import Image from "next/image";
 import { useEffect, useState } from "react";
 import {
@@ -14,10 +14,41 @@ import { LOST_FOUND_TABS } from "../utils";
 import { LostFoundSpinner } from "./lost-found-loading";
 import { LostFoundCard } from "./lost-found-post-card";
 
-const INITIAL_PAGE_SIZE = 20;
-const PAGE_SIZE_STEP = 20;
-const MAX_PAGE_SIZE = 100;
+const ITEMS_PER_PAGE = 4;
 const SEARCH_DEBOUNCE_MS = 300;
+
+type PaginationItem = number | "ellipsis-start" | "ellipsis-end";
+
+function getPaginationItems(currentPage: number, totalPages: number): PaginationItem[] {
+  if (totalPages <= 6) {
+    return Array.from({ length: totalPages }, (_, index) => index + 1);
+  }
+
+  if (currentPage <= 3) {
+    return [1, 2, 3, 4, "ellipsis-end", totalPages];
+  }
+
+  if (currentPage >= totalPages - 2) {
+    return [
+      1,
+      "ellipsis-start",
+      totalPages - 3,
+      totalPages - 2,
+      totalPages - 1,
+      totalPages,
+    ];
+  }
+
+  return [
+    1,
+    "ellipsis-start",
+    currentPage - 1,
+    currentPage,
+    currentPage + 1,
+    "ellipsis-end",
+    totalPages,
+  ];
+}
 
 export interface LostFoundSectionProps {
   /** Element ID to smoothly scroll to when pressing "ติดต่อ Staff" (Figma note 611:5647). */
@@ -90,10 +121,10 @@ function LostFoundSectionContent({
   const [activeTab, setActiveTab] = useState<LostFoundStatus>("Lost");
   const [query, setQuery] = useState("");
   const [debouncedQuery, setDebouncedQuery] = useState("");
-  const [pageSizeByTab, setPageSizeByTab] = useState<Record<LostFoundStatus, number>>({
-    Lost: INITIAL_PAGE_SIZE,
-    Found: INITIAL_PAGE_SIZE,
-    Done: INITIAL_PAGE_SIZE,
+  const [pageByTab, setPageByTab] = useState<Record<LostFoundStatus, number>>({
+    Lost: 1,
+    Found: 1,
+    Done: 1,
   });
 
   useEffect(() => {
@@ -104,20 +135,40 @@ function LostFoundSectionContent({
 
     const timerId = window.setTimeout(() => {
       setDebouncedQuery(trimmed);
+      setPageByTab({ Lost: 1, Found: 1, Done: 1 });
     }, SEARCH_DEBOUNCE_MS);
 
     return () => window.clearTimeout(timerId);
   }, [query]);
 
   const effectiveQuery = query.trim() ? debouncedQuery : "";
-  const tabQueries = useLostFoundTabs(effectiveQuery, pageSizeByTab);
+  const tabQueries = useLostFoundTabs(effectiveQuery, pageByTab, ITEMS_PER_PAGE);
   const activeQuery = tabQueries[activeTab];
   const visibleItems = activeQuery.data?.items ?? [];
   const activePagination = activeQuery.data?.pagination;
-  const hasMoreItems =
-    Boolean(activePagination) &&
-    visibleItems.length < (activePagination?.total ?? 0) &&
-    pageSizeByTab[activeTab] < MAX_PAGE_SIZE;
+  const currentPage = pageByTab[activeTab];
+  const totalPages = activePagination?.totalPages ?? 0;
+  const paginationItems = totalPages > 1 ? getPaginationItems(currentPage, totalPages) : [];
+
+  useEffect(() => {
+    if (
+      activeQuery.isPlaceholderData ||
+      !activePagination ||
+      activePagination.totalPages <= 0 ||
+      currentPage <= activePagination.totalPages
+    ) {
+      return;
+    }
+
+    const timerId = window.setTimeout(() => {
+      setPageByTab((prev) => ({
+        ...prev,
+        [activeTab]: activePagination.totalPages,
+      }));
+    }, 0);
+
+    return () => window.clearTimeout(timerId);
+  }, [activePagination, activeQuery.isPlaceholderData, activeTab, currentPage]);
 
   function handleScrollToContact() {
     const target = document.getElementById(contactSectionId);
@@ -126,10 +177,11 @@ function LostFoundSectionContent({
     }
   }
 
-  function handleLoadMore() {
-    setPageSizeByTab((prev) => ({
+  function handlePageChange(nextPage: number) {
+    const clampedPage = Math.max(1, Math.min(totalPages || 1, nextPage));
+    setPageByTab((prev) => ({
       ...prev,
-      [activeTab]: Math.min(MAX_PAGE_SIZE, prev[activeTab] + PAGE_SIZE_STEP),
+      [activeTab]: clampedPage,
     }));
   }
 
@@ -178,7 +230,14 @@ function LostFoundSectionContent({
             type="search"
             value={query}
             maxLength={100}
-            onChange={(event) => setQuery(event.target.value)}
+            onChange={(event) => {
+              const nextValue = event.target.value;
+              setQuery(nextValue);
+              if (!nextValue.trim()) {
+                setDebouncedQuery("");
+                setPageByTab({ Lost: 1, Found: 1, Done: 1 });
+              }
+            }}
             placeholder="ค้นหาของ เช่น กุญแจ กระเป๋า"
             aria-label="ค้นหาสิ่งของใน Lost & Found"
             className="w-full min-w-0 bg-transparent text-[16px] leading-[1.6] font-light text-deep-ocean placeholder:text-deep-ocean/50 focus:outline-none"
@@ -277,25 +336,64 @@ function LostFoundSectionContent({
             ))}
           </div>
 
-          {hasMoreItems ? (
-            <button
-              type="button"
-              disabled={activeQuery.isFetching}
-              onClick={handleLoadMore}
-              className="relative mx-auto flex h-[40px] cursor-pointer items-center justify-center gap-2 bg-azure-blue px-6 py-2 text-[14px] leading-[1.6] font-bold text-white shadow-[0_4px_0_0_var(--color-deep-ocean),0_-4px_0_0_var(--color-deep-ocean),4px_0_0_0_var(--color-deep-ocean),-4px_0_0_0_var(--color-deep-ocean),inset_-4px_0_0_0_var(--color-twilight-indigo),inset_0_-4px_0_0_var(--color-twilight-indigo)] transition-[filter,transform] duration-150 hover:brightness-105 active:translate-y-0.5 disabled:opacity-60"
+          {totalPages > 1 ? (
+            <nav
+              aria-label="เปลี่ยนหน้า Lost & Found"
+              className="flex w-full flex-wrap items-center justify-center gap-2 pt-2"
             >
-              {activeQuery.isFetching ? (
-                <>
-                  <Loader2
-                    aria-hidden="true"
-                    className="size-4 animate-spin motion-reduce:animate-none"
-                  />
-                  <span>กำลังโหลด...</span>
-                </>
-              ) : (
-                "ดูเพิ่มเติม"
-              )}
-            </button>
+              <button
+                type="button"
+                disabled={currentPage <= 1}
+                onClick={() => handlePageChange(currentPage - 1)}
+                aria-label="หน้าก่อนหน้า"
+                className="relative flex h-[34px] min-w-[30px] cursor-pointer items-center justify-center bg-deep-ocean px-1.5 text-white shadow-[0_3px_0_0_var(--color-sapphire-blue),0_-3px_0_0_var(--color-sapphire-blue),3px_0_0_0_var(--color-sapphire-blue),-3px_0_0_0_var(--color-sapphire-blue)] transition-[background-color,transform] duration-150 hover:bg-twilight-indigo active:translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-deep-ocean disabled:active:translate-y-0 motion-reduce:transition-none"
+              >
+                <ChevronLeft className="size-4" aria-hidden="true" />
+              </button>
+
+              {paginationItems.map((item) => {
+                if (typeof item !== "number") {
+                  return (
+                    <span
+                      key={item}
+                      aria-hidden="true"
+                      className="flex h-[34px] min-w-[14px] items-center justify-center text-[14px] font-bold text-dreamy-sky select-none"
+                    >
+                      &hellip;
+                    </span>
+                  );
+                }
+
+                const isCurrent = item === currentPage;
+                return (
+                  <button
+                    key={item}
+                    type="button"
+                    onClick={() => handlePageChange(item)}
+                    aria-label={`หน้า ${item}`}
+                    aria-current={isCurrent ? "page" : undefined}
+                    className={cn(
+                      "relative flex h-[34px] min-w-[30px] cursor-pointer items-center justify-center px-1.5 text-[14px] leading-none font-bold tabular-nums transition-[background-color,color,box-shadow,transform] duration-150 active:translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-reduce:transition-none",
+                      isCurrent
+                        ? "bg-lotus-pink text-deep-ocean shadow-[0_3px_0_0_var(--color-deep-coral),0_-3px_0_0_var(--color-deep-coral),3px_0_0_0_var(--color-deep-coral),-3px_0_0_0_var(--color-deep-coral),inset_-3px_0_0_0_var(--color-lotus-pink-shadow),inset_0_-3px_0_0_var(--color-lotus-pink-shadow)]"
+                        : "bg-deep-ocean text-white shadow-[0_3px_0_0_var(--color-sapphire-blue),0_-3px_0_0_var(--color-sapphire-blue),3px_0_0_0_var(--color-sapphire-blue),-3px_0_0_0_var(--color-sapphire-blue)] hover:bg-twilight-indigo",
+                    )}
+                  >
+                    {item}
+                  </button>
+                );
+              })}
+
+              <button
+                type="button"
+                disabled={currentPage >= totalPages}
+                onClick={() => handlePageChange(currentPage + 1)}
+                aria-label="หน้าถัดไป"
+                className="relative flex h-[34px] min-w-[30px] cursor-pointer items-center justify-center bg-deep-ocean px-1.5 text-white shadow-[0_3px_0_0_var(--color-sapphire-blue),0_-3px_0_0_var(--color-sapphire-blue),3px_0_0_0_var(--color-sapphire-blue),-3px_0_0_0_var(--color-sapphire-blue)] transition-[background-color,transform] duration-150 hover:bg-twilight-indigo active:translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-deep-ocean disabled:active:translate-y-0 motion-reduce:transition-none"
+              >
+                <ChevronRight className="size-4" aria-hidden="true" />
+              </button>
+            </nav>
           ) : null}
         </div>
       ) : (

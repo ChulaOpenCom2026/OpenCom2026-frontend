@@ -68,7 +68,8 @@ export function useLostFoundItems(
  */
 export function useLostFoundTabs(
   search: string,
-  pageSizeByTab: Record<LostFoundStatus, number>,
+  pageByTab: Record<LostFoundStatus, number>,
+  pageSize = 4,
   enabled = true,
 ) {
   const trimmedSearch = search.trim() || undefined;
@@ -78,8 +79,8 @@ export function useLostFoundTabs(
       const params: LostFoundListQueryParams = {
         tab: UI_STATUS_TO_API_TAB[status],
         search: trimmedSearch,
-        page: 1,
-        pageSize: pageSizeByTab[status],
+        page: pageByTab[status],
+        pageSize,
       };
 
       return {
