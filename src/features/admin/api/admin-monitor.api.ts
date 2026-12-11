@@ -126,6 +126,14 @@ export async function getAdminWorkshopSessionRegistrants(
   return data.data;
 }
 
+export interface AdminWorkshopAttendanceResponse {
+  id: string;
+  session_id: string;
+  user_id: string;
+  registered_at: string;
+  joined_at: string | null;
+}
+
 /** POST /api/workshops/admin/registrations/:registrationId/cancel */
 export async function adminCancelWorkshopRegistration(
   registrationId: string,
@@ -134,6 +142,18 @@ export async function adminCancelWorkshopRegistration(
   const { data } = await api.post<ApiSuccessResponse<AdminCancelWorkshopRegistrationResponse>>(
     `/workshops/admin/registrations/${registrationId}/cancel`,
     { reason },
+  );
+  return data.data;
+}
+
+/** PATCH /api/workshops/registrations/:registrationId/attendance */
+export async function updateAdminWorkshopAttendance(
+  registrationId: string,
+  joined: boolean,
+): Promise<AdminWorkshopAttendanceResponse> {
+  const { data } = await api.patch<ApiSuccessResponse<AdminWorkshopAttendanceResponse>>(
+    `/workshops/registrations/${registrationId}/attendance`,
+    { joined },
   );
   return data.data;
 }

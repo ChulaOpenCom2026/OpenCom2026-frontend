@@ -17,6 +17,7 @@ import type {
 } from "../api/admin-monitor.api";
 import {
   useAdminCancelWorkshopRegistration,
+  useAdminUpdateWorkshopAttendance,
   useAdminWorkshopMetrics,
   useAdminWorkshopSessionRegistrants,
 } from "../hooks/use-admin-monitor";
@@ -357,6 +358,9 @@ interface AdminWorkshopViewProps {
   isRegistrantsError?: boolean;
   onRetryRegistrants?: () => void;
   onRequestCancel: (registrant: AdminWorkshopRegistrant) => void;
+  onToggleAttendance: (registrant: AdminWorkshopRegistrant, joined: boolean) => void;
+  updatingAttendanceId?: string | null;
+  attendanceError?: string | null;
 }
 
 function AdminWorkshopView({
@@ -373,6 +377,9 @@ function AdminWorkshopView({
   isRegistrantsError = false,
   onRetryRegistrants,
   onRequestCancel,
+  onToggleAttendance,
+  updatingAttendanceId = null,
+  attendanceError = null,
 }: AdminWorkshopViewProps) {
   const [searchQuery, setSearchQuery] = useState("");
 
@@ -587,17 +594,28 @@ function AdminWorkshopView({
               </label>
             </div>
 
+            {attendanceError ? (
+              <p
+                role="alert"
+                className="w-full rounded-[6px] border border-lotus-pink bg-blush-dawn px-4 py-2 text-[14px] leading-[1.5] font-bold text-deep-coral"
+              >
+                {attendanceError}
+              </p>
+            ) : null}
+
             <div className="w-full overflow-x-auto rounded-[8px]">
-              <div className="min-w-[520px] overflow-hidden rounded-[8px]">
+              <div className="min-w-[600px] overflow-hidden rounded-[8px]">
                 {/* Table Header */}
-                <div className="grid h-[40px] grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)_minmax(140px,1fr)] items-center gap-2 bg-deep-ocean px-2 sm:px-3">
+                <div className="grid h-[40px] grid-cols-[minmax(0,1fr)_minmax(112px,0.65fr)_minmax(240px,1.35fr)] items-center gap-2 bg-deep-ocean px-2 sm:px-3">
                   <p className="text-[14px] leading-[1.6] font-bold text-moonlit-lavender">
                     ชื่อ-นามสกุล
                   </p>
                   <p className="text-[14px] leading-[1.6] font-bold text-moonlit-lavender">
                     เวลาลงทะเบียน
                   </p>
-                  <span className="sr-only">จัดการ</span>
+                  <p className="text-center text-[14px] leading-[1.6] font-bold text-moonlit-lavender">
+                    จัดการ
+                  </p>
                 </div>
 
                 {/* Table Body */}
@@ -637,10 +655,12 @@ function AdminWorkshopView({
                   <div className="flex flex-col">
                     {filteredRegistrants.map((registrant) => {
                       const fullName = `${registrant.user.first_name} ${registrant.user.last_name}`.trim();
+                      const isJoined = registrant.joined_at !== null;
+                      const isUpdatingThis = updatingAttendanceId === registrant.registration_id;
                       return (
                         <div
                           key={registrant.registration_id}
-                          className="grid min-h-[56px] grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)_minmax(140px,1fr)] items-center gap-2 border-b border-morning-blue bg-sapphire-blue px-2 py-2 last:border-b-0 sm:px-3"
+                          className="grid min-h-[56px] grid-cols-[minmax(0,1fr)_minmax(112px,0.65fr)_minmax(240px,1.35fr)] items-center gap-2 border-b border-morning-blue bg-sapphire-blue px-2 py-2 last:border-b-0 sm:px-3"
                         >
                           <p
                             className="truncate text-[15px] leading-[1.6] font-bold text-white sm:text-[16px]"
@@ -648,17 +668,44 @@ function AdminWorkshopView({
                           >
                             {fullName || registrant.user.username}
                           </p>
-                          <p className="text-[15px] leading-[1.6] font-light text-white tabular-nums sm:text-[16px]">
+                          <p className="text-[14px] leading-[1.6] font-light text-white tabular-nums sm:text-[15px]">
                             {formatRegisteredTime(registrant.registered_at)}
                           </p>
-                          <div className="flex items-center justify-center px-1 sm:px-2">
-                            <button
-                              type="button"
-                              onClick={() => onRequestCancel(registrant)}
-                              className="flex h-[40px] w-full cursor-pointer items-center justify-center bg-lotus-pink px-4 py-2 text-[14px] leading-[1.6] font-bold whitespace-nowrap text-white shadow-[0_4px_0_0_var(--color-deep-ocean),0_-4px_0_0_var(--color-deep-ocean),4px_0_0_0_var(--color-deep-ocean),-4px_0_0_0_var(--color-deep-ocean),inset_-4px_0_0_0_var(--color-sea-anemone),inset_0_-4px_0_0_var(--color-sea-anemone)] transition-[transform,filter] duration-150 hover:brightness-105 active:translate-y-[1px] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
-                            >
-                              ยกเลิกสิทธิ์
-                            </button>
+                          <div className="flex items-center justify-end gap-2 px-1">
+                            {isJoined ? (
+                              <>
+                                <span className="inline-flex h-[40px] flex-1 items-center justify-center rounded-[4px] border border-dreamy-sky/60 bg-deep-ocean/70 px-2.5 text-[13px] font-bold whitespace-nowrap text-dreamy-sky tabular-nums">
+                                  เข้าห้องแล้ว {formatTime(registrant.joined_at!)}
+                                </span>
+                                <button
+                                  type="button"
+                                  disabled={isUpdatingThis}
+                                  onClick={() => onToggleAttendance(registrant, false)}
+                                  className="flex h-[40px] shrink-0 cursor-pointer items-center justify-center bg-white px-3 py-2 text-[13px] leading-[1.6] font-bold whitespace-nowrap text-deep-ocean shadow-[0_4px_0_0_var(--color-deep-ocean),0_-4px_0_0_var(--color-deep-ocean),4px_0_0_0_var(--color-deep-ocean),-4px_0_0_0_var(--color-deep-ocean),inset_-4px_0_0_0_var(--color-dreamy-sky),inset_0_-4px_0_0_var(--color-dreamy-sky)] transition-[transform,filter] duration-150 hover:brightness-95 active:translate-y-[1px] disabled:cursor-not-allowed disabled:opacity-60"
+                                >
+                                  {isUpdatingThis ? "กำลังแก้..." : "ยกเลิกเช็กอิน"}
+                                </button>
+                              </>
+                            ) : (
+                              <>
+                                <button
+                                  type="button"
+                                  disabled={isUpdatingThis}
+                                  onClick={() => onToggleAttendance(registrant, true)}
+                                  className="flex h-[40px] flex-1 cursor-pointer items-center justify-center bg-azure-blue px-3 py-2 text-[14px] leading-[1.6] font-bold whitespace-nowrap text-white shadow-[0_4px_0_0_var(--color-deep-ocean),0_-4px_0_0_var(--color-deep-ocean),4px_0_0_0_var(--color-deep-ocean),-4px_0_0_0_var(--color-deep-ocean),inset_-4px_0_0_0_var(--color-twilight-indigo),inset_0_-4px_0_0_var(--color-twilight-indigo)] transition-[transform,filter] duration-150 hover:brightness-110 active:translate-y-[1px] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white disabled:cursor-not-allowed disabled:opacity-60"
+                                >
+                                  {isUpdatingThis ? "กำลังยืนยัน..." : "ยืนยันเข้าห้อง"}
+                                </button>
+                                <button
+                                  type="button"
+                                  disabled={isUpdatingThis}
+                                  onClick={() => onRequestCancel(registrant)}
+                                  className="flex h-[40px] flex-1 cursor-pointer items-center justify-center bg-lotus-pink px-3 py-2 text-[14px] leading-[1.6] font-bold whitespace-nowrap text-white shadow-[0_4px_0_0_var(--color-deep-ocean),0_-4px_0_0_var(--color-deep-ocean),4px_0_0_0_var(--color-deep-ocean),-4px_0_0_0_var(--color-deep-ocean),inset_-4px_0_0_0_var(--color-sea-anemone),inset_0_-4px_0_0_var(--color-sea-anemone)] transition-[transform,filter] duration-150 hover:brightness-105 active:translate-y-[1px] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white disabled:cursor-not-allowed disabled:opacity-60"
+                                >
+                                  ยกเลิกสิทธิ์
+                                </button>
+                              </>
+                            )}
                           </div>
                         </div>
                       );
@@ -740,6 +787,17 @@ function MockAdminWorkshopPage() {
           setCancelReason("สละสิทธิ์");
           setPendingCancel(registrant);
         }}
+        onToggleAttendance={(registrant, joined) => {
+          const timestamp = joined ? new Date().toISOString() : null;
+          setRegistrantsBySession((prev) => ({
+            ...prev,
+            [selectedSessionId]: (prev[selectedSessionId] ?? []).map((item) =>
+              item.registration_id === registrant.registration_id
+                ? { ...item, joined_at: timestamp }
+                : item,
+            ),
+          }));
+        }}
       />
 
       <AdminCancelWorkshopConfirmModal
@@ -770,12 +828,15 @@ export function AdminWorkshopPage() {
   const workshopMetricsQuery = useAdminWorkshopMetrics(isAdmin);
   const catalogQuery = useWorkshopCatalog(isAdmin);
   const cancelMutation = useAdminCancelWorkshopRegistration();
+  const attendanceMutation = useAdminUpdateWorkshopAttendance();
 
   const [selectedWorkshopId, setSelectedWorkshopId] = useState<string | null>(null);
   const [selectedSessionId, setSelectedSessionId] = useState<string | null>(null);
   const [pendingCancel, setPendingCancel] = useState<AdminWorkshopRegistrant | null>(null);
   const [cancelReason, setCancelReason] = useState<AdminWorkshopCancelReason>("สละสิทธิ์");
   const [cancelError, setCancelError] = useState<string | null>(null);
+  const [attendanceError, setAttendanceError] = useState<string | null>(null);
+  const [updatingAttendanceId, setUpdatingAttendanceId] = useState<string | null>(null);
   const [successOpen, setSuccessOpen] = useState(false);
   const [now, setNow] = useState(0);
 
@@ -866,6 +927,34 @@ export function AdminWorkshopPage() {
     );
   };
 
+  const handleToggleAttendance = (
+    registrant: AdminWorkshopRegistrant,
+    joined: boolean,
+  ) => {
+    if (!effectiveSessionId) return;
+    setAttendanceError(null);
+    setUpdatingAttendanceId(registrant.registration_id);
+    attendanceMutation.mutate(
+      {
+        registrationId: registrant.registration_id,
+        sessionId: effectiveSessionId,
+        joined,
+      },
+      {
+        onError: (error) => {
+          setAttendanceError(
+            axios.isAxiosError(error) && typeof error.response?.data?.message === "string"
+              ? error.response.data.message
+              : "ไม่สามารถอัปเดตสถานะการเข้าห้องได้ กรุณาลองใหม่อีกครั้ง",
+          );
+        },
+        onSettled: () => {
+          setUpdatingAttendanceId(null);
+        },
+      },
+    );
+  };
+
   return (
     <>
       <AdminWorkshopView
@@ -886,6 +975,9 @@ export function AdminWorkshopPage() {
           setCancelError(null);
           setPendingCancel(registrant);
         }}
+        onToggleAttendance={handleToggleAttendance}
+        updatingAttendanceId={updatingAttendanceId}
+        attendanceError={attendanceError}
       />
 
       <AdminCancelWorkshopConfirmModal
