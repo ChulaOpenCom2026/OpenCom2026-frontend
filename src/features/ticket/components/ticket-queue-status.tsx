@@ -31,8 +31,9 @@ function DarkQueueStats({
           กำลังเรียกคิว
         </p>
         <p
+          key={currentQueueNo ?? "none"}
           className={cn(
-            "font-display font-bold leading-[1.2] text-moonlit-lavender tabular-nums",
+            "animate-[landing-digit-tick_260ms_cubic-bezier(0.22,1,0.36,1)] font-display font-bold leading-[1.2] text-moonlit-lavender tabular-nums motion-reduce:animate-none",
             isCompact
               ? "text-[40px] tracking-[0.6px]"
               : "text-[48px] tracking-[0.96px]",
@@ -52,8 +53,9 @@ function DarkQueueStats({
           มีคิวรออยู่อีก
         </p>
         <p
+          key={waitingCount ?? "none"}
           className={cn(
-            "font-bold text-dreamy-sky tabular-nums",
+            "animate-[landing-digit-tick_260ms_cubic-bezier(0.22,1,0.36,1)] font-bold text-dreamy-sky tabular-nums motion-reduce:animate-none",
             isCompact
               ? "text-[16px] leading-[1.6]"
               : "text-[20px] leading-[1.2] tracking-[0.1px]",
@@ -404,7 +406,7 @@ export function TicketQueueStatus({
                       height={2160}
                       unoptimized
                       loading="eager"
-                      className="block h-full w-full object-cover"
+                      className="block h-full w-full object-cover transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:scale-[1.03] motion-reduce:transition-none"
                     />
                   </div>
                 </div>

@@ -1,16 +1,25 @@
 import Image from "next/image";
 
+export type TicketDividerTone = "white" | "blush";
+export type TicketDividerBottomTone = TicketDividerTone | "indigo";
+
 export interface TicketDividerProps {
-  tone?: "white" | "blush";
+  tone?: TicketDividerTone;
+  bottomTone?: TicketDividerBottomTone;
 }
 
-export function TicketDivider({ tone = "white" }: TicketDividerProps) {
+export function TicketDivider({
+  tone = "white",
+  bottomTone = tone,
+}: TicketDividerProps) {
   const topNotch =
     tone === "blush" ? "/images/qa/notch-blush-top.svg" : "/images/qa/notch-white-top.svg";
   const bottomNotch =
-    tone === "blush"
-      ? "/images/qa/notch-blush-bottom.svg"
-      : "/images/qa/notch-white-bottom.svg";
+    bottomTone === "indigo"
+      ? "/images/qa/notch-indigo-bottom.png"
+      : bottomTone === "blush"
+        ? "/images/qa/notch-blush-bottom.svg"
+        : "/images/qa/notch-white-bottom.svg";
 
   return (
     <div

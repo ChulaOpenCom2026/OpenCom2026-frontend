@@ -109,8 +109,8 @@ export interface TicketQaDisplayData {
   venueImageSrc: string;
 }
 
-export const DEFAULT_QA_VENUE_NAME = "ตึก 100 ปี ห้อง 402";
-export const DEFAULT_QA_VENUE_IMAGE = "/images/ticket/qa-venue-402.png";
+export const DEFAULT_QA_VENUE_NAME = "ตึก 100 ปี ห้อง 402, 403";
+export const DEFAULT_QA_VENUE_IMAGE = "/images/event-map/qa.webp";
 export const DEFAULT_QA_GRACE_SECONDS = 180;
 
 export function isTicketQaViewState(value: string | null): value is TicketQaViewState {

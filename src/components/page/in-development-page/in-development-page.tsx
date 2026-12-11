@@ -30,6 +30,10 @@ export interface InDevelopmentPageProps {
   description?: string;
   /** Optional custom icon asset path override. */
   iconSrc?: string;
+  /** Optional back destination URL (defaults to "/"). */
+  backHref?: string;
+  /** Optional back button label (defaults to "กลับหน้าหลัก"). */
+  backLabel?: string;
 }
 
 export function InDevelopmentPage({
@@ -37,6 +41,8 @@ export function InDevelopmentPage({
   title,
   description,
   iconSrc,
+  backHref = "/",
+  backLabel = "กลับหน้าหลัก",
 }: InDevelopmentPageProps) {
   const preset = page ? IN_DEVELOPMENT_PAGE_META[page] : DEFAULT_IN_DEVELOPMENT_META;
   const resolvedTitle = title ?? preset.title;
@@ -44,7 +50,7 @@ export function InDevelopmentPage({
   const resolvedIconSrc = iconSrc ?? preset.iconSrc;
 
   return (
-    <main className="flex min-h-dvh w-full flex-1 flex-col items-center bg-deep-ocean px-3 pt-12 pb-[152px] -mb-28 text-white">
+    <main className="flex min-h-dvh w-full flex-1 flex-col items-center bg-deep-ocean px-3 pt-12 pb-[152px] max-lg:-mb-28 text-white lg:pt-36 lg:pb-16">
       <h1 className="w-[332px] max-w-full text-center font-display text-[min(56px,13vw)] leading-[1.2] font-bold tracking-[1.68px]">
         {resolvedTitle}
       </h1>
@@ -77,8 +83,8 @@ export function InDevelopmentPage({
         aria-label="นำทางออกจากหน้ากำลังพัฒนา"
         className="mt-[38px] flex w-[354px] max-w-[calc(100%-8px)] flex-col gap-4"
       >
-        <Link href="/" className={`${BUTTON_BASE} ${PRIMARY_BUTTON}`}>
-          กลับหน้าหลัก
+        <Link href={backHref} className={`${BUTTON_BASE} ${PRIMARY_BUTTON}`}>
+          {backLabel}
         </Link>
       </nav>
     </main>

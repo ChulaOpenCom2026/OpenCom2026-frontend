@@ -1,4 +1,9 @@
-export type InDevelopmentPageKey = "qa" | "workshop" | "map" | "myTicket" | "lostFound";
+export type InDevelopmentPageKey =
+  | "qa"
+  | "workshop"
+  | "map"
+  | "myTicket"
+  | "lostFound";
 
 export interface InDevelopmentPageConfig {
   /** Display heading rendered in the Baloo 2 display font. */
@@ -14,11 +19,11 @@ export interface InDevelopmentPageConfig {
  * Set a page flag to `false` once that page is ready to go live.
  */
 export const IN_DEVELOPMENT_PAGES: Record<InDevelopmentPageKey, boolean> = {
-  qa: true,
+  qa: false,
   workshop: true,
   map: false,
-  myTicket: true,
-  lostFound: true,
+  myTicket: false,
+  lostFound: false,
 };
 
 export const IN_DEVELOPMENT_PAGE_META: Record<

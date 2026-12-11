@@ -22,10 +22,20 @@ export interface WorkshopSession {
   capacity: number;
   is_cancelled: boolean;
   /**
-   * NOT in the backend's public session response yet (only admin metrics have it).
-   * Figma shows "29/30" seats, so the backend needs to expose this.
+   * Optional/nullable until the backend's public session response exposes
+   * `registered_count` (currently only admin metrics return it).
    */
-  registered_count: number;
+  registered_count?: number | null;
+}
+
+/** POST /api/workshops/registrations/:registrationId/cancel & registration response */
+export interface WorkshopRegistrationSummary {
+  id: string;
+  session_id: string;
+  status: "registered" | "cancelled";
+  registered_at: string;
+  joined_at: string | null;
+  cancelled_at: string | null;
 }
 
 /** GET /api/workshops/registrations/me (null when the user has no active registration) */

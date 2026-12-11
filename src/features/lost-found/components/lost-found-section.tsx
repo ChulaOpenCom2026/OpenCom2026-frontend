@@ -1,20 +1,25 @@
 "use client";
 
+import { Loader2 } from "lucide-react";
 import Image from "next/image";
-import { useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import {
   IN_DEVELOPMENT_PAGE_META,
   IN_DEVELOPMENT_PAGES,
 } from "@/components/page/in-development-page/const";
 import { cn } from "@/lib/utils";
-import { MOCK_LOST_FOUND_ITEMS } from "../mock-data";
-import type { LostFoundItem, LostFoundStatus } from "../types";
+import { getLostFoundErrorMessage, useLostFoundTabs } from "../hooks/use-lost-found";
+import type { LostFoundStatus } from "../types";
+import { LOST_FOUND_TABS } from "../utils";
+import { LostFoundSpinner } from "./lost-found-loading";
 import { LostFoundCard } from "./lost-found-post-card";
 
-const TABS: readonly LostFoundStatus[] = ["Lost", "Found", "Done"] as const;
+const INITIAL_PAGE_SIZE = 20;
+const PAGE_SIZE_STEP = 20;
+const MAX_PAGE_SIZE = 100;
+const SEARCH_DEBOUNCE_MS = 300;
 
 export interface LostFoundSectionProps {
-  items?: readonly LostFoundItem[];
   /** Element ID to smoothly scroll to when pressing "ติดต่อ Staff" (Figma note 611:5647). */
   contactSectionId?: string;
   className?: string;
@@ -28,7 +33,7 @@ function LostFoundInDevelopmentSection({ className }: { className?: string }) {
       aria-labelledby="home-lost-found-heading"
       className={cn(
         "flex w-full max-w-[402px] animate-[home-section-enter_560ms_cubic-bezier(0.22,1,0.36,1)_160ms_both] flex-col items-start gap-6 px-6 motion-reduce:animate-none",
-        className
+        className,
       )}
     >
       <h2
@@ -66,9 +71,9 @@ function LostFoundInDevelopmentSection({ className }: { className?: string }) {
 }
 
 /**
- * Lost & Found Section on User Home (Figma 588:4041).
+ * Lost & Found Section on Home (Figma 588:4041).
  * Includes staff notice banner (scrolls to Contact), Blush Dawn search bar,
- * Lost/Found/Done tabs with live counts, and a 2-column card grid.
+ * Lost/Found/Done tabs with live counts from the backend, and a 2-column card grid.
  */
 export function LostFoundSection(props: LostFoundSectionProps) {
   if (IN_DEVELOPMENT_PAGES.lostFound) {
@@ -79,37 +84,40 @@ export function LostFoundSection(props: LostFoundSectionProps) {
 }
 
 function LostFoundSectionContent({
-  items = MOCK_LOST_FOUND_ITEMS,
   contactSectionId = "contact-section",
   className,
 }: LostFoundSectionProps) {
   const [activeTab, setActiveTab] = useState<LostFoundStatus>("Lost");
   const [query, setQuery] = useState("");
+  const [debouncedQuery, setDebouncedQuery] = useState("");
+  const [pageSizeByTab, setPageSizeByTab] = useState<Record<LostFoundStatus, number>>({
+    Lost: INITIAL_PAGE_SIZE,
+    Found: INITIAL_PAGE_SIZE,
+    Done: INITIAL_PAGE_SIZE,
+  });
 
-  const normalizedQuery = query.trim().toLowerCase();
-
-  const matchingItems = useMemo(() => {
-    if (!normalizedQuery) return items;
-    return items.filter(
-      (item) =>
-        item.name.toLowerCase().includes(normalizedQuery) ||
-        (item.location?.toLowerCase().includes(normalizedQuery) ?? false) ||
-        item.time.includes(normalizedQuery)
-    );
-  }, [items, normalizedQuery]);
-
-  const countsByStatus = useMemo(() => {
-    const counts: Record<LostFoundStatus, number> = { Lost: 0, Found: 0, Done: 0 };
-    for (const item of matchingItems) {
-      counts[item.status] += 1;
+  useEffect(() => {
+    const trimmed = query.trim();
+    if (!trimmed) {
+      return;
     }
-    return counts;
-  }, [matchingItems]);
 
-  const visibleItems = useMemo(
-    () => matchingItems.filter((item) => item.status === activeTab),
-    [matchingItems, activeTab]
-  );
+    const timerId = window.setTimeout(() => {
+      setDebouncedQuery(trimmed);
+    }, SEARCH_DEBOUNCE_MS);
+
+    return () => window.clearTimeout(timerId);
+  }, [query]);
+
+  const effectiveQuery = query.trim() ? debouncedQuery : "";
+  const tabQueries = useLostFoundTabs(effectiveQuery, pageSizeByTab);
+  const activeQuery = tabQueries[activeTab];
+  const visibleItems = activeQuery.data?.items ?? [];
+  const activePagination = activeQuery.data?.pagination;
+  const hasMoreItems =
+    Boolean(activePagination) &&
+    visibleItems.length < (activePagination?.total ?? 0) &&
+    pageSizeByTab[activeTab] < MAX_PAGE_SIZE;
 
   function handleScrollToContact() {
     const target = document.getElementById(contactSectionId);
@@ -118,12 +126,19 @@ function LostFoundSectionContent({
     }
   }
 
+  function handleLoadMore() {
+    setPageSizeByTab((prev) => ({
+      ...prev,
+      [activeTab]: Math.min(MAX_PAGE_SIZE, prev[activeTab] + PAGE_SIZE_STEP),
+    }));
+  }
+
   return (
     <section
       aria-labelledby="home-lost-found-heading"
       className={cn(
         "flex w-full max-w-[402px] animate-[home-section-enter_560ms_cubic-bezier(0.22,1,0.36,1)_160ms_both] flex-col items-start gap-6 px-6 motion-reduce:animate-none",
-        className
+        className,
       )}
     >
       <h2
@@ -162,20 +177,28 @@ function LostFoundSectionContent({
           <input
             type="search"
             value={query}
+            maxLength={100}
             onChange={(event) => setQuery(event.target.value)}
             placeholder="ค้นหาของ เช่น กุญแจ กระเป๋า"
             aria-label="ค้นหาสิ่งของใน Lost & Found"
             className="w-full min-w-0 bg-transparent text-[16px] leading-[1.6] font-light text-deep-ocean placeholder:text-deep-ocean/50 focus:outline-none"
           />
         </span>
-        <Image
-          src="/images/lost-found/search.svg"
-          alt=""
-          width={24}
-          height={24}
-          unoptimized
-          className="block shrink-0"
-        />
+        {activeQuery.isFetching && effectiveQuery ? (
+          <Loader2
+            aria-hidden="true"
+            className="size-6 shrink-0 animate-spin text-deep-ocean motion-reduce:animate-none"
+          />
+        ) : (
+          <Image
+            src="/images/lost-found/search.svg"
+            alt=""
+            width={24}
+            height={24}
+            unoptimized
+            className="block shrink-0"
+          />
+        )}
       </label>
 
       {/* Category Tabs (Figma 601:3238 + Tab 601:3214) */}
@@ -184,8 +207,9 @@ function LostFoundSectionContent({
         aria-label="หมวดหมู่ Lost & Found"
         className="grid w-full grid-cols-3 gap-4 bg-deep-ocean p-2 shadow-[0_4px_0_0_var(--color-sapphire-blue),0_-4px_0_0_var(--color-sapphire-blue),4px_0_0_0_var(--color-sapphire-blue),-4px_0_0_0_var(--color-sapphire-blue)]"
       >
-        {TABS.map((tab) => {
+        {LOST_FOUND_TABS.map((tab) => {
           const isSelected = activeTab === tab;
+          const totalCount = tabQueries[tab].data?.pagination.total;
           return (
             <button
               key={tab}
@@ -197,35 +221,82 @@ function LostFoundSectionContent({
                 "relative flex h-[44px] w-full cursor-pointer items-center justify-center gap-1 overflow-clip p-2 font-bold whitespace-nowrap transition-[background-color,color,box-shadow,transform] duration-250 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-reduce:transition-none",
                 isSelected
                   ? "bg-lotus-pink text-deep-ocean shadow-[0_4px_0_0_var(--color-deep-coral),0_-4px_0_0_var(--color-deep-coral),4px_0_0_0_var(--color-deep-coral),-4px_0_0_0_var(--color-deep-coral),inset_0_-4px_0_0_var(--color-lotus-pink-shadow),inset_-4px_0_0_0_var(--color-lotus-pink-shadow)]"
-                  : "text-white hover:bg-white/10"
+                  : "text-white hover:bg-white/10",
               )}
             >
               <span className="text-[20px] leading-[1.2] tracking-[0.1px]">{tab}</span>
-              <span className="text-[16px] leading-[1.6] tabular-nums">
-                {countsByStatus[tab]}
-              </span>
+              {totalCount !== undefined ? (
+                <span className="text-[16px] leading-[1.6] tabular-nums">{totalCount}</span>
+              ) : null}
             </button>
           );
         })}
       </div>
 
       {/* Lost & Found Cards Grid (Figma 588:3961) */}
-      {visibleItems.length > 0 ? (
+      {activeQuery.isPending && !activeQuery.data ? (
+        <div className="flex min-h-[220px] w-full items-center justify-center">
+          <LostFoundSpinner label="กำลังโหลดรายการ Lost & Found..." />
+        </div>
+      ) : activeQuery.isError && !activeQuery.data ? (
+        <div
+          role="tabpanel"
+          aria-label={`รายการ ${activeTab}`}
+          className="flex w-full flex-col items-center justify-center gap-3 rounded-[4px] bg-deep-midnight/75 px-4 py-8 text-center text-white"
+        >
+          <p className="text-[16px] leading-[1.6] font-bold text-white">
+            {getLostFoundErrorMessage(activeQuery.error)}
+          </p>
+          <button
+            type="button"
+            onClick={() => void activeQuery.refetch()}
+            className="relative flex h-[40px] cursor-pointer items-center justify-center bg-azure-blue px-5 py-2 text-[14px] leading-[1.6] font-bold text-white shadow-[0_4px_0_0_var(--color-deep-ocean),0_-4px_0_0_var(--color-deep-ocean),4px_0_0_0_var(--color-deep-ocean),-4px_0_0_0_var(--color-deep-ocean),inset_-4px_0_0_0_var(--color-twilight-indigo),inset_0_-4px_0_0_var(--color-twilight-indigo)] transition-[filter,transform] duration-150 hover:brightness-105 active:translate-y-0.5"
+          >
+            ลองใหม่อีกครั้ง
+          </button>
+        </div>
+      ) : visibleItems.length > 0 ? (
         <div
           key={activeTab}
           role="tabpanel"
           aria-label={`รายการ ${activeTab}`}
-          className="grid w-full grid-cols-2 gap-4"
+          className={cn(
+            "flex w-full flex-col gap-4 transition-opacity duration-200",
+            activeQuery.isPlaceholderData && activeQuery.isFetching && "opacity-70",
+          )}
         >
-          {visibleItems.map((item, idx) => (
-            <div
-              key={item.id}
-              style={{ animationDelay: `${idx * 55}ms` }}
-              className="animate-[home-card-enter_380ms_cubic-bezier(0.22,1,0.36,1)_both] motion-reduce:animate-none"
+          <div className="grid w-full grid-cols-2 gap-4">
+            {visibleItems.map((item, idx) => (
+              <div
+                key={item.id}
+                style={{ animationDelay: `${Math.min(idx, 8) * 55}ms` }}
+                className="animate-[home-card-enter_380ms_cubic-bezier(0.22,1,0.36,1)_both] motion-reduce:animate-none"
+              >
+                <LostFoundCard item={item} />
+              </div>
+            ))}
+          </div>
+
+          {hasMoreItems ? (
+            <button
+              type="button"
+              disabled={activeQuery.isFetching}
+              onClick={handleLoadMore}
+              className="relative mx-auto flex h-[40px] cursor-pointer items-center justify-center gap-2 bg-azure-blue px-6 py-2 text-[14px] leading-[1.6] font-bold text-white shadow-[0_4px_0_0_var(--color-deep-ocean),0_-4px_0_0_var(--color-deep-ocean),4px_0_0_0_var(--color-deep-ocean),-4px_0_0_0_var(--color-deep-ocean),inset_-4px_0_0_0_var(--color-twilight-indigo),inset_0_-4px_0_0_var(--color-twilight-indigo)] transition-[filter,transform] duration-150 hover:brightness-105 active:translate-y-0.5 disabled:opacity-60"
             >
-              <LostFoundCard item={item} />
-            </div>
-          ))}
+              {activeQuery.isFetching ? (
+                <>
+                  <Loader2
+                    aria-hidden="true"
+                    className="size-4 animate-spin motion-reduce:animate-none"
+                  />
+                  <span>กำลังโหลด...</span>
+                </>
+              ) : (
+                "ดูเพิ่มเติม"
+              )}
+            </button>
+          ) : null}
         </div>
       ) : (
         <div
@@ -235,10 +306,12 @@ function LostFoundSectionContent({
           className="flex w-full animate-[home-card-enter_320ms_cubic-bezier(0.22,1,0.36,1)_both] flex-col items-center justify-center rounded-[4px] bg-deep-midnight/70 px-4 py-8 text-center text-white/80 motion-reduce:animate-none"
         >
           <p className="text-[16px] leading-[1.6] font-bold text-white">
-            ไม่พบรายการที่ตรงกับคำค้นหา
+            {effectiveQuery ? "ไม่พบรายการที่ตรงกับคำค้นหา" : "ยังไม่มีรายการในหมวดหมู่นี้"}
           </p>
           <p className="mt-1 text-[14px] leading-[1.6] font-light text-dreamy-sky">
-            ลองเปลี่ยนคำค้นหาหรือสลับหมวดหมู่ดูนะ
+            {effectiveQuery
+              ? "ลองเปลี่ยนคำค้นหาหรือสลับหมวดหมู่ดูนะ"
+              : "หากทำของหายหรือเก็บของได้ สามารถติดต่อ Staff ได้เลย"}
           </p>
         </div>
       )}

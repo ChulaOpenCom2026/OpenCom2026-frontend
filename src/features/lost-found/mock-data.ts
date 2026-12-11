@@ -1,68 +1,22 @@
-import type { LostFoundItem } from "./types";
+import type { PublicLostFoundItem } from "./types";
 
 /**
- * Mock Lost & Found items matching Figma [USER] Home frames
- * (4 Lost, 3 Found, 1 Done) until the Lost & Found backend API is wired.
+ * Fallback/sample Lost & Found items shaped identically to PublicLostFoundItem
+ * (useful for local preview or tests).
  */
-export const MOCK_LOST_FOUND_ITEMS: readonly LostFoundItem[] = [
+export const MOCK_LOST_FOUND_ITEMS: readonly PublicLostFoundItem[] = [
   {
     id: "lf-lost-1",
+    type: "lost",
+    status: "open",
     name: "ตุ๊กตาอ้ายเรนหลับคร่อก",
-    status: "Lost",
-    time: "10:30",
+    description: null,
+    occurred_at: "2026-12-12T10:30:00+07:00",
     location: "ลานเกียร์",
-    imageUrl: "/images/lost-found/placeholder-plushie.png",
-  },
-  {
-    id: "lf-lost-2",
-    name: "ตุ๊กตาอ้ายเรนหลับคร่อก",
-    status: "Lost",
-    time: "10:30",
-    location: "ลานเกียร์",
-    imageUrl: "/images/lost-found/placeholder-plushie.png",
-  },
-  {
-    id: "lf-lost-3",
-    name: "ตุ๊กตาอ้ายเรนหลับคร่อก",
-    status: "Lost",
-    time: "10:30",
-    location: "ลานเกียร์",
-    imageUrl: "/images/lost-found/placeholder-plushie.png",
-  },
-  {
-    id: "lf-lost-4",
-    name: "ตุ๊กตาอ้ายเรนหลับคร่อก",
-    status: "Lost",
-    time: "10:30",
-    location: "ลานเกียร์",
-    imageUrl: "/images/lost-found/placeholder-plushie.png",
-  },
-  {
-    id: "lf-found-1",
-    name: "ตุ๊กตาอ้ายเรนหลับคร่อก",
-    status: "Found",
-    time: "10:30",
-    imageUrl: "/images/lost-found/placeholder-plushie.png",
-  },
-  {
-    id: "lf-found-2",
-    name: "ตุ๊กตาอ้ายเรนหลับคร่อก",
-    status: "Found",
-    time: "10:30",
-    imageUrl: "/images/lost-found/placeholder-plushie.png",
-  },
-  {
-    id: "lf-found-3",
-    name: "ตุ๊กตาอ้ายเรนหลับคร่อก",
-    status: "Found",
-    time: "10:30",
-    imageUrl: "/images/lost-found/placeholder-plushie.png",
-  },
-  {
-    id: "lf-done-1",
-    name: "ตุ๊กตาอ้ายเรนหลับคร่อก",
-    status: "Done",
-    time: "10:30",
-    imageUrl: "/images/lost-found/placeholder-plushie.png",
+    image_url: "/images/lost-found/placeholder-plushie.png",
+    reporter_nickname: null,
+    completed_at: null,
+    created_at: "2026-12-12T10:35:00+07:00",
+    updated_at: "2026-12-12T10:35:00+07:00",
   },
 ];

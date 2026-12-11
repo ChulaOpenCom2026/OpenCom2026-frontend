@@ -25,15 +25,20 @@ interface WorkshopCardProps {
 
 export function WorkshopCard({ workshop, session, status }: WorkshopCardProps) {
   return (
-    <article className={cn("flex w-full flex-col items-center gap-2 bg-white", CARD_OUTLINE[status])}>
-      {/* The backend has no workshop image yet; Figma uses this placeholder for every card */}
+    <article
+      className={cn(
+        "group flex w-full flex-col items-center gap-2 bg-white transition-transform duration-250 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-1 motion-reduce:transition-none",
+        CARD_OUTLINE[status]
+      )}
+    >
+      {/* All workshop rooms (501–504) are on Floor 5 of Engineering 100 Years Building */}
       <div className="relative h-[147px] w-full overflow-hidden">
         <Image
-          src="/images/workshop/card-placeholder.png"
-          alt=""
+          src="/images/event-map/workshop.webp"
+          alt={`พื้นที่จัดกิจกรรม Workshop ชั้น 5 (${workshop.location ?? "อาคารวิศวฯ 100 ปี"})`}
           fill
           sizes="354px"
-          className="object-cover"
+          className="object-cover transition-transform duration-350 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.03] motion-reduce:transition-none"
         />
       </div>
 

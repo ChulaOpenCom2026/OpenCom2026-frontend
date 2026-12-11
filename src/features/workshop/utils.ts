@@ -31,8 +31,103 @@ export function getSessionStatus(
   if (now < Date.parse(session.registration_open_at)) {
     return "not-open-yet";
   }
-  if (session.registered_count >= session.capacity) {
+  if (typeof session.registered_count === "number" && session.registered_count >= session.capacity) {
     return "full";
   }
   return "open";
+}
+
+function normalizeHostname(hostname: string): string {
+  return hostname.toLowerCase().replace(/^www\./, "");
+}
+
+function isSameOrSubdomain(scannedHost: string, allowedHost: string): boolean {
+  return scannedHost === allowedHost || scannedHost.endsWith(`.${allowedHost}`);
+}
+
+export type WorkshopQrTarget =
+  | { type: "internal"; path: string }
+  | { type: "external"; url: string };
+
+/**
+ * Checks whether a scanned QR string is an HTTP(S) URL belonging to our frontend
+ * domain, one of its subdomains (e.g. `api.<domain>`), or an allowed origin such
+ * as `NEXT_PUBLIC_API_URL`.
+ *
+ * Returns `{ type: "internal", path }` for frontend links on the current domain
+ * and `{ type: "external", url }` for backend/subdomain links that need a full
+ * browser redirect. Returns `null` if invalid or from an untrusted domain.
+ */
+export function resolveWorkshopQrTarget(
+  rawValue: string,
+  currentOrigin: string,
+  allowedOrigins: readonly string[] = [],
+): WorkshopQrTarget | null {
+  const trimmed = rawValue.trim();
+  if (!trimmed) {
+    return null;
+  }
+
+  let parsed: URL;
+  try {
+    parsed = new URL(trimmed);
+  } catch {
+    return null;
+  }
+
+  if (parsed.protocol !== "http:" && parsed.protocol !== "https:") {
+    return null;
+  }
+
+  const scannedHost = normalizeHostname(parsed.hostname);
+
+  try {
+    const current = new URL(currentOrigin);
+    const currentHost = normalizeHostname(current.hostname);
+
+    // Same frontend origin (or `www.` variant on the same port) -> SPA navigation
+    if (
+      parsed.origin === current.origin ||
+      (scannedHost === currentHost && parsed.port === current.port)
+    ) {
+      const path = `${parsed.pathname}${parsed.search}${parsed.hash}`;
+      if (!path.startsWith("/") || path.startsWith("//")) {
+        return null;
+      }
+      return { type: "internal", path };
+    }
+
+    // Subdomain of our frontend domain (e.g. `api.opencom...`) -> full browser redirect
+    if (
+      currentHost !== "localhost" &&
+      !/^\d+(?:\.\d+){3}$/.test(currentHost) &&
+      scannedHost.endsWith(`.${currentHost}`)
+    ) {
+      return { type: "external", url: parsed.toString() };
+    }
+  } catch {
+    // Ignore malformed currentOrigin and fall through to allowedOrigins
+  }
+
+  const matchesAllowedOrigin = allowedOrigins.filter(Boolean).some((origin) => {
+    try {
+      const allowed = new URL(origin);
+      if (parsed.origin === allowed.origin) {
+        return true;
+      }
+      const allowedHost = normalizeHostname(allowed.hostname);
+      return (
+        isSameOrSubdomain(scannedHost, allowedHost) &&
+        parsed.port === allowed.port
+      );
+    } catch {
+      return false;
+    }
+  });
+
+  if (matchesAllowedOrigin) {
+    return { type: "external", url: parsed.toString() };
+  }
+
+  return null;
 }
