@@ -24,6 +24,7 @@ import {
   CancelledWorkshopModal,
   JoinedWorkshopModal,
 } from "./workshop-modals";
+import { WorkshopQrScannerModal } from "./workshop-qr-scanner-modal";
 
 function getTimeSlots(sessions: readonly WorkshopSession[]): WorkshopTimeSlot[] {
   const slots = new Map<string, WorkshopTimeSlot>();
@@ -72,6 +73,8 @@ interface WorkshopPageViewProps {
   onCancelSuccessOpenChange: (open: boolean) => void;
   joinedOpen: boolean;
   onJoinedOpenChange: (open: boolean) => void;
+  scannerOpen: boolean;
+  onScannerOpenChange: (open: boolean) => void;
   onConfirmCancel: () => void;
   onScanQrClick: () => void;
 }
@@ -91,6 +94,8 @@ function WorkshopPageView({
   onCancelSuccessOpenChange,
   joinedOpen,
   onJoinedOpenChange,
+  scannerOpen,
+  onScannerOpenChange,
   onConfirmCancel,
   onScanQrClick,
 }: WorkshopPageViewProps) {
@@ -276,6 +281,8 @@ function WorkshopPageView({
       />
 
       <JoinedWorkshopModal open={joinedOpen} onOpenChange={onJoinedOpenChange} />
+
+      <WorkshopQrScannerModal open={scannerOpen} onOpenChange={onScannerOpenChange} />
     </main>
   );
 }
@@ -287,6 +294,7 @@ function MockWorkshopPage() {
   const [cancelOpen, setCancelOpen] = useState(false);
   const [cancelSuccessOpen, setCancelSuccessOpen] = useState(false);
   const [joinedOpen, setJoinedOpen] = useState(false);
+  const [scannerOpen, setScannerOpen] = useState(false);
 
   function handleConfirmCancel() {
     if (!myTicket) return;
@@ -304,7 +312,7 @@ function MockWorkshopPage() {
   }
 
   function handleScanQrClick() {
-    setJoinedOpen(true);
+    setScannerOpen(true);
   }
 
   return (
@@ -319,6 +327,8 @@ function MockWorkshopPage() {
       onCancelSuccessOpenChange={setCancelSuccessOpen}
       joinedOpen={joinedOpen}
       onJoinedOpenChange={setJoinedOpen}
+      scannerOpen={scannerOpen}
+      onScannerOpenChange={setScannerOpen}
       onConfirmCancel={handleConfirmCancel}
       onScanQrClick={handleScanQrClick}
     />
@@ -331,6 +341,7 @@ export function WorkshopPage({ initialJoined = false }: { initialJoined?: boolea
   const [cancelOpen, setCancelOpen] = useState(false);
   const [cancelSuccessOpen, setCancelSuccessOpen] = useState(false);
   const [joinedOpen, setJoinedOpen] = useState(initialJoined);
+  const [scannerOpen, setScannerOpen] = useState(false);
   const [now, setNow] = useState(0);
 
   useEffect(() => {
@@ -393,7 +404,7 @@ export function WorkshopPage({ initialJoined = false }: { initialJoined?: boolea
       return;
     }
 
-    toast.info("กรุณาใช้กล้องมือถือหรือ LINE สแกน QR Code ที่โต๊ะลงทะเบียนหน้าห้อง");
+    setScannerOpen(true);
   }
 
   return (
@@ -412,6 +423,8 @@ export function WorkshopPage({ initialJoined = false }: { initialJoined?: boolea
       onCancelSuccessOpenChange={setCancelSuccessOpen}
       joinedOpen={joinedOpen}
       onJoinedOpenChange={setJoinedOpen}
+      scannerOpen={scannerOpen}
+      onScannerOpenChange={setScannerOpen}
       onConfirmCancel={handleConfirmCancel}
       onScanQrClick={handleScanQrClick}
     />
