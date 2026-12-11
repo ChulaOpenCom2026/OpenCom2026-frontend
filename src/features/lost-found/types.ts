@@ -125,7 +125,8 @@ export interface LostFoundUploadUrlResponse {
   upload_url: string;
   token: string;
   path: string;
-  public_url: string;
+  /** Public URL for item photos; null for private claim evidence photos */
+  public_url: string | null;
 }
 
 /** Registered participant summary returned by GET /api/users/username/:username */

@@ -206,13 +206,20 @@ export function useLookupUserByUsername() {
   });
 }
 
-/** Admin full item detail (`GET /api/lost-found/admin/:itemId`). */
+/**
+ * Admin full item detail (`GET /api/lost-found/admin/:itemId`).
+ * Always refetches on mount and clears cache on unmount so short-lived signed URLs
+ * for private claim evidence photos are fresh and not retained in memory.
+ */
 export function useAdminLostFoundItem(itemId: string, enabled = true) {
   return useQuery({
     queryKey: LOST_FOUND_QUERY_KEYS.adminDetail(itemId),
     queryFn: () => getAdminLostFoundItemById(itemId),
     enabled: enabled && Boolean(itemId),
-    staleTime: 15_000,
+    staleTime: 0,
+    gcTime: 0,
+    refetchOnMount: "always",
+    refetchOnWindowFocus: false,
   });
 }
 
