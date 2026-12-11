@@ -164,9 +164,11 @@ export function AdminQaQueueView({
             >
               <span>
                 {isSkipPending
-                  ? "กำลังเรียก..."
+                  ? hasCurrent
+                    ? "กำลังข้าม..."
+                    : "กำลังเรียก..."
                   : hasCurrent
-                    ? "ข้าม (Next)"
+                    ? "ข้าม (Skip)"
                     : "เรียกคิว (Next)"}
               </span>
               <Image

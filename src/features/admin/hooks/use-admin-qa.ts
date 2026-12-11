@@ -174,10 +174,12 @@ export function useCallNextQaTicket() {
     mutationFn: ({
       sessionId,
       expectedCurrentTicketId,
+      callNext = true,
     }: {
       sessionId: string;
       expectedCurrentTicketId?: string | null;
-    }) => callNextQaTicket(sessionId, expectedCurrentTicketId),
+      callNext?: boolean;
+    }) => callNextQaTicket(sessionId, expectedCurrentTicketId, callNext),
     onSuccess: (updatedView, variables) => {
       queryClient.setQueryData<AdminQaQueueView>(
         adminQaQueueQueryKey(variables.sessionId),
