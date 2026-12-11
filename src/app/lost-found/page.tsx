@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { IN_DEVELOPMENT_PAGES } from "@/components/page/in-development-page/const";
 import { InDevelopmentPage } from "@/components/page/in-development-page/in-development-page";
+import { LostFoundPageClient } from "@/features/lost-found/components/lost-found-page-client";
 
 export const metadata: Metadata = {
   title: "Lost & Found | OpenCom 2026",
@@ -12,6 +13,5 @@ export default function LostFoundPage() {
     return <InDevelopmentPage page="lostFound" />;
   }
 
-  // TODO: page for /lost-found
-  return null;
+  return <LostFoundPageClient />;
 }

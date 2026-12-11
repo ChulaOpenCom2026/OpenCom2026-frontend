@@ -1,4 +1,9 @@
-export type InDevelopmentPageKey = "qa" | "workshop" | "map" | "myTicket" | "lostFound";
+export type InDevelopmentPageKey =
+  | "qa"
+  | "workshop"
+  | "map"
+  | "myTicket"
+  | "lostFound";
 
 export interface InDevelopmentPageConfig {
   /** Display heading rendered in the Baloo 2 display font. */

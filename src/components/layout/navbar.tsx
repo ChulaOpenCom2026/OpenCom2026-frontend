@@ -634,6 +634,7 @@ function FloatingNavbarContent() {
   }
 
   const activePage = resolvePageFromPathname(pathname, isAdmin);
+  const hideMobileNavbar = pathname.startsWith("/lost-found/");
 
   return (
     <>
@@ -650,17 +651,21 @@ function FloatingNavbarContent() {
       </div>
 
       {/* Mobile version: reserve bottom space and float compact submarine navbar (< lg) */}
-      <div aria-hidden="true" className="h-28 shrink-0 lg:hidden" />
-      <div className="pointer-events-none fixed inset-x-0 bottom-6 z-50 flex justify-center px-2 lg:hidden">
-        {/* The bar is 386px wide; scale steps keep it inside 400 / 374 / 349px and narrower viewports */}
-        <div className="animate-[navbar-float-in_440ms_cubic-bezier(0.22,1,0.36,1)_both] motion-reduce:animate-none">
-          <MobileNavigationBarView
-            activePage={activePage}
-            isAdmin={isAdmin}
-            className="pointer-events-auto origin-bottom max-[400px]:scale-[0.94] max-[374px]:scale-[0.9] max-[349px]:scale-[0.8]"
-          />
-        </div>
-      </div>
+      {!hideMobileNavbar ? (
+        <>
+          <div aria-hidden="true" className="h-28 shrink-0 lg:hidden" />
+          <div className="pointer-events-none fixed inset-x-0 bottom-6 z-50 flex justify-center px-2 lg:hidden">
+            {/* The bar is 386px wide; scale steps keep it inside 400 / 374 / 349px and narrower viewports */}
+            <div className="animate-[navbar-float-in_440ms_cubic-bezier(0.22,1,0.36,1)_both] motion-reduce:animate-none">
+              <MobileNavigationBarView
+                activePage={activePage}
+                isAdmin={isAdmin}
+                className="pointer-events-auto origin-bottom max-[400px]:scale-[0.94] max-[374px]:scale-[0.9] max-[349px]:scale-[0.8]"
+              />
+            </div>
+          </div>
+        </>
+      ) : null}
     </>
   );
 }
