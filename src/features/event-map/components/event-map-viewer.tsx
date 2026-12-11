@@ -84,9 +84,35 @@ export function EventMapViewer({ showDetails = false }: { showDetails?: boolean 
               >
                 <Image
                   src={imageDir + "/floor-plan.png"}
-                  alt="ผังตึก 100 ปี จุดลงทะเบียนและทางขึ้นลิฟต์อยู่ฝั่งซ้าย โซนผลงานส่วนตัว ชมรม กิจกรรม วิชา และ AIS อยู่ฝั่งขวา"
-                  width={354}
-                  height={327}
+                  alt="ผังตึก 100 ปี โซน Showcase Session บูธ 1 ถึง 5 บูธ 6 และ 7 ฝั่งลิฟต์ และทางออกไปลานอินทาเนีย"
+                  width={803}
+                  height={550}
+                  unoptimized
+                  className="h-auto w-full transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-0.5 motion-reduce:transition-none"
+                />
+              </ScrollReveal>
+            </section>
+            <section
+              aria-labelledby="intania-title"
+              className="mx-auto mt-8 w-[calc(100%-48px)] max-w-[354px]"
+            >
+              <ScrollReveal>
+                <h2
+                  id="intania-title"
+                  className="mb-2 text-center text-[32px] leading-tight font-bold"
+                >
+                  ลานอินทาเนีย
+                </h2>
+              </ScrollReveal>
+              <ScrollReveal
+                delayMs={90}
+                animationClassName="animate-[home-card-enter_560ms_cubic-bezier(0.22,1,0.36,1)_both]"
+              >
+                <Image
+                  src={imageDir + "/lan-intania.png"}
+                  alt="ผังลานอินทาเนีย จุดพักรอ Workshop ที่นั่งที่มีหลังคา บูธ 1 และ 2 และทางไปตึกวิศวฯ 100 ปี"
+                  width={796}
+                  height={550}
                   unoptimized
                   className="h-auto w-full transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-0.5 motion-reduce:transition-none"
                 />
