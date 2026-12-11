@@ -126,13 +126,13 @@ export async function getAdminWorkshopSessionRegistrants(
   return data.data;
 }
 
-/** POST /api/workshops/registrations/:registrationId/cancel */
+/** POST /api/workshops/admin/registrations/:registrationId/cancel */
 export async function adminCancelWorkshopRegistration(
   registrationId: string,
   reason: AdminWorkshopCancelReason,
 ): Promise<AdminCancelWorkshopRegistrationResponse> {
   const { data } = await api.post<ApiSuccessResponse<AdminCancelWorkshopRegistrationResponse>>(
-    `/workshops/registrations/${registrationId}/cancel`,
+    `/workshops/admin/registrations/${registrationId}/cancel`,
     { reason },
   );
   return data.data;

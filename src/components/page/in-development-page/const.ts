@@ -23,7 +23,7 @@ export const IN_DEVELOPMENT_PAGES: Record<InDevelopmentPageKey, boolean> = {
   workshop: false,
   map: false,
   myTicket: false,
-  lostFound: true,
+  lostFound: false,
 };
 
 export const IN_DEVELOPMENT_PAGE_META: Record<
