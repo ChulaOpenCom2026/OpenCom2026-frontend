@@ -318,7 +318,7 @@ function createMockWorkshops(): {
 
 export function AdminWorkshopFallback() {
   return (
-    <main className="relative flex min-h-dvh w-full flex-1 flex-col items-center overflow-x-hidden bg-deep-ocean px-4 pt-8 pb-28 sm:px-6 lg:px-10 lg:pt-[136px] lg:pb-16 xl:px-[120px] xl:pt-[152px]">
+    <main className="relative flex min-h-dvh w-full flex-1 flex-col items-center overflow-x-hidden bg-deep-ocean px-4 pt-8 pb-28 sm:px-6 lg:px-10 lg:pt-[136px] lg:pb-16 xl:pt-[152px]">
       <div aria-hidden="true" className="pointer-events-none fixed inset-0">
         <Image
           src="/images/admin/admin-dashboard-bg.png"
@@ -332,7 +332,7 @@ export function AdminWorkshopFallback() {
       <div className="relative z-10 flex w-full max-w-[1200px] flex-col gap-8">
         <div className="h-[68px] w-[360px] max-w-full animate-pulse rounded-[8px] bg-twilight-indigo/40" />
         <div className="flex flex-col gap-6 lg:flex-row">
-          <div className="flex w-full flex-col gap-6 lg:w-[486px]">
+          <div className="flex w-full shrink-0 flex-col gap-6 lg:w-[340px] xl:w-[420px] 2xl:w-[486px]">
             <div className="h-[60px] w-full animate-pulse rounded-[4px] bg-twilight-indigo/40" />
             <div className="h-[84px] w-full animate-pulse rounded-[8px] bg-twilight-indigo/40" />
             <div className="h-[84px] w-full animate-pulse rounded-[8px] bg-twilight-indigo/40" />
@@ -420,7 +420,7 @@ function AdminWorkshopView({
     : "";
 
   return (
-    <main className="relative flex min-h-dvh w-full flex-1 flex-col items-center overflow-x-hidden bg-deep-ocean px-4 pt-8 pb-28 sm:px-6 lg:px-10 lg:pt-[136px] lg:pb-16 xl:px-[120px] xl:pt-[152px]">
+    <main className="relative flex min-h-dvh w-full flex-1 flex-col items-center overflow-x-hidden bg-deep-ocean px-4 pt-8 pb-28 sm:px-6 lg:px-10 lg:pt-[136px] lg:pb-16 xl:pt-[152px]">
       <div aria-hidden="true" className="pointer-events-none fixed inset-0">
         <Image
           src="/images/admin/admin-dashboard-bg.png"
@@ -444,7 +444,7 @@ function AdminWorkshopView({
           className="flex w-full flex-col items-start gap-8 lg:flex-row lg:gap-6"
         >
           {/* Left Column: Room Tabs + Session Cards */}
-          <div className="flex w-full shrink-0 flex-col gap-8 lg:w-[486px]">
+          <div className="flex w-full shrink-0 flex-col gap-8 lg:w-[340px] xl:w-[420px] 2xl:w-[486px]">
             {/* Category Tabs (501, 502, 503, 504) */}
             <div
               role="tablist"
@@ -521,7 +521,7 @@ function AdminWorkshopView({
                     >
                       <p
                         className={cn(
-                          "flex flex-wrap items-center gap-x-2 text-[20px] leading-[1.2] font-bold tracking-[0.24px] sm:text-[24px]",
+                          "flex flex-wrap items-center gap-x-2 text-[20px] leading-[1.2] font-bold tracking-[0.24px] sm:text-[24px] lg:text-[20px] xl:text-[22px] 2xl:text-[24px]",
                           isSelected ? "text-deep-ocean" : "text-white",
                         )}
                       >
@@ -558,7 +558,7 @@ function AdminWorkshopView({
           {/* Right Column: Registrant Header + Search + Table */}
           <div className="flex w-full min-w-0 flex-1 flex-col gap-6">
             <div className="flex w-full flex-col justify-between gap-4 sm:flex-row sm:items-center">
-              <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+              <div className="flex min-w-0 flex-1 flex-wrap items-baseline gap-x-3 gap-y-1">
                 <p className="text-[16px] leading-[1.6] font-bold text-white">
                   {activeWorkshop && activeSession
                     ? `ผู้ลงทะเบียน ${activeShortTitle} รอบ ${formatTime(activeSession.start_at)}`
@@ -569,7 +569,7 @@ function AdminWorkshopView({
                 </p>
               </div>
 
-              <label className="flex h-[56px] w-full items-center justify-between gap-2 bg-deep-ocean px-4 py-3 shadow-[0_4px_0_0_var(--color-dreamy-sky),0_-4px_0_0_var(--color-dreamy-sky),4px_0_0_0_var(--color-dreamy-sky),-4px_0_0_0_var(--color-dreamy-sky)] sm:w-[282px]">
+              <label className="flex h-[56px] w-full shrink-0 items-center justify-between gap-2 bg-deep-ocean px-4 py-3 shadow-[0_4px_0_0_var(--color-dreamy-sky),0_-4px_0_0_var(--color-dreamy-sky),4px_0_0_0_var(--color-dreamy-sky),-4px_0_0_0_var(--color-dreamy-sky)] sm:w-[240px] xl:w-[282px]">
                 <span className="flex min-w-0 flex-1 items-center gap-2 text-[16px] leading-[1.6] font-light">
                   <span aria-hidden="true" className="shrink-0 text-lotus-pink">
                     &gt;_
@@ -603,116 +603,122 @@ function AdminWorkshopView({
               </p>
             ) : null}
 
-            <div className="w-full overflow-x-auto rounded-[8px]">
-              <div className="min-w-[600px] overflow-hidden rounded-[8px]">
-                {/* Table Header */}
-                <div className="grid h-[40px] grid-cols-[minmax(0,1fr)_minmax(112px,0.65fr)_minmax(240px,1.35fr)] items-center gap-2 bg-deep-ocean px-2 sm:px-3">
-                  <p className="text-[14px] leading-[1.6] font-bold text-moonlit-lavender">
-                    ชื่อ-นามสกุล
-                  </p>
-                  <p className="text-[14px] leading-[1.6] font-bold text-moonlit-lavender">
-                    เวลาลงทะเบียน
-                  </p>
-                  <p className="text-center text-[14px] leading-[1.6] font-bold text-moonlit-lavender">
-                    จัดการ
-                  </p>
-                </div>
+            <div className="w-full overflow-hidden rounded-[8px]">
+              {/* Table Header */}
+              <div className="flex h-[40px] items-center justify-between gap-2 bg-deep-ocean px-3 md:grid md:grid-cols-[minmax(0,1fr)_112px_276px] md:gap-3 lg:grid-cols-[minmax(0,1fr)_104px_260px] xl:grid-cols-[minmax(0,1fr)_116px_288px]">
+                <p className="text-[14px] leading-[1.6] font-bold text-moonlit-lavender">
+                  ชื่อ-นามสกุล
+                </p>
+                <p className="text-[13px] leading-[1.6] font-bold whitespace-nowrap text-moonlit-lavender xl:text-[14px]">
+                  เวลาลงทะเบียน
+                </p>
+                <p className="hidden text-center text-[14px] leading-[1.6] font-bold text-moonlit-lavender md:block">
+                  จัดการ
+                </p>
+              </div>
 
-                {/* Table Body */}
-                {isRegistrantsLoading ? (
-                  <div className="flex flex-col">
-                    {[1, 2, 3, 4].map((row) => (
+              {/* Table Body */}
+              {isRegistrantsLoading ? (
+                <div className="flex flex-col">
+                  {[1, 2, 3, 4].map((row) => (
+                    <div
+                      key={row}
+                      className="flex h-[60px] items-center border-b border-morning-blue bg-sapphire-blue px-3 last:border-b-0"
+                    >
+                      <div className="h-5 w-full animate-pulse rounded bg-deep-ocean/35" />
+                    </div>
+                  ))}
+                </div>
+              ) : isRegistrantsError ? (
+                <div className="flex flex-col items-center justify-center gap-3 bg-sapphire-blue px-4 py-10 text-center">
+                  <p className="text-[15px] font-bold text-white">
+                    ไม่สามารถโหลดรายชื่อผู้ลงทะเบียนได้
+                  </p>
+                  {onRetryRegistrants ? (
+                    <button
+                      type="button"
+                      onClick={onRetryRegistrants}
+                      className="cursor-pointer bg-lotus-pink px-4 py-2 text-[14px] font-bold text-white shadow-[0_4px_0_0_var(--color-deep-ocean),0_-4px_0_0_var(--color-deep-ocean),4px_0_0_0_var(--color-deep-ocean),-4px_0_0_0_var(--color-deep-ocean)] transition hover:brightness-105"
+                    >
+                      ลองใหม่
+                    </button>
+                  ) : null}
+                </div>
+              ) : filteredRegistrants.length === 0 ? (
+                <div className="flex min-h-[160px] items-center justify-center bg-sapphire-blue px-4 py-8 text-center text-[15px] font-bold text-dreamy-sky">
+                  {searchQuery.trim()
+                    ? "ไม่พบผู้ลงทะเบียนที่ตรงกับคำค้นหา"
+                    : "ยังไม่มีผู้ลงทะเบียนในรอบนี้"}
+                </div>
+              ) : (
+                <div className="flex flex-col">
+                  {filteredRegistrants.map((registrant) => {
+                    const fullName = `${registrant.user.first_name} ${registrant.user.last_name}`.trim();
+                    const isJoined = registrant.joined_at !== null;
+                    const isUpdatingThis = updatingAttendanceId === registrant.registration_id;
+                    return (
                       <div
-                        key={row}
-                        className="flex h-[56px] items-center border-b border-morning-blue bg-sapphire-blue px-3 last:border-b-0"
+                        key={registrant.registration_id}
+                        className="flex flex-col gap-3 border-b border-morning-blue bg-sapphire-blue px-3 py-3.5 last:border-b-0 md:grid md:min-h-[60px] md:grid-cols-[minmax(0,1fr)_112px_276px] md:items-center md:gap-3 md:py-2.5 lg:grid-cols-[minmax(0,1fr)_104px_260px] xl:grid-cols-[minmax(0,1fr)_116px_288px]"
                       >
-                        <div className="h-5 w-full animate-pulse rounded bg-deep-ocean/35" />
-                      </div>
-                    ))}
-                  </div>
-                ) : isRegistrantsError ? (
-                  <div className="flex flex-col items-center justify-center gap-3 bg-sapphire-blue px-4 py-10 text-center">
-                    <p className="text-[15px] font-bold text-white">
-                      ไม่สามารถโหลดรายชื่อผู้ลงทะเบียนได้
-                    </p>
-                    {onRetryRegistrants ? (
-                      <button
-                        type="button"
-                        onClick={onRetryRegistrants}
-                        className="cursor-pointer bg-lotus-pink px-4 py-2 text-[14px] font-bold text-white shadow-[0_4px_0_0_var(--color-deep-ocean),0_-4px_0_0_var(--color-deep-ocean),4px_0_0_0_var(--color-deep-ocean),-4px_0_0_0_var(--color-deep-ocean)] transition hover:brightness-105"
-                      >
-                        ลองใหม่
-                      </button>
-                    ) : null}
-                  </div>
-                ) : filteredRegistrants.length === 0 ? (
-                  <div className="flex min-h-[160px] items-center justify-center bg-sapphire-blue px-4 py-8 text-center text-[15px] font-bold text-dreamy-sky">
-                    {searchQuery.trim()
-                      ? "ไม่พบผู้ลงทะเบียนที่ตรงกับคำค้นหา"
-                      : "ยังไม่มีผู้ลงทะเบียนในรอบนี้"}
-                  </div>
-                ) : (
-                  <div className="flex flex-col">
-                    {filteredRegistrants.map((registrant) => {
-                      const fullName = `${registrant.user.first_name} ${registrant.user.last_name}`.trim();
-                      const isJoined = registrant.joined_at !== null;
-                      const isUpdatingThis = updatingAttendanceId === registrant.registration_id;
-                      return (
-                        <div
-                          key={registrant.registration_id}
-                          className="grid min-h-[56px] grid-cols-[minmax(0,1fr)_minmax(112px,0.65fr)_minmax(240px,1.35fr)] items-center gap-2 border-b border-morning-blue bg-sapphire-blue px-2 py-2 last:border-b-0 sm:px-3"
-                        >
+                        <div className="flex items-start justify-between gap-3 md:contents">
                           <p
-                            className="truncate text-[15px] leading-[1.6] font-bold text-white sm:text-[16px]"
-                            title={fullName}
+                            className="min-w-0 flex-1 break-words text-[15px] leading-[1.5] font-bold text-white md:truncate md:leading-[1.6] xl:text-[16px]"
+                            title={fullName || registrant.user.username}
                           >
                             {fullName || registrant.user.username}
                           </p>
-                          <p className="text-[14px] leading-[1.6] font-light text-white tabular-nums sm:text-[15px]">
+                          <p className="shrink-0 pt-0.5 text-[13px] leading-[1.5] font-light whitespace-nowrap text-dreamy-sky tabular-nums md:pt-0 md:text-[14px] md:leading-[1.6] md:text-white lg:text-[13px] xl:text-[15px]">
                             {formatRegisteredTime(registrant.registered_at)}
                           </p>
-                          <div className="flex items-center justify-end gap-2 px-1">
-                            {isJoined ? (
-                              <>
-                                <span className="inline-flex h-[40px] flex-1 items-center justify-center rounded-[4px] border border-dreamy-sky/60 bg-deep-ocean/70 px-2.5 text-[13px] font-bold whitespace-nowrap text-dreamy-sky tabular-nums">
-                                  เข้าห้องแล้ว {formatTime(registrant.joined_at!)}
-                                </span>
-                                <button
-                                  type="button"
-                                  disabled={isUpdatingThis}
-                                  onClick={() => onToggleAttendance(registrant, false)}
-                                  className="flex h-[40px] shrink-0 cursor-pointer items-center justify-center bg-white px-3 py-2 text-[13px] leading-[1.6] font-bold whitespace-nowrap text-deep-ocean shadow-[0_4px_0_0_var(--color-deep-ocean),0_-4px_0_0_var(--color-deep-ocean),4px_0_0_0_var(--color-deep-ocean),-4px_0_0_0_var(--color-deep-ocean),inset_-4px_0_0_0_var(--color-dreamy-sky),inset_0_-4px_0_0_var(--color-dreamy-sky)] transition-[transform,filter] duration-150 hover:brightness-95 active:translate-y-[1px] disabled:cursor-not-allowed disabled:opacity-60"
-                                >
-                                  {isUpdatingThis ? "กำลังแก้..." : "ยกเลิกเช็กอิน"}
-                                </button>
-                              </>
-                            ) : (
-                              <>
-                                <button
-                                  type="button"
-                                  disabled={isUpdatingThis}
-                                  onClick={() => onToggleAttendance(registrant, true)}
-                                  className="flex h-[40px] flex-1 cursor-pointer items-center justify-center bg-azure-blue px-3 py-2 text-[14px] leading-[1.6] font-bold whitespace-nowrap text-white shadow-[0_4px_0_0_var(--color-deep-ocean),0_-4px_0_0_var(--color-deep-ocean),4px_0_0_0_var(--color-deep-ocean),-4px_0_0_0_var(--color-deep-ocean),inset_-4px_0_0_0_var(--color-twilight-indigo),inset_0_-4px_0_0_var(--color-twilight-indigo)] transition-[transform,filter] duration-150 hover:brightness-110 active:translate-y-[1px] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white disabled:cursor-not-allowed disabled:opacity-60"
-                                >
-                                  {isUpdatingThis ? "กำลังยืนยัน..." : "ยืนยันเข้าห้อง"}
-                                </button>
-                                <button
-                                  type="button"
-                                  disabled={isUpdatingThis}
-                                  onClick={() => onRequestCancel(registrant)}
-                                  className="flex h-[40px] flex-1 cursor-pointer items-center justify-center bg-lotus-pink px-3 py-2 text-[14px] leading-[1.6] font-bold whitespace-nowrap text-white shadow-[0_4px_0_0_var(--color-deep-ocean),0_-4px_0_0_var(--color-deep-ocean),4px_0_0_0_var(--color-deep-ocean),-4px_0_0_0_var(--color-deep-ocean),inset_-4px_0_0_0_var(--color-sea-anemone),inset_0_-4px_0_0_var(--color-sea-anemone)] transition-[transform,filter] duration-150 hover:brightness-105 active:translate-y-[1px] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white disabled:cursor-not-allowed disabled:opacity-60"
-                                >
-                                  ยกเลิกสิทธิ์
-                                </button>
-                              </>
-                            )}
-                          </div>
                         </div>
-                      );
-                    })}
-                  </div>
-                )}
-              </div>
+
+                        <div
+                          className={cn(
+                            "grid gap-3 px-1 pb-1 md:flex md:items-center md:justify-end md:gap-3 md:px-1 md:pb-0",
+                            isJoined ? "grid-cols-1 min-[360px]:grid-cols-2" : "grid-cols-2",
+                          )}
+                        >
+                          {isJoined ? (
+                            <>
+                              <span className="inline-flex h-[40px] w-full items-center justify-center rounded-[4px] border border-dreamy-sky/60 bg-deep-ocean/70 px-2 text-[12px] font-bold whitespace-nowrap text-dreamy-sky tabular-nums md:flex-1 md:text-[13px] lg:text-[12px] xl:px-2.5 xl:text-[13px]">
+                                เข้าห้องแล้ว {formatTime(registrant.joined_at!)}
+                              </span>
+                              <button
+                                type="button"
+                                disabled={isUpdatingThis}
+                                onClick={() => onToggleAttendance(registrant, false)}
+                                className="flex h-[40px] w-full shrink-0 cursor-pointer items-center justify-center bg-white px-2.5 py-2 text-[12px] leading-[1.6] font-bold whitespace-nowrap text-deep-ocean shadow-[0_4px_0_0_var(--color-deep-ocean),0_-4px_0_0_var(--color-deep-ocean),4px_0_0_0_var(--color-deep-ocean),-4px_0_0_0_var(--color-deep-ocean),inset_-4px_0_0_0_var(--color-dreamy-sky),inset_0_-4px_0_0_var(--color-dreamy-sky)] transition-[transform,filter] duration-150 hover:brightness-95 active:translate-y-[1px] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white disabled:cursor-not-allowed disabled:opacity-60 md:w-auto md:px-3 md:text-[13px] lg:px-2.5 lg:text-[12px] xl:px-3 xl:text-[13px]"
+                              >
+                                {isUpdatingThis ? "กำลังแก้..." : "ยกเลิกเช็กอิน"}
+                              </button>
+                            </>
+                          ) : (
+                            <>
+                              <button
+                                type="button"
+                                disabled={isUpdatingThis}
+                                onClick={() => onToggleAttendance(registrant, true)}
+                                className="flex h-[40px] w-full cursor-pointer items-center justify-center bg-azure-blue px-2 py-2 text-[13px] leading-[1.6] font-bold whitespace-nowrap text-white shadow-[0_4px_0_0_var(--color-deep-ocean),0_-4px_0_0_var(--color-deep-ocean),4px_0_0_0_var(--color-deep-ocean),-4px_0_0_0_var(--color-deep-ocean),inset_-4px_0_0_0_var(--color-twilight-indigo),inset_0_-4px_0_0_var(--color-twilight-indigo)] transition-[transform,filter] duration-150 hover:brightness-110 active:translate-y-[1px] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white disabled:cursor-not-allowed disabled:opacity-60 md:flex-1 md:px-3 md:text-[14px] lg:px-2 lg:text-[13px] xl:px-3 xl:text-[14px]"
+                              >
+                                {isUpdatingThis ? "กำลังยืนยัน..." : "ยืนยันเข้าห้อง"}
+                              </button>
+                              <button
+                                type="button"
+                                disabled={isUpdatingThis}
+                                onClick={() => onRequestCancel(registrant)}
+                                className="flex h-[40px] w-full cursor-pointer items-center justify-center bg-lotus-pink px-2 py-2 text-[13px] leading-[1.6] font-bold whitespace-nowrap text-white shadow-[0_4px_0_0_var(--color-deep-ocean),0_-4px_0_0_var(--color-deep-ocean),4px_0_0_0_var(--color-deep-ocean),-4px_0_0_0_var(--color-deep-ocean),inset_-4px_0_0_0_var(--color-sea-anemone),inset_0_-4px_0_0_var(--color-sea-anemone)] transition-[transform,filter] duration-150 hover:brightness-105 active:translate-y-[1px] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white disabled:cursor-not-allowed disabled:opacity-60 md:flex-1 md:px-3 md:text-[14px] lg:px-2 lg:text-[13px] xl:px-3 xl:text-[14px]"
+                              >
+                                ยกเลิกสิทธิ์
+                              </button>
+                            </>
+                          )}
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
             </div>
           </div>
         </section>
