@@ -1,6 +1,46 @@
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
+type QuotedRowProps = {
+  focused?: boolean;
+  hasError?: boolean;
+  children: ReactNode;
+};
+
+export function QuotedRow({ focused = false, hasError = false, children }: QuotedRowProps) {
+  const quoteColor = hasError
+    ? "text-lotus-pink"
+    : focused
+      ? "text-moonlit-lavender"
+      : "text-morning-blue";
+
+  return (
+    <div className="flex w-full items-center gap-1">
+      <span
+        aria-hidden="true"
+        className={cn(
+          "shrink-0 font-mono text-[16px] leading-none select-none transition-[color,transform] duration-250 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none",
+          focused && !hasError && "-translate-x-0.5",
+          quoteColor,
+        )}
+      >
+        “
+      </span>
+      <div className="min-w-0 flex-1">{children}</div>
+      <span
+        aria-hidden="true"
+        className={cn(
+          "shrink-0 font-mono text-[16px] leading-none select-none transition-[color,transform] duration-250 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none",
+          focused && !hasError && "translate-x-0.5",
+          quoteColor,
+        )}
+      >
+        ”
+      </span>
+    </div>
+  );
+}
+
 type FieldShellProps = {
   number: string;
   label: string;
@@ -10,6 +50,7 @@ type FieldShellProps = {
   helper?: string;
   focused?: boolean;
   quoted?: boolean;
+  extra?: ReactNode;
   children: ReactNode;
 };
 
@@ -22,6 +63,7 @@ export function FieldShell({
   helper,
   focused = false,
   quoted = true,
+  extra,
   children,
 }: FieldShellProps) {
   const hasError = Boolean(error);
@@ -40,12 +82,6 @@ export function FieldShell({
     : focused
       ? "text-moonlit-lavender"
       : "text-dreamy-sky";
-
-  const quoteColor = hasError
-    ? "text-lotus-pink"
-    : focused
-      ? "text-moonlit-lavender"
-      : "text-morning-blue";
 
   const helperColor = focused ? "text-moonlit-lavender" : "text-dreamy-sky";
 
@@ -87,32 +123,14 @@ export function FieldShell({
 
         <div className="flex flex-col">
           {quoted ? (
-            <div className="flex w-full items-center gap-1">
-              <span
-                aria-hidden="true"
-                className={cn(
-                  "shrink-0 font-mono text-[16px] leading-none select-none transition-[color,transform] duration-250 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none",
-                  focused && !hasError && "-translate-x-0.5",
-                  quoteColor,
-                )}
-              >
-                “
-              </span>
-              <div className="min-w-0 flex-1">{children}</div>
-              <span
-                aria-hidden="true"
-                className={cn(
-                  "shrink-0 font-mono text-[16px] leading-none select-none transition-[color,transform] duration-250 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none",
-                  focused && !hasError && "translate-x-0.5",
-                  quoteColor,
-                )}
-              >
-                ”
-              </span>
-            </div>
+            <QuotedRow focused={focused} hasError={hasError}>
+              {children}
+            </QuotedRow>
           ) : (
             <div className="w-full px-[13px]">{children}</div>
           )}
+
+          {extra}
 
           <div
             className={cn(
