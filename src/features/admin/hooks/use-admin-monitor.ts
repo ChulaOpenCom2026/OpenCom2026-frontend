@@ -1,11 +1,13 @@
 "use client";
 
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
+  adminCancelWorkshopRegistration,
   getAdminQaMetrics,
   getAdminUserMetrics,
   getAdminWorkshopMetrics,
   getAdminWorkshopSessionRegistrants,
+  type AdminWorkshopCancelReason,
 } from "../api/admin-monitor.api";
 
 export const ADMIN_USER_METRICS_KEY = ["admin", "monitor", "users"] as const;
@@ -53,5 +55,26 @@ export function useAdminWorkshopSessionRegistrants(sessionId: string | null, ena
     enabled: enabled && Boolean(sessionId),
     staleTime: 10_000,
     refetchInterval: false,
+  });
+}
+
+export function useAdminCancelWorkshopRegistration() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: ({
+      registrationId,
+      reason,
+    }: {
+      registrationId: string;
+      sessionId: string;
+      reason: AdminWorkshopCancelReason;
+    }) => adminCancelWorkshopRegistration(registrationId, reason),
+    onSuccess: (_data, variables) => {
+      void queryClient.invalidateQueries({ queryKey: ADMIN_WORKSHOP_METRICS_KEY });
+      void queryClient.invalidateQueries({
+        queryKey: adminSessionRegistrantsKey(variables.sessionId),
+      });
+    },
   });
 }
