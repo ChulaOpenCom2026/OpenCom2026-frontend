@@ -7,6 +7,7 @@ import {
   getAdminUserMetrics,
   getAdminWorkshopMetrics,
   getAdminWorkshopSessionRegistrants,
+  updateAdminWorkshopAttendance,
   type AdminWorkshopCancelReason,
 } from "../api/admin-monitor.api";
 
@@ -70,6 +71,27 @@ export function useAdminCancelWorkshopRegistration() {
       sessionId: string;
       reason: AdminWorkshopCancelReason;
     }) => adminCancelWorkshopRegistration(registrationId, reason),
+    onSuccess: (_data, variables) => {
+      void queryClient.invalidateQueries({ queryKey: ADMIN_WORKSHOP_METRICS_KEY });
+      void queryClient.invalidateQueries({
+        queryKey: adminSessionRegistrantsKey(variables.sessionId),
+      });
+    },
+  });
+}
+
+export function useAdminUpdateWorkshopAttendance() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: ({
+      registrationId,
+      joined,
+    }: {
+      registrationId: string;
+      sessionId: string;
+      joined: boolean;
+    }) => updateAdminWorkshopAttendance(registrationId, joined),
     onSuccess: (_data, variables) => {
       void queryClient.invalidateQueries({ queryKey: ADMIN_WORKSHOP_METRICS_KEY });
       void queryClient.invalidateQueries({
