@@ -8,7 +8,7 @@ export interface PaginationMeta {
 }
 
 export interface AdminUserMetrics {
-  total_users: number;
+  total_registered_users: number;
 }
 
 export interface AdminQaMetrics {

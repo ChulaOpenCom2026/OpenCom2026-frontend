@@ -662,7 +662,7 @@ export function AdminDashboard() {
 
   return (
     <AdminDashboardView
-      totalUsers={userMetricsQuery.data?.total_users ?? null}
+      totalUsers={userMetricsQuery.data?.total_registered_users ?? null}
       totalQaParticipants={qaMetricsQuery.data?.total_joined ?? null}
       totalWorkshopParticipants={workshopMetricsQuery.data?.total_registered ?? null}
       workshops={workshops}

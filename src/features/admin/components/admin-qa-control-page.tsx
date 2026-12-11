@@ -376,33 +376,35 @@ function AdminQaPreviewPage({
   function handleJoinCurrent() {
     if (currentQueueNo === null) return;
     const joinedNo = currentQueueNo;
-    const [nextNo, ...rest] = waitingQueue;
-    setCurrentQueueNo(nextNo ?? null);
-    setCurrentRemaining(nextNo !== undefined ? QA_CHECKIN_WINDOW_SECONDS : 0);
-    setWaitingQueue(rest);
+    setCurrentQueueNo(null);
+    setCurrentRemaining(0);
     setModalState({ kind: "joined", queueNo: joinedNo });
   }
 
   function handleSkipOrCallNext() {
-    const skippedNo = currentQueueNo;
-    const [nextNo, ...rest] = waitingQueue;
-    if (skippedNo !== null && currentRemaining > 0) {
-      setSkippedTickets((prev) => [
-        ...prev,
-        {
-          ticketId: `preview-skip-${skippedNo}`,
-          queueNo: skippedNo,
-          remainingSeconds: currentRemaining,
-          totalSeconds: QA_CHECKIN_WINDOW_SECONDS,
-        },
-      ]);
+    if (currentQueueNo !== null) {
+      const skippedNo = currentQueueNo;
+      if (currentRemaining > 0) {
+        setSkippedTickets((prev) => [
+          ...prev,
+          {
+            ticketId: `preview-skip-${skippedNo}`,
+            queueNo: skippedNo,
+            remainingSeconds: currentRemaining,
+            totalSeconds: QA_CHECKIN_WINDOW_SECONDS,
+          },
+        ]);
+      }
+      setCurrentQueueNo(null);
+      setCurrentRemaining(0);
+      setModalState({ kind: "skipped", queueNo: skippedNo });
+      return;
     }
+
+    const [nextNo, ...rest] = waitingQueue;
     setCurrentQueueNo(nextNo ?? null);
     setCurrentRemaining(nextNo !== undefined ? QA_CHECKIN_WINDOW_SECONDS : 0);
     setWaitingQueue(rest);
-    if (skippedNo !== null) {
-      setModalState({ kind: "skipped", queueNo: skippedNo });
-    }
   }
 
   function handleMarkSkippedArrived(ticketId: string, queueNo: number) {
@@ -791,7 +793,7 @@ function LiveAdminQaControlPage({
       {
         sessionId: activeSessionId,
         ticketId: currentCalled.ticket_id,
-        autoCallNext: true,
+        autoCallNext: false,
       },
       {
         onSuccess: () => {
@@ -823,6 +825,7 @@ function LiveAdminQaControlPage({
         expectedCurrentTicketId: isCurrentStillUnexpired
           ? (currentCalled?.ticket_id ?? null)
           : undefined,
+        callNext: !isCurrentStillUnexpired,
       },
       {
         onSuccess: (updatedView) => {

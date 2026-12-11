@@ -302,15 +302,22 @@ export async function getQaSessionTickets(
   return data.data;
 }
 
-/** POST /api/qa/sessions/:sessionId/call-next — admin call next waiting ticket */
+/** POST /api/qa/sessions/:sessionId/call-next — admin skip current or call next waiting ticket */
 export async function callNextQaTicket(
   sessionId: string,
   expectedCurrentTicketId?: string | null,
+  callNext = true,
 ): Promise<AdminQaQueueView> {
-  const payload =
-    expectedCurrentTicketId !== undefined
-      ? { expected_current_ticket_id: expectedCurrentTicketId }
-      : {};
+  const payload: {
+    expected_current_ticket_id?: string | null;
+    call_next?: boolean;
+  } = {};
+  if (expectedCurrentTicketId !== undefined) {
+    payload.expected_current_ticket_id = expectedCurrentTicketId;
+  }
+  if (!callNext) {
+    payload.call_next = false;
+  }
   const { data } = await api.post<ApiSuccessResponse<AdminQaQueueView>>(
     `/qa/sessions/${sessionId}/call-next`,
     payload,
