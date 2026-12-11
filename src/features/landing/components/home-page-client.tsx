@@ -12,6 +12,7 @@ import { cn } from "@/lib/utils";
 import type { UserProfile } from "@/types/user";
 import { EventCountdown } from "./event-countdown";
 import { ScheduleSection } from "./schedule-section";
+import { StageActivitySection } from "./stage-activity-section";
 import { TopBar } from "./top-bar";
 
 const LANDING_BUTTON_BASE =
@@ -240,6 +241,7 @@ function GuestHomeView() {
 
       <div className="flex w-full flex-col items-center gap-8">
         <ScheduleSection />
+        <StageActivitySection />
         <LostFoundSection contactSectionId="contact-section" />
       </div>
 
@@ -257,6 +259,7 @@ function UserHomeView({ user }: { user: UserProfile }) {
 
       <div className="flex w-full flex-col items-center gap-8">
         <ScheduleSection />
+        <StageActivitySection />
         <LostFoundSection contactSectionId="contact-section" />
       </div>
 
