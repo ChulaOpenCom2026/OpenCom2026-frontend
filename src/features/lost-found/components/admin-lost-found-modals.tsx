@@ -30,7 +30,7 @@ import {
 } from "./admin-image-dropzone";
 
 const INPUT_CLASS =
-  "h-[40px] w-full rounded-[4px] bg-deep-ocean px-3 py-1.5 text-[16px] leading-[1.6] font-light text-white placeholder:text-dreamy-sky/65 focus:outline-none focus:ring-2 focus:ring-lotus-pink";
+  "h-[40px] w-full min-w-0 rounded-[4px] bg-deep-ocean px-3 py-1.5 text-[16px] leading-[1.6] font-light text-white placeholder:text-[14px] placeholder:text-dreamy-sky/65 focus:outline-none focus:ring-2 focus:ring-lotus-pink sm:placeholder:text-[16px]";
 
 const THAI_PHONE_REGEX = /^0[0-9]{8,9}$/;
 const USERNAME_REGEX = /^[a-zA-Z0-9._]{4,20}$/;
@@ -73,17 +73,17 @@ export function AdminSuccessModal({
       role="dialog"
       aria-modal="true"
       aria-labelledby="admin-success-modal-title"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-deep-ocean/70 p-4 backdrop-blur-[3px]"
+      className="fixed inset-0 z-[60] flex items-center justify-center bg-deep-ocean/70 p-3 backdrop-blur-[3px] sm:p-4"
       onClick={onClose}
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="relative flex w-full max-w-[354px] animate-[home-popover-enter_220ms_cubic-bezier(0.22,1,0.36,1)_both] flex-col gap-2 bg-azure-blue p-4 shadow-[inset_0_-4px_0_0_var(--color-twilight-indigo),inset_-4px_0_0_0_var(--color-twilight-indigo),inset_0_4px_0_0_var(--color-morning-blue),inset_4px_0_0_0_var(--color-morning-blue)] motion-reduce:animate-none"
+        className="relative flex w-full max-w-[354px] animate-[home-popover-enter_220ms_cubic-bezier(0.22,1,0.36,1)_both] flex-col gap-2 bg-azure-blue p-3 shadow-[inset_0_-4px_0_0_var(--color-twilight-indigo),inset_-4px_0_0_0_var(--color-twilight-indigo),inset_0_4px_0_0_var(--color-morning-blue),inset_4px_0_0_0_var(--color-morning-blue)] motion-reduce:animate-none sm:p-4"
       >
         <div className="flex w-full items-center justify-between gap-2">
           <h3
             id="admin-success-modal-title"
-            className="text-[32px] leading-[1.2] font-bold tracking-[0.48px] text-white"
+            className="min-w-0 text-[24px] leading-[1.2] font-bold tracking-[0.36px] text-white sm:text-[32px] sm:tracking-[0.48px]"
           >
             {modal.title}
           </h3>
@@ -104,7 +104,7 @@ export function AdminSuccessModal({
           </button>
         </div>
 
-        <div className="flex min-h-[120px] w-full flex-col items-center justify-center gap-2 bg-white p-4">
+        <div className="flex min-h-[112px] w-full flex-col items-center justify-center gap-2 bg-white p-4 sm:min-h-[120px]">
           <Image
             src="/images/qa/circle-check-navy.svg"
             alt=""
@@ -113,7 +113,7 @@ export function AdminSuccessModal({
             unoptimized
             className="block shrink-0"
           />
-          <p className="text-center text-[20px] leading-[1.2] font-bold tracking-[0.1px] text-deep-ocean">
+          <p className="text-center text-[17px] leading-[1.2] font-bold tracking-[0.1px] text-deep-ocean sm:text-[20px]">
             {modal.message}
           </p>
         </div>
@@ -273,19 +273,19 @@ function AdminEditItemModalInner({
       role="dialog"
       aria-modal="true"
       aria-labelledby="admin-edit-modal-title"
-      className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-deep-ocean/75 p-4 backdrop-blur-[4px]"
+      className="fixed inset-0 z-[60] flex items-start justify-center overflow-y-auto bg-deep-ocean/75 px-3 py-4 backdrop-blur-[4px] sm:p-4"
       onClick={() => {
         if (!isBusy) onClose();
       }}
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="my-auto flex w-full max-w-[486px] animate-[home-popover-enter_220ms_cubic-bezier(0.22,1,0.36,1)_both] flex-col gap-4 rounded-[16px] border border-white/20 bg-twilight-indigo/95 px-6 py-7 shadow-[0_24px_60px_rgba(10,18,48,0.65)] backdrop-blur-md motion-reduce:animate-none"
+        className="my-auto flex w-full max-w-[486px] animate-[home-popover-enter_220ms_cubic-bezier(0.22,1,0.36,1)_both] flex-col gap-4 rounded-[16px] border border-white/20 bg-twilight-indigo/95 px-4 py-5 shadow-[0_24px_60px_rgba(10,18,48,0.65)] backdrop-blur-md motion-reduce:animate-none sm:px-6 sm:py-7"
       >
         <div className="flex items-center justify-between gap-2">
           <h3
             id="admin-edit-modal-title"
-            className="text-[20px] leading-[1.2] font-bold tracking-[0.1px] text-white"
+            className="min-w-0 text-[17px] leading-[1.2] font-bold tracking-[0.1px] text-white sm:text-[20px]"
           >
             แก้ไขประกาศ ({isLost ? "ตามหาของหาย" : "เจอของ"})
           </h3>
@@ -294,7 +294,7 @@ function AdminEditItemModalInner({
             disabled={isBusy}
             onClick={onClose}
             aria-label="ปิดหน้าต่าง"
-            className="flex size-8 cursor-pointer items-center justify-center rounded-full text-white/80 transition-colors hover:bg-white/10 hover:text-white disabled:opacity-50"
+            className="flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-full text-white/80 transition-colors hover:bg-white/10 hover:text-white disabled:opacity-50"
           >
             <X className="size-5" aria-hidden="true" />
           </button>
@@ -358,7 +358,7 @@ function AdminEditItemModalInner({
                   if (fieldErrors.time)
                     setFieldErrors((prev) => ({ ...prev, time: "" }));
                 }}
-                className="w-full bg-transparent pr-7 text-[16px] leading-[1.6] font-bold text-white [color-scheme:dark] focus:outline-none [&::-webkit-calendar-picker-indicator]:opacity-0"
+                className="w-full min-w-0 bg-transparent pr-7 text-[16px] leading-[1.6] font-bold text-white [color-scheme:dark] focus:outline-none [&::-webkit-calendar-picker-indicator]:opacity-0"
               />
               <Image
                 src="/images/admin/time-picker.svg"
@@ -522,12 +522,12 @@ function AdminEditItemModalInner({
           </div>
 
           {/* Primary Actions (Figma 777:9533) */}
-          <div className="mt-2 grid w-full grid-cols-2 gap-4">
+          <div className="mt-2 grid w-full grid-cols-2 gap-3 sm:gap-4">
             <button
               type="button"
               disabled={isBusy}
               onClick={onClose}
-              className="relative flex h-[56px] w-full cursor-pointer items-center justify-center bg-white px-6 py-3 text-[20px] leading-[1.2] font-bold tracking-[0.1px] whitespace-nowrap text-deep-ocean shadow-[0_4px_0_0_var(--color-deep-ocean),0_-4px_0_0_var(--color-deep-ocean),4px_0_0_0_var(--color-deep-ocean),-4px_0_0_0_var(--color-deep-ocean),inset_-8px_0_0_0_var(--color-dreamy-sky),inset_0_-8px_0_0_var(--color-dreamy-sky)] transition-[transform,filter] duration-150 hover:brightness-105 active:translate-y-0.5 disabled:opacity-60"
+              className="relative flex h-[48px] w-full cursor-pointer items-center justify-center bg-white px-3 py-2.5 text-[15px] leading-[1.2] font-bold tracking-[0.1px] whitespace-nowrap text-deep-ocean shadow-[0_3px_0_0_var(--color-deep-ocean),0_-3px_0_0_var(--color-deep-ocean),3px_0_0_0_var(--color-deep-ocean),-3px_0_0_0_var(--color-deep-ocean),inset_-6px_0_0_0_var(--color-dreamy-sky),inset_0_-6px_0_0_var(--color-dreamy-sky)] transition-[transform,filter] duration-150 hover:brightness-105 active:translate-y-0.5 disabled:opacity-60 min-[400px]:text-[17px] sm:h-[56px] sm:px-6 sm:py-3 sm:text-[20px] sm:shadow-[0_4px_0_0_var(--color-deep-ocean),0_-4px_0_0_var(--color-deep-ocean),4px_0_0_0_var(--color-deep-ocean),-4px_0_0_0_var(--color-deep-ocean),inset_-8px_0_0_0_var(--color-dreamy-sky),inset_0_-8px_0_0_var(--color-dreamy-sky)]"
             >
               ยกเลิก
             </button>
@@ -535,11 +535,11 @@ function AdminEditItemModalInner({
             <button
               type="submit"
               disabled={isBusy}
-              className="relative flex h-[56px] w-full cursor-pointer items-center justify-center gap-2 bg-lotus-pink px-6 py-3 text-[20px] leading-[1.2] font-bold tracking-[0.1px] whitespace-nowrap text-white shadow-[0_4px_0_0_var(--color-deep-ocean),0_-4px_0_0_var(--color-deep-ocean),4px_0_0_0_var(--color-deep-ocean),-4px_0_0_0_var(--color-deep-ocean),inset_-8px_0_0_0_var(--color-lotus-pink-shadow),inset_0_-8px_0_0_var(--color-lotus-pink-shadow)] transition-[transform,filter] duration-150 hover:brightness-105 active:translate-y-0.5 disabled:opacity-60"
+              className="relative flex h-[48px] w-full cursor-pointer items-center justify-center gap-1.5 bg-lotus-pink px-3 py-2.5 text-[15px] leading-[1.2] font-bold tracking-[0.1px] whitespace-nowrap text-white shadow-[0_3px_0_0_var(--color-deep-ocean),0_-3px_0_0_var(--color-deep-ocean),3px_0_0_0_var(--color-deep-ocean),-3px_0_0_0_var(--color-deep-ocean),inset_-6px_0_0_0_var(--color-lotus-pink-shadow),inset_0_-6px_0_0_var(--color-lotus-pink-shadow)] transition-[transform,filter] duration-150 hover:brightness-105 active:translate-y-0.5 disabled:opacity-60 min-[400px]:text-[17px] sm:h-[56px] sm:gap-2 sm:px-6 sm:py-3 sm:text-[20px] sm:shadow-[0_4px_0_0_var(--color-deep-ocean),0_-4px_0_0_var(--color-deep-ocean),4px_0_0_0_var(--color-deep-ocean),-4px_0_0_0_var(--color-deep-ocean),inset_-8px_0_0_0_var(--color-lotus-pink-shadow),inset_0_-8px_0_0_var(--color-lotus-pink-shadow)]"
             >
               {updateItem.isPending || uploadImage.isPending ? (
                 <>
-                  <Loader2 className="size-5 animate-spin" aria-hidden="true" />
+                  <Loader2 className="size-4 shrink-0 animate-spin sm:size-5" aria-hidden="true" />
                   <span>กำลังบันทึก...</span>
                 </>
               ) : (
@@ -551,7 +551,7 @@ function AdminEditItemModalInner({
           {/* Discreet Delete Option */}
           <div className="mt-1 flex items-center justify-between border-t border-white/15 pt-3">
             {confirmDelete ? (
-              <div className="flex w-full items-center justify-between gap-2">
+              <div className="flex w-full flex-wrap items-center justify-between gap-2">
                 <span className="text-[13px] font-medium text-lotus-pink">
                   ยืนยันการลบประกาศนี้ถาวร?
                 </span>
@@ -758,19 +758,19 @@ function AdminCompleteItemModalInner({
       role="dialog"
       aria-modal="true"
       aria-labelledby="admin-complete-modal-title"
-      className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-deep-ocean/75 p-4 backdrop-blur-[4px]"
+      className="fixed inset-0 z-[60] flex items-start justify-center overflow-y-auto bg-deep-ocean/75 px-3 py-4 backdrop-blur-[4px] sm:p-4"
       onClick={() => {
         if (!isBusy) onClose();
       }}
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="my-auto flex w-full max-w-[500px] animate-[home-popover-enter_220ms_cubic-bezier(0.22,1,0.36,1)_both] flex-col gap-4 rounded-[16px] border border-white/20 bg-twilight-indigo/95 px-6 py-7 shadow-[0_24px_60px_rgba(10,18,48,0.65)] backdrop-blur-md motion-reduce:animate-none"
+        className="my-auto flex w-full max-w-[500px] animate-[home-popover-enter_220ms_cubic-bezier(0.22,1,0.36,1)_both] flex-col gap-4 rounded-[16px] border border-white/20 bg-twilight-indigo/95 px-4 py-5 shadow-[0_24px_60px_rgba(10,18,48,0.65)] backdrop-blur-md motion-reduce:animate-none sm:px-6 sm:py-7"
       >
         <div className="flex items-center justify-between gap-2">
           <h3
             id="admin-complete-modal-title"
-            className="text-[20px] leading-[1.2] font-bold tracking-[0.1px] text-white"
+            className="min-w-0 text-[17px] leading-[1.2] font-bold tracking-[0.1px] text-white sm:text-[20px]"
           >
             ปิดเคส &amp; ยืนยันผู้รับคืน
           </h3>
@@ -779,15 +779,15 @@ function AdminCompleteItemModalInner({
             disabled={isBusy}
             onClick={onClose}
             aria-label="ปิดหน้าต่าง"
-            className="flex size-8 cursor-pointer items-center justify-center rounded-full text-white/80 transition-colors hover:bg-white/10 hover:text-white disabled:opacity-50"
+            className="flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-full text-white/80 transition-colors hover:bg-white/10 hover:text-white disabled:opacity-50"
           >
             <X className="size-5" aria-hidden="true" />
           </button>
         </div>
 
         {/* Item summary */}
-        <div className="flex items-center gap-3 rounded-[8px] bg-deep-ocean/85 p-3">
-          <div className="relative size-14 shrink-0 overflow-hidden rounded-[6px] bg-blush-dawn">
+        <div className="flex items-center gap-2.5 rounded-[8px] bg-deep-ocean/85 p-2.5 sm:gap-3 sm:p-3">
+          <div className="relative size-12 shrink-0 overflow-hidden rounded-[6px] bg-blush-dawn sm:size-14">
             {item.image_url ? (
               <Image
                 src={item.image_url}
@@ -809,10 +809,10 @@ function AdminCompleteItemModalInner({
             )}
           </div>
           <div className="min-w-0 flex-1">
-            <p className="truncate text-[16px] font-bold text-white">
+            <p className="truncate text-[15px] font-bold text-white sm:text-[16px]">
               {item.name}
             </p>
-            <p className="text-[13px] font-light text-dreamy-sky">
+            <p className="text-[12px] font-light break-words text-dreamy-sky sm:text-[13px]">
               {item.type === "lost" ? "ของหาย" : "เจอของ"} ·{" "}
               {formatBangkokTimeWithUnit(item.occurred_at)}
               {item.location ? ` · ${item.location}` : ""}
@@ -824,7 +824,7 @@ function AdminCompleteItemModalInner({
         <div
           role="tablist"
           aria-label="ประเภทผู้มารับคืน"
-          className="grid w-full grid-cols-2 gap-3 bg-deep-ocean p-2 shadow-[0_4px_0_0_var(--color-sapphire-blue),0_-4px_0_0_var(--color-sapphire-blue),4px_0_0_0_var(--color-sapphire-blue),-4px_0_0_0_var(--color-sapphire-blue)]"
+          className="grid w-full grid-cols-2 gap-2.5 bg-deep-ocean p-1.5 shadow-[0_4px_0_0_var(--color-sapphire-blue),0_-4px_0_0_var(--color-sapphire-blue),4px_0_0_0_var(--color-sapphire-blue),-4px_0_0_0_var(--color-sapphire-blue)] sm:gap-3 sm:p-2"
         >
           <button
             type="button"
@@ -835,7 +835,7 @@ function AdminCompleteItemModalInner({
               setFieldErrors({});
             }}
             className={cn(
-              "relative flex h-[40px] w-full cursor-pointer items-center justify-center p-2 text-[16px] font-bold whitespace-nowrap transition-[background-color,color,box-shadow] duration-200",
+              "relative flex min-h-[40px] w-full cursor-pointer items-center justify-center px-1.5 py-1.5 text-center text-[13px] leading-[1.25] font-bold transition-[background-color,color,box-shadow] duration-200 min-[400px]:text-[14px] sm:h-[40px] sm:p-2 sm:text-[16px] sm:whitespace-nowrap",
               claimerType === "participant"
                 ? "bg-lotus-pink text-deep-ocean shadow-[0_3px_0_0_var(--color-deep-coral),0_-3px_0_0_var(--color-deep-coral),3px_0_0_0_var(--color-deep-coral),-3px_0_0_0_var(--color-deep-coral),inset_0_-3px_0_0_var(--color-lotus-pink-shadow),inset_-3px_0_0_0_var(--color-lotus-pink-shadow)]"
                 : "text-white hover:bg-white/10",
@@ -852,7 +852,7 @@ function AdminCompleteItemModalInner({
               setFieldErrors({});
             }}
             className={cn(
-              "relative flex h-[40px] w-full cursor-pointer items-center justify-center p-2 text-[16px] font-bold whitespace-nowrap transition-[background-color,color,box-shadow] duration-200",
+              "relative flex min-h-[40px] w-full cursor-pointer items-center justify-center px-1.5 py-1.5 text-center text-[13px] leading-[1.25] font-bold transition-[background-color,color,box-shadow] duration-200 min-[400px]:text-[14px] sm:h-[40px] sm:p-2 sm:text-[16px] sm:whitespace-nowrap",
               claimerType === "external"
                 ? "bg-lotus-pink text-deep-ocean shadow-[0_3px_0_0_var(--color-deep-coral),0_-3px_0_0_var(--color-deep-coral),3px_0_0_0_var(--color-deep-coral),-3px_0_0_0_var(--color-deep-coral),inset_0_-3px_0_0_var(--color-lotus-pink-shadow),inset_-3px_0_0_0_var(--color-lotus-pink-shadow)]"
                 : "text-white hover:bg-white/10",
@@ -896,6 +896,7 @@ function AdminCompleteItemModalInner({
                   placeholder="เช่น somchai01"
                   className={cn(
                     INPUT_CLASS,
+                    "flex-1",
                     (fieldErrors.claimerUsername || lookupError) &&
                       "ring-2 ring-lotus-pink",
                   )}
@@ -904,7 +905,7 @@ function AdminCompleteItemModalInner({
                   type="button"
                   disabled={isBusy || lookupUser.isPending}
                   onClick={() => void handleVerifyUsername()}
-                  className="inline-flex h-[40px] shrink-0 cursor-pointer items-center gap-1.5 bg-azure-blue px-4 text-[14px] font-bold whitespace-nowrap text-white shadow-[0_3px_0_0_var(--color-deep-ocean),0_-3px_0_0_var(--color-deep-ocean),3px_0_0_0_var(--color-deep-ocean),-3px_0_0_0_var(--color-deep-ocean)] transition-[filter,transform] hover:brightness-110 active:translate-y-0.5 disabled:opacity-60"
+                  className="inline-flex h-[40px] shrink-0 cursor-pointer items-center gap-1.5 bg-azure-blue px-3 text-[13px] font-bold whitespace-nowrap text-white shadow-[0_3px_0_0_var(--color-deep-ocean),0_-3px_0_0_var(--color-deep-ocean),3px_0_0_0_var(--color-deep-ocean),-3px_0_0_0_var(--color-deep-ocean)] transition-[filter,transform] hover:brightness-110 active:translate-y-0.5 disabled:opacity-60 sm:px-4 sm:text-[14px]"
                 >
                   {lookupUser.isPending ? (
                     <Loader2
@@ -935,7 +936,7 @@ function AdminCompleteItemModalInner({
                     className="mt-0.5 size-4 shrink-0 text-dreamy-sky"
                     aria-hidden="true"
                   />
-                  <div className="min-w-0">
+                  <div className="min-w-0 break-words">
                     <p className="font-bold">
                       {`${verifiedUser.title} ${verifiedUser.first_name} ${verifiedUser.last_name} (${verifiedUser.nickname})`}
                     </p>
@@ -1067,12 +1068,12 @@ function AdminCompleteItemModalInner({
             />
           </div>
 
-          <div className="mt-2 grid w-full grid-cols-2 gap-4">
+          <div className="mt-2 grid w-full grid-cols-2 gap-3 sm:gap-4">
             <button
               type="button"
               disabled={isBusy}
               onClick={onClose}
-              className="relative flex h-[56px] w-full cursor-pointer items-center justify-center bg-white px-6 py-3 text-[20px] leading-[1.2] font-bold tracking-[0.1px] whitespace-nowrap text-deep-ocean shadow-[0_4px_0_0_var(--color-deep-ocean),0_-4px_0_0_var(--color-deep-ocean),4px_0_0_0_var(--color-deep-ocean),-4px_0_0_0_var(--color-deep-ocean),inset_-8px_0_0_0_var(--color-dreamy-sky),inset_0_-8px_0_0_var(--color-dreamy-sky)] transition-[transform,filter] duration-150 hover:brightness-105 active:translate-y-0.5 disabled:opacity-60"
+              className="relative flex h-[48px] w-full cursor-pointer items-center justify-center bg-white px-2.5 py-2.5 text-[15px] leading-[1.2] font-bold tracking-[0.1px] whitespace-nowrap text-deep-ocean shadow-[0_3px_0_0_var(--color-deep-ocean),0_-3px_0_0_var(--color-deep-ocean),3px_0_0_0_var(--color-deep-ocean),-3px_0_0_0_var(--color-deep-ocean),inset_-6px_0_0_0_var(--color-dreamy-sky),inset_0_-6px_0_0_var(--color-dreamy-sky)] transition-[transform,filter] duration-150 hover:brightness-105 active:translate-y-0.5 disabled:opacity-60 min-[400px]:text-[17px] sm:h-[56px] sm:px-6 sm:py-3 sm:text-[20px] sm:shadow-[0_4px_0_0_var(--color-deep-ocean),0_-4px_0_0_var(--color-deep-ocean),4px_0_0_0_var(--color-deep-ocean),-4px_0_0_0_var(--color-deep-ocean),inset_-8px_0_0_0_var(--color-dreamy-sky),inset_0_-8px_0_0_var(--color-dreamy-sky)]"
             >
               ยกเลิก
             </button>
@@ -1080,11 +1081,11 @@ function AdminCompleteItemModalInner({
             <button
               type="submit"
               disabled={isBusy}
-              className="relative flex h-[56px] w-full cursor-pointer items-center justify-center gap-2 bg-lotus-pink px-6 py-3 text-[20px] leading-[1.2] font-bold tracking-[0.1px] whitespace-nowrap text-white shadow-[0_4px_0_0_var(--color-deep-ocean),0_-4px_0_0_var(--color-deep-ocean),4px_0_0_0_var(--color-deep-ocean),-4px_0_0_0_var(--color-deep-ocean),inset_-8px_0_0_0_var(--color-lotus-pink-shadow),inset_0_-8px_0_0_var(--color-lotus-pink-shadow)] transition-[transform,filter] duration-150 hover:brightness-105 active:translate-y-0.5 disabled:opacity-60"
+              className="relative flex h-[48px] w-full cursor-pointer items-center justify-center gap-1.5 bg-lotus-pink px-2.5 py-2.5 text-[15px] leading-[1.2] font-bold tracking-[0.1px] whitespace-nowrap text-white shadow-[0_3px_0_0_var(--color-deep-ocean),0_-3px_0_0_var(--color-deep-ocean),3px_0_0_0_var(--color-deep-ocean),-3px_0_0_0_var(--color-deep-ocean),inset_-6px_0_0_0_var(--color-lotus-pink-shadow),inset_0_-6px_0_0_var(--color-lotus-pink-shadow)] transition-[transform,filter] duration-150 hover:brightness-105 active:translate-y-0.5 disabled:opacity-60 min-[400px]:text-[17px] sm:h-[56px] sm:gap-2 sm:px-6 sm:py-3 sm:text-[20px] sm:shadow-[0_4px_0_0_var(--color-deep-ocean),0_-4px_0_0_var(--color-deep-ocean),4px_0_0_0_var(--color-deep-ocean),-4px_0_0_0_var(--color-deep-ocean),inset_-8px_0_0_0_var(--color-lotus-pink-shadow),inset_0_-8px_0_0_var(--color-lotus-pink-shadow)]"
             >
               {isBusy ? (
                 <>
-                  <Loader2 className="size-5 animate-spin" aria-hidden="true" />
+                  <Loader2 className="size-4 shrink-0 animate-spin sm:size-5" aria-hidden="true" />
                   <span>กำลังปิดเคส...</span>
                 </>
               ) : (
@@ -1151,19 +1152,19 @@ function AdminDoneDetailModalInner({
       role="dialog"
       aria-modal="true"
       aria-labelledby="admin-done-modal-title"
-      className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-deep-ocean/75 p-4 backdrop-blur-[4px]"
+      className="fixed inset-0 z-[60] flex items-start justify-center overflow-y-auto bg-deep-ocean/75 px-3 py-4 backdrop-blur-[4px] sm:p-4"
       onClick={() => {
         if (!deleteItem.isPending) onClose();
       }}
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="my-auto flex w-full max-w-[520px] animate-[home-popover-enter_220ms_cubic-bezier(0.22,1,0.36,1)_both] flex-col gap-4 rounded-[16px] border border-white/20 bg-twilight-indigo/95 px-6 py-7 shadow-[0_24px_60px_rgba(10,18,48,0.65)] backdrop-blur-md motion-reduce:animate-none"
+        className="my-auto flex w-full max-w-[520px] animate-[home-popover-enter_220ms_cubic-bezier(0.22,1,0.36,1)_both] flex-col gap-4 rounded-[16px] border border-white/20 bg-twilight-indigo/95 px-4 py-5 shadow-[0_24px_60px_rgba(10,18,48,0.65)] backdrop-blur-md motion-reduce:animate-none sm:px-6 sm:py-7"
       >
         <div className="flex items-center justify-between gap-2">
           <h3
             id="admin-done-modal-title"
-            className="text-[20px] leading-[1.2] font-bold tracking-[0.1px] text-white"
+            className="min-w-0 text-[17px] leading-[1.2] font-bold tracking-[0.1px] text-white sm:text-[20px]"
           >
             รายละเอียดเคสที่ปิดแล้ว
           </h3>
@@ -1172,7 +1173,7 @@ function AdminDoneDetailModalInner({
             disabled={deleteItem.isPending}
             onClick={onClose}
             aria-label="ปิดหน้าต่าง"
-            className="flex size-8 cursor-pointer items-center justify-center rounded-full text-white/80 transition-colors hover:bg-white/10 hover:text-white"
+            className="flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-full text-white/80 transition-colors hover:bg-white/10 hover:text-white"
           >
             <X className="size-5" aria-hidden="true" />
           </button>
@@ -1222,7 +1223,7 @@ function AdminDoneDetailModalInner({
           </div>
         </div>
 
-        <div className="flex flex-col gap-2 rounded-[8px] bg-deep-ocean/90 p-4 text-[14px] text-white">
+        <div className="flex flex-col gap-2 rounded-[8px] bg-deep-ocean/90 p-3 text-[14px] break-words text-white sm:p-4">
           <p className="text-[18px] font-bold">{item.name}</p>
           <p className="text-dreamy-sky">
             ประเภท:{" "}
@@ -1281,7 +1282,7 @@ function AdminDoneDetailModalInner({
           </div>
         </div>
 
-        <div className="flex items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center justify-between gap-3">
           {confirmDelete ? (
             <div className="flex items-center gap-2">
               <button

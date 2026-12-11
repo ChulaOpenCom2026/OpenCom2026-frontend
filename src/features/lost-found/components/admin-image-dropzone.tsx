@@ -164,8 +164,8 @@ export function AdminImageDropzone({
             <span className="text-[14px] font-medium">กำลังอัปโหลดรูปภาพ...</span>
           </div>
         ) : previewSrc ? (
-          <div className="flex w-full items-center gap-3 px-1">
-            <div className="relative size-[92px] shrink-0 overflow-hidden rounded-[6px] border border-dreamy-sky/30 bg-deep-midnight">
+          <div className="flex w-full items-center gap-2.5 px-0.5 sm:gap-3 sm:px-1">
+            <div className="relative size-[72px] shrink-0 overflow-hidden rounded-[6px] border border-dreamy-sky/30 bg-deep-midnight sm:size-[92px]">
               <Image
                 src={previewSrc}
                 alt="ตัวอย่างรูปภาพที่เลือก"
@@ -180,12 +180,12 @@ export function AdminImageDropzone({
                 {file ? file.name : "รูปภาพปัจจุบัน"}
               </p>
 
-              <div className="flex flex-wrap items-center gap-3">
+              <div className="flex flex-wrap items-center gap-2 sm:gap-3">
                 <button
                   type="button"
                   disabled={disabled}
                   onClick={() => inputRef.current?.click()}
-                  className="relative flex h-[34px] cursor-pointer items-center justify-center bg-white px-4 text-[13px] leading-[1.6] font-bold text-lotus-pink shadow-[0_3px_0_0_var(--color-lotus-pink-shadow),0_-3px_0_0_var(--color-lotus-pink-shadow),3px_0_0_0_var(--color-lotus-pink-shadow),-3px_0_0_0_var(--color-lotus-pink-shadow),inset_-3px_0_0_0_var(--color-lotus-pink),inset_0_-3px_0_0_var(--color-lotus-pink)] transition-[filter,transform] duration-150 hover:brightness-105 active:translate-y-0.5 disabled:opacity-60"
+                  className="relative flex h-[34px] cursor-pointer items-center justify-center bg-white px-3 text-[13px] leading-[1.6] font-bold whitespace-nowrap text-lotus-pink shadow-[0_3px_0_0_var(--color-lotus-pink-shadow),0_-3px_0_0_var(--color-lotus-pink-shadow),3px_0_0_0_var(--color-lotus-pink-shadow),-3px_0_0_0_var(--color-lotus-pink-shadow),inset_-3px_0_0_0_var(--color-lotus-pink),inset_0_-3px_0_0_var(--color-lotus-pink)] transition-[filter,transform] duration-150 hover:brightness-105 active:translate-y-0.5 disabled:opacity-60 sm:px-4"
                 >
                   เปลี่ยนรูป
                 </button>
@@ -201,7 +201,7 @@ export function AdminImageDropzone({
                         onClearExisting?.();
                       }
                     }}
-                    className="inline-flex h-[34px] cursor-pointer items-center gap-1 rounded-[4px] border border-white/25 bg-white/10 px-3 text-[13px] font-bold text-white transition-colors hover:bg-white/20 disabled:opacity-60"
+                    className="inline-flex h-[34px] cursor-pointer items-center gap-1 rounded-[4px] border border-white/25 bg-white/10 px-2.5 text-[13px] font-bold whitespace-nowrap text-white transition-colors hover:bg-white/20 disabled:opacity-60 sm:px-3"
                   >
                     <Trash2 className="size-3.5" aria-hidden="true" />
                     <span>ลบรูป</span>
@@ -212,16 +212,16 @@ export function AdminImageDropzone({
           </div>
         ) : (
           <>
-            <div className="flex items-center gap-2">
+            <div className="flex items-center justify-center gap-2 text-center">
               <Image
                 src="/images/admin/upload-camera.svg"
                 alt=""
                 width={24}
                 height={24}
                 unoptimized
-                className="block shrink-0"
+                className="block size-5 shrink-0 sm:size-6"
               />
-              <p className="text-[16px] leading-[1.6] font-light text-dreamy-sky">
+              <p className="text-[14px] leading-[1.5] font-light text-dreamy-sky sm:text-[16px] sm:leading-[1.6]">
                 ลากรูปหรือเลือกไฟล์มาวาง
               </p>
             </div>
@@ -230,7 +230,7 @@ export function AdminImageDropzone({
               type="button"
               disabled={disabled}
               onClick={() => inputRef.current?.click()}
-              className="relative flex h-[40px] w-[182px] cursor-pointer items-center justify-center bg-white px-4 py-2 text-[14px] leading-[1.6] font-bold whitespace-nowrap text-lotus-pink shadow-[0_4px_0_0_var(--color-lotus-pink-shadow),0_-4px_0_0_var(--color-lotus-pink-shadow),4px_0_0_0_var(--color-lotus-pink-shadow),-4px_0_0_0_var(--color-lotus-pink-shadow),inset_-4px_0_0_0_var(--color-lotus-pink),inset_0_-4px_0_0_var(--color-lotus-pink)] transition-[transform,filter] duration-150 hover:brightness-105 active:translate-y-0.5 disabled:opacity-60"
+              className="relative flex h-[40px] w-full max-w-[182px] cursor-pointer items-center justify-center bg-white px-4 py-2 text-[14px] leading-[1.6] font-bold whitespace-nowrap text-lotus-pink shadow-[0_4px_0_0_var(--color-lotus-pink-shadow),0_-4px_0_0_var(--color-lotus-pink-shadow),4px_0_0_0_var(--color-lotus-pink-shadow),-4px_0_0_0_var(--color-lotus-pink-shadow),inset_-4px_0_0_0_var(--color-lotus-pink),inset_0_-4px_0_0_var(--color-lotus-pink)] transition-[transform,filter] duration-150 hover:brightness-105 active:translate-y-0.5 disabled:opacity-60"
             >
               เลือกไฟล์
             </button>
