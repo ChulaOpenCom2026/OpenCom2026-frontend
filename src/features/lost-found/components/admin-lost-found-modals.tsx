@@ -1,12 +1,13 @@
 "use client";
 
-import { CheckCircle2, Loader2, Trash2, UserCheck, X } from "lucide-react";
+import { CheckCircle2, Loader2, RefreshCw, Trash2, UserCheck, X } from "lucide-react";
 import Image from "next/image";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import {
   getLostFoundErrorMessage,
+  useAdminLostFoundItem,
   useCompleteLostFoundItem,
   useDeleteLostFoundItem,
   useLookupUserByUsername,
@@ -1127,9 +1128,20 @@ function AdminDoneDetailModalInner({
   onDeleted,
 }: Omit<AdminDoneDetailModalProps, "item"> & { item: AdminLostFoundItem }) {
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const [evidenceLoadError, setEvidenceLoadError] = useState(false);
   const deleteItem = useDeleteLostFoundItem();
+  const detailQuery = useAdminLostFoundItem(item.id);
+
+  const displayItem = detailQuery.data ?? item;
+  const hasClaimEvidencePath = Boolean(displayItem.claim_evidence_image_path);
+  const claimEvidenceUrl = detailQuery.data?.claim_evidence_image_url ?? null;
 
   useModalEscape(true, onClose, deleteItem.isPending);
+
+  function handleRetryEvidence() {
+    setEvidenceLoadError(false);
+    void detailQuery.refetch();
+  }
 
   async function handleDelete() {
     if (deleteItem.isPending) return;
@@ -1185,10 +1197,10 @@ function AdminDoneDetailModalInner({
               รูปภาพสิ่งของ
             </span>
             <div className="relative aspect-square w-full overflow-hidden rounded-[8px] bg-deep-ocean">
-              {item.image_url ? (
+              {displayItem.image_url ? (
                 <Image
-                  src={item.image_url}
-                  alt={item.name}
+                  src={displayItem.image_url}
+                  alt={displayItem.name}
                   fill
                   unoptimized
                   className="object-cover"
@@ -1206,77 +1218,96 @@ function AdminDoneDetailModalInner({
               หลักฐานการส่งมอบคืน
             </span>
             <div className="relative aspect-square w-full overflow-hidden rounded-[8px] bg-deep-ocean">
-              {item.claim_evidence_image_url ? (
+              {!hasClaimEvidencePath ? (
+                <div className="flex size-full items-center justify-center text-[13px] text-dreamy-sky/70">
+                  ไม่มีรูปภาพหลักฐาน
+                </div>
+              ) : detailQuery.isPending || detailQuery.isFetching ? (
+                <div className="flex size-full flex-col items-center justify-center gap-2 px-3 text-center text-[13px] text-dreamy-sky">
+                  <Loader2 className="size-6 animate-spin text-lotus-pink" aria-hidden="true" />
+                  <span>กำลังโหลดรูปหลักฐาน...</span>
+                </div>
+              ) : detailQuery.isError || !claimEvidenceUrl || evidenceLoadError ? (
+                <div className="flex size-full flex-col items-center justify-center gap-2.5 px-3 text-center text-[13px] text-dreamy-sky">
+                  <span>ไม่สามารถโหลดรูปหลักฐานได้</span>
+                  <button
+                    type="button"
+                    onClick={handleRetryEvidence}
+                    className="inline-flex cursor-pointer items-center gap-1.5 rounded-[4px] bg-azure-blue px-3 py-1.5 text-[12px] font-bold text-white transition-[filter] hover:brightness-110"
+                  >
+                    <RefreshCw className="size-3.5" aria-hidden="true" />
+                    <span>โหลดใหม่</span>
+                  </button>
+                </div>
+              ) : (
                 <Image
-                  src={item.claim_evidence_image_url}
+                  key={claimEvidenceUrl}
+                  src={claimEvidenceUrl}
                   alt="หลักฐานการส่งมอบคืน"
                   fill
                   unoptimized
                   className="object-cover"
+                  onError={() => setEvidenceLoadError(true)}
                 />
-              ) : (
-                <div className="flex size-full items-center justify-center text-[13px] text-dreamy-sky/70">
-                  ไม่มีรูปภาพหลักฐาน
-                </div>
               )}
             </div>
           </div>
         </div>
 
         <div className="flex flex-col gap-2 rounded-[8px] bg-deep-ocean/90 p-3 text-[14px] break-words text-white sm:p-4">
-          <p className="text-[18px] font-bold">{item.name}</p>
+          <p className="text-[18px] font-bold">{displayItem.name}</p>
           <p className="text-dreamy-sky">
             ประเภท:{" "}
             <span className="text-white">
-              {item.type === "lost" ? "ของหาย" : "เจอของ"}
+              {displayItem.type === "lost" ? "ของหาย" : "เจอของ"}
             </span>
             {" · "}
             เวลาแจ้ง:{" "}
             <span className="text-white">
-              {formatBangkokTimeWithUnit(item.occurred_at)}
+              {formatBangkokTimeWithUnit(displayItem.occurred_at)}
             </span>
             {" · "}
             ปิดเคส:{" "}
             <span className="text-white">
-              {formatBangkokTimeWithUnit(item.completed_at ?? item.updated_at)}
+              {formatBangkokTimeWithUnit(displayItem.completed_at ?? displayItem.updated_at)}
             </span>
           </p>
 
-          {item.location ? (
+          {displayItem.location ? (
             <p className="text-dreamy-sky">
               สถานที่พบล่าสุด:{" "}
-              <span className="text-white">{item.location}</span>
+              <span className="text-white">{displayItem.location}</span>
             </p>
           ) : null}
 
-          {item.description ? (
+          {displayItem.description ? (
             <p className="text-dreamy-sky">
-              รายละเอียด: <span className="text-white">{item.description}</span>
+              รายละเอียด: <span className="text-white">{displayItem.description}</span>
             </p>
           ) : null}
 
-          {item.reporter_nickname || item.reporter_phone ? (
+          {displayItem.reporter_nickname || displayItem.reporter_phone ? (
             <p className="text-dreamy-sky">
               ผู้แจ้ง:{" "}
               <span className="text-white">
-                {item.reporter_nickname ?? "-"}
-                {item.reporter_phone ? ` (${item.reporter_phone})` : ""}
+                {displayItem.reporter_nickname ?? "-"}
+                {displayItem.reporter_phone ? ` (${displayItem.reporter_phone})` : ""}
               </span>
             </p>
           ) : null}
 
           <div className="mt-1 border-t border-white/15 pt-2">
             <p className="font-bold text-lotus-pink">ข้อมูลผู้รับคืน</p>
-            {item.claimer_type === "participant" ? (
+            {displayItem.claimer_type === "participant" ? (
               <p className="text-white">
-                ผู้ร่วมงาน: @{item.claimer_username ?? "-"}
-                {item.claimer_name ? ` (${item.claimer_name})` : ""}
+                ผู้ร่วมงาน: @{displayItem.claimer_username ?? "-"}
+                {displayItem.claimer_name ? ` (${displayItem.claimer_name})` : ""}
               </p>
             ) : (
               <p className="text-white">
-                บุคคลภายนอก: {item.claimer_name ?? "-"}{" "}
-                {item.claimer_phone ? `· ${item.claimer_phone}` : ""}
-                {item.claimer_phone_verified ? " (โทรยืนยันแล้ว)" : ""}
+                บุคคลภายนอก: {displayItem.claimer_name ?? "-"}{" "}
+                {displayItem.claimer_phone ? `· ${displayItem.claimer_phone}` : ""}
+                {displayItem.claimer_phone_verified ? " (โทรยืนยันแล้ว)" : ""}
               </p>
             )}
           </div>

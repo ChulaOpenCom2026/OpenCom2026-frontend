@@ -68,7 +68,7 @@ export const lostFoundUploadUrlResponseSchema = z.object({
   upload_url: z.string(),
   token: z.string(),
   path: z.string(),
-  public_url: z.string(),
+  public_url: z.string().nullable(),
 });
 
 export const createLostItemSchema = z.object({
