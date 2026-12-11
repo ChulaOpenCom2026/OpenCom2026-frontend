@@ -102,6 +102,17 @@ export async function getAdminWorkshopMetrics(): Promise<AdminWorkshopMetricsRes
   return data.data;
 }
 
+export type AdminWorkshopCancelReason = "สละสิทธิ์" | "สแกนผิดห้อง";
+
+export interface AdminCancelWorkshopRegistrationResponse {
+  id: string;
+  session_id: string;
+  status: "registered" | "cancelled";
+  registered_at: string;
+  joined_at: string | null;
+  cancelled_at: string | null;
+}
+
 /** GET /api/monitor/workshops/sessions/:sessionId/registrants */
 export async function getAdminWorkshopSessionRegistrants(
   sessionId: string,
@@ -111,6 +122,18 @@ export async function getAdminWorkshopSessionRegistrants(
     {
       params: { page: 1, pageSize: 100 },
     },
+  );
+  return data.data;
+}
+
+/** POST /api/workshops/registrations/:registrationId/cancel */
+export async function adminCancelWorkshopRegistration(
+  registrationId: string,
+  reason: AdminWorkshopCancelReason,
+): Promise<AdminCancelWorkshopRegistrationResponse> {
+  const { data } = await api.post<ApiSuccessResponse<AdminCancelWorkshopRegistrationResponse>>(
+    `/workshops/registrations/${registrationId}/cancel`,
+    { reason },
   );
   return data.data;
 }

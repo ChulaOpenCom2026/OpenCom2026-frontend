@@ -63,8 +63,8 @@ const ADMIN_FEATURE_CARDS: readonly AdminFeatureCardItem[] = [
   },
   {
     id: "workshop",
-    href: "/admin/workshops",
-    ariaLabel: "ไปที่หน้าจัดการ Workshop",
+    href: "/admin/workshop",
+    ariaLabel: "ไปที่หน้ายกเลิกสิทธิ์ Workshop",
     titleLines: [
       { text: "Workshop", sizeClass: "text-[40px] tracking-[0.6px]" },
     ],
