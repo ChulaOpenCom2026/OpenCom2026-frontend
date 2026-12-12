@@ -8,6 +8,8 @@ import {
   MODAL_WINDOW_CLASS,
 } from "@/features/qa/components/qa-modals";
 import { QaPixelButton } from "@/features/qa/components/pixel-button";
+import type { MyWorkshopTicket } from "../types";
+import { formatTimeRange } from "../utils";
 
 // The workshop modals share the QA modal shell and icons (same Figma modal component).
 
@@ -70,6 +72,7 @@ export function JoinedWorkshopModal({ open, onOpenChange }: ModalProps) {
 interface CancelWorkshopModalProps extends ModalProps {
   onConfirmCancel: () => void;
   isPending?: boolean;
+  ticket?: MyWorkshopTicket | null;
 }
 
 /** Figma "Workshop Registration: Modal – Cancel Workshop" */
@@ -78,6 +81,7 @@ export function CancelWorkshopModal({
   onOpenChange,
   onConfirmCancel,
   isPending = false,
+  ticket,
 }: CancelWorkshopModalProps) {
   return (
     <DialogPrimitive.Root open={open} onOpenChange={onOpenChange}>
@@ -106,6 +110,12 @@ export function CancelWorkshopModal({
                   <span className="inline-block">แน่ใจหรือว่าจะยกเลิก</span>
                   <span className="inline-block">การลงทะเบียน</span>
                 </DialogPrimitive.Description>
+                {ticket ? (
+                  <p className="text-[14px] leading-[1.5] font-medium text-twilight-indigo">
+                    {ticket.workshop.name} (
+                    {formatTimeRange(ticket.session.start_at, ticket.session.end_at)})
+                  </p>
+                ) : null}
               </div>
 
               <div className="flex w-full items-center justify-center gap-4">

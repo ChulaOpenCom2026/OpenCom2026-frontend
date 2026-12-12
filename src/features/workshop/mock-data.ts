@@ -79,12 +79,17 @@ export const MOCK_SESSIONS: readonly WorkshopSession[] = MOCK_WORKSHOPS.flatMap(
   }))
 );
 
+const cyberSecurity = MOCK_WORKSHOPS[0];
+const cyberSecurityAt13 = MOCK_SESSIONS.find(
+  (session) => session.workshop_id === cyberSecurity.id && session.start_at === at("13:00")
+)!;
+
 const webDevelopment = MOCK_WORKSHOPS[2];
 const webDevelopmentAt11 = MOCK_SESSIONS.find(
   (session) => session.workshop_id === webDevelopment.id && session.start_at === at("11:00")
 )!;
 
-export const MOCK_MY_TICKET: MyWorkshopTicket | null = {
+export const MOCK_MY_TICKET: MyWorkshopTicket = {
   registration_id: "c0ffee00-1234-4abc-9def-000000000503",
   status: "registered",
   registered_at: at("10:31"),
@@ -102,3 +107,25 @@ export const MOCK_MY_TICKET: MyWorkshopTicket | null = {
     is_cancelled: webDevelopmentAt11.is_cancelled,
   },
 };
+
+export const MOCK_MY_TICKETS: readonly MyWorkshopTicket[] = [
+  MOCK_MY_TICKET,
+  {
+    registration_id: "c0ffee00-1234-4abc-9def-000000000501",
+    status: "registered",
+    registered_at: at("10:35"),
+    joined_at: null,
+    can_cancel: true,
+    workshop: {
+      id: cyberSecurity.id,
+      name: cyberSecurity.name,
+      location: cyberSecurity.location,
+    },
+    session: {
+      id: cyberSecurityAt13.id,
+      start_at: cyberSecurityAt13.start_at,
+      end_at: cyberSecurityAt13.end_at,
+      is_cancelled: cyberSecurityAt13.is_cancelled,
+    },
+  },
+];

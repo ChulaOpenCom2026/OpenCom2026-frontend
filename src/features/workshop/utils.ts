@@ -50,22 +50,69 @@ export function getWorkshopImageSrc(workshopName: string): string {
   return match?.src ?? DEFAULT_WORKSHOP_IMAGE;
 }
 
+/**
+ * Returns true when two half-open intervals [startA, endA) and [startB, endB) intersect.
+ * Back-to-back sessions (end === start) do not overlap.
+ */
+export function doTimeRangesOverlap(
+  startA: string,
+  endA: string,
+  startB: string,
+  endB: string,
+): boolean {
+  const aStart = Date.parse(startA);
+  const aEnd = Date.parse(endA);
+  const bStart = Date.parse(startB);
+  const bEnd = Date.parse(endB);
+  if (Number.isNaN(aStart) || Number.isNaN(aEnd) || Number.isNaN(bStart) || Number.isNaN(bEnd)) {
+    return false;
+  }
+  return aStart < bEnd && bStart < aEnd;
+}
+
+/**
+ * Returns true if `session` overlaps any other active, non-cancelled workshop ticket
+ * held by the user. Cancelled registrations and cancelled sessions are ignored.
+ */
+export function hasOverlappingTicket(
+  session: WorkshopSession,
+  myTickets: readonly MyWorkshopTicket[],
+): boolean {
+  return myTickets.some(
+    (ticket) =>
+      ticket.status === "registered" &&
+      !ticket.session.is_cancelled &&
+      ticket.session.id !== session.id &&
+      doTimeRangesOverlap(
+        session.start_at,
+        session.end_at,
+        ticket.session.start_at,
+        ticket.session.end_at,
+      ),
+  );
+}
+
 export function getSessionStatus(
   session: WorkshopSession,
-  myTicket: MyWorkshopTicket | null,
-  now: number
+  myTickets: readonly MyWorkshopTicket[],
+  now: number,
 ): WorkshopCardStatus {
-  if (myTicket?.status === "registered" && myTicket.session.id === session.id) {
+  if (
+    myTickets.some((ticket) => ticket.status === "registered" && ticket.session.id === session.id)
+  ) {
     return "registered";
   }
   if (session.is_cancelled || now >= Date.parse(session.registration_close_at)) {
     return "closed";
   }
-  if (now < Date.parse(session.registration_open_at)) {
-    return "not-open-yet";
-  }
   if (typeof session.registered_count === "number" && session.registered_count >= session.capacity) {
     return "full";
+  }
+  if (hasOverlappingTicket(session, myTickets)) {
+    return "overlap";
+  }
+  if (now < Date.parse(session.registration_open_at)) {
+    return "not-open-yet";
   }
   return "open";
 }

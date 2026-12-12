@@ -2,6 +2,10 @@
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
+import {
+  WORKSHOP_CATALOG_QUERY_KEY,
+  WORKSHOP_MY_TICKET_QUERY_KEY,
+} from "@/features/workshop/hooks/use-workshop";
 import { ApiError } from "@/lib/api";
 import {
   MY_QA_TICKET_STREAM_URL,
@@ -13,8 +17,9 @@ import {
   joinQaSessionQueue,
   parseQaTicketSnapshotEvent,
 } from "../api/ticket.api";
+import type { MyWorkshopTicket } from "../types";
 
-export const MY_WORKSHOP_TICKET_QUERY_KEY = ["tickets", "workshop", "me"] as const;
+export const MY_WORKSHOP_TICKET_QUERY_KEY = WORKSHOP_MY_TICKET_QUERY_KEY;
 export const MY_QA_TICKET_QUERY_KEY = ["tickets", "qa", "me"] as const;
 export const QA_SESSIONS_QUERY_KEY = ["qa", "sessions"] as const;
 
@@ -136,9 +141,14 @@ export function useCancelWorkshopRegistration() {
 
   return useMutation({
     mutationFn: cancelMyWorkshopTicket,
-    onSuccess: async () => {
-      queryClient.setQueryData(MY_WORKSHOP_TICKET_QUERY_KEY, null);
-      await queryClient.invalidateQueries({ queryKey: MY_WORKSHOP_TICKET_QUERY_KEY });
+    onSuccess: async (_data, registrationId) => {
+      queryClient.setQueryData<MyWorkshopTicket[]>(MY_WORKSHOP_TICKET_QUERY_KEY, (prev) =>
+        prev ? prev.filter((ticket) => ticket.registration_id !== registrationId) : [],
+      );
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: MY_WORKSHOP_TICKET_QUERY_KEY }),
+        queryClient.invalidateQueries({ queryKey: WORKSHOP_CATALOG_QUERY_KEY }),
+      ]);
     },
     onError: (error) => {
       if (error instanceof ApiError && (error.status === 404 || error.status === 409)) {

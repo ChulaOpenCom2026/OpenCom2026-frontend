@@ -7,6 +7,7 @@ import {
   getWorkshopCatalog,
   registerWorkshopSession,
 } from "../api/workshop.api";
+import type { MyWorkshopTicket } from "../types";
 
 export const WORKSHOP_CATALOG_QUERY_KEY = ["workshops", "catalog"] as const;
 export const WORKSHOP_MY_TICKET_QUERY_KEY = ["workshops", "my-ticket"] as const;
@@ -49,8 +50,10 @@ export function useCancelWorkshopRegistration() {
 
   return useMutation({
     mutationFn: (registrationId: string) => cancelWorkshopRegistration(registrationId),
-    onSuccess: () => {
-      queryClient.setQueryData(WORKSHOP_MY_TICKET_QUERY_KEY, null);
+    onSuccess: (_data, registrationId) => {
+      queryClient.setQueryData<MyWorkshopTicket[]>(WORKSHOP_MY_TICKET_QUERY_KEY, (prev) =>
+        prev ? prev.filter((ticket) => ticket.registration_id !== registrationId) : [],
+      );
       void queryClient.invalidateQueries({ queryKey: WORKSHOP_MY_TICKET_QUERY_KEY });
       void queryClient.invalidateQueries({ queryKey: WORKSHOP_CATALOG_QUERY_KEY });
     },

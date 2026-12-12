@@ -38,7 +38,7 @@ export interface WorkshopRegistrationSummary {
   cancelled_at: string | null;
 }
 
-/** GET /api/workshops/registrations/me (null when the user has no active registration) */
+/** GET /api/workshops/registrations/me item (endpoint returns MyWorkshopTicket[] sorted by session.start_at asc) */
 export interface MyWorkshopTicket {
   registration_id: string;
   status: "registered" | "cancelled";
@@ -49,5 +49,11 @@ export interface MyWorkshopTicket {
   session: Pick<WorkshopSession, "id" | "start_at" | "end_at" | "is_cancelled">;
 }
 
-/** Workshop Card variants (Figma > Workshop Card > Status) */
-export type WorkshopCardStatus = "open" | "not-open-yet" | "full" | "closed" | "registered";
+/** Workshop Card variants (Figma > Workshop Card > Status + schedule overlap) */
+export type WorkshopCardStatus =
+  | "open"
+  | "not-open-yet"
+  | "full"
+  | "closed"
+  | "registered"
+  | "overlap";

@@ -7,11 +7,11 @@ interface WorkshopListProps {
   workshops: readonly Workshop[];
   /** Sessions of the selected time slot */
   sessions: readonly WorkshopSession[];
-  myTicket: MyWorkshopTicket | null;
+  myTickets: readonly MyWorkshopTicket[];
   now: number;
 }
 
-export function WorkshopList({ workshops, sessions, myTicket, now }: WorkshopListProps) {
+export function WorkshopList({ workshops, sessions, myTickets, now }: WorkshopListProps) {
   const items = sessions
     .filter((session) => !session.is_cancelled)
     .flatMap((session) => {
@@ -40,7 +40,7 @@ export function WorkshopList({ workshops, sessions, myTicket, now }: WorkshopLis
             <WorkshopCard
               workshop={workshop}
               session={session}
-              status={getSessionStatus(session, myTicket, now)}
+              status={getSessionStatus(session, myTickets, now)}
             />
           </ScrollReveal>
         </li>

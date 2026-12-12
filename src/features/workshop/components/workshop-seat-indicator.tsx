@@ -12,6 +12,7 @@ interface WorkshopSeatIndicatorProps {
 function seatLabel({ status, registered, capacity, opensAt }: WorkshopSeatIndicatorProps) {
   switch (status) {
     case "open":
+    case "overlap":
       if (typeof registered === "number") {
         return `เหลือ ${Math.max(0, capacity - registered)} ที่นั่ง`;
       }
@@ -30,7 +31,7 @@ function seatLabel({ status, registered, capacity, opensAt }: WorkshopSeatIndica
 /** "29/30 เหลือ 1 ที่นั่ง" block on the Workshop Card */
 export function WorkshopSeatIndicator(props: WorkshopSeatIndicatorProps) {
   const { status, registered, capacity } = props;
-  const muted = status === "full" || status === "closed";
+  const muted = status === "full" || status === "closed" || status === "overlap";
   const strong = status === "registered";
 
   return (

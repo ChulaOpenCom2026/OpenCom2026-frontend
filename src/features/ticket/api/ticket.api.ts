@@ -1,7 +1,7 @@
 import { API_BASE_URL, ApiError, api, type ApiSuccessResponse } from "@/lib/api";
 import {
   myQaTicketResponseSchema,
-  myWorkshopTicketSchema,
+  myWorkshopTicketsSchema,
   qaSessionSummarySchema,
   qaTicketSummarySchema,
   workshopRegistrationSummarySchema,
@@ -33,19 +33,14 @@ export function parseQaTicketSnapshotEvent(
   }
 }
 
-/** GET /api/workshops/registrations/me — returns active workshop ticket or null */
-export async function getMyWorkshopTicket(): Promise<MyWorkshopTicket | null> {
+/** GET /api/workshops/registrations/me — returns active workshop tickets sorted chronologically */
+export async function getMyWorkshopTicket(): Promise<MyWorkshopTicket[]> {
   try {
-    const { data } = await api.get<ApiSuccessResponse<MyWorkshopTicket | null>>(
-      "/workshops/registrations/me",
-    );
-    if (data.data === null) {
-      return null;
-    }
-    return myWorkshopTicketSchema.parse(data.data);
+    const { data } = await api.get<ApiSuccessResponse<unknown>>("/workshops/registrations/me");
+    return myWorkshopTicketsSchema.parse(data.data);
   } catch (error) {
     if (error instanceof ApiError && error.status === 401) {
-      return null;
+      return [];
     }
     throw error;
   }

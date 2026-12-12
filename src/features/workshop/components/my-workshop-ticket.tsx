@@ -1,24 +1,38 @@
 import { TicketInfoCard } from "@/features/ticket/components/ticket-info-card";
 import type { MyWorkshopTicket } from "../types";
 
-interface MyWorkshopTicketCardProps {
-  ticket: MyWorkshopTicket;
-  onCancel: () => void;
-  isCancelling?: boolean;
+interface MyWorkshopTicketListProps {
+  tickets: readonly MyWorkshopTicket[];
+  onCancel: (ticket: MyWorkshopTicket) => void;
+  cancellingRegistrationId?: string | null;
 }
 
 /**
- * Reuses the shared TicketInfoCard from `/my-ticket` so the Workshop ticket stub
- * and room photo look identical across `/workshops` and `/my-ticket`.
+ * Renders the user's active Workshop tickets as a vertical list using the shared
+ * TicketInfoCard stub and per-workshop cover artwork from `/my-ticket`.
  */
-export function MyWorkshopTicketCard({
-  ticket,
+export function MyWorkshopTicketList({
+  tickets,
   onCancel,
-  isCancelling = false,
-}: MyWorkshopTicketCardProps) {
+  cancellingRegistrationId = null,
+}: MyWorkshopTicketListProps) {
+  if (tickets.length === 0) {
+    return null;
+  }
+
   return (
     <section aria-label="Workshop ที่ลงทะเบียนไว้" className="w-full">
-      <TicketInfoCard ticket={ticket} onCancel={onCancel} isCancelling={isCancelling} />
+      <ul className="flex w-full flex-col items-center gap-6">
+        {tickets.map((ticket) => (
+          <li key={ticket.registration_id} className="w-full">
+            <TicketInfoCard
+              ticket={ticket}
+              onCancel={() => onCancel(ticket)}
+              isCancelling={cancellingRegistrationId === ticket.registration_id}
+            />
+          </li>
+        ))}
+      </ul>
     </section>
   );
 }

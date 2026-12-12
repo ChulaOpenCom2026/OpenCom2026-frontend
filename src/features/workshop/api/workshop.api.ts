@@ -43,16 +43,16 @@ export async function getWorkshopCatalog(): Promise<WorkshopCatalogData> {
   return { workshops, sessions };
 }
 
-/** GET /api/workshops/registrations/me — current user's active workshop ticket (null when unauthenticated or none) */
-export async function getMyWorkshopRegistration(): Promise<MyWorkshopTicket | null> {
+/** GET /api/workshops/registrations/me — current user's active workshop tickets sorted by start_at asc */
+export async function getMyWorkshopRegistration(): Promise<MyWorkshopTicket[]> {
   try {
-    const { data } = await api.get<ApiSuccessResponse<MyWorkshopTicket | null>>(
+    const { data } = await api.get<ApiSuccessResponse<MyWorkshopTicket[]>>(
       "/workshops/registrations/me",
     );
-    return data.data;
+    return Array.isArray(data.data) ? data.data : [];
   } catch (error) {
     if (error instanceof ApiError && error.status === 401) {
-      return null;
+      return [];
     }
     throw error;
   }

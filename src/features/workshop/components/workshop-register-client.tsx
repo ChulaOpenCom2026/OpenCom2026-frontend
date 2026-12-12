@@ -23,6 +23,12 @@ function toThaiRegisterError(error: unknown): string {
     if (msg.includes("full")) {
       return "รอบ Workshop นี้เต็มแล้ว กรุณาเลือกรอบหรือห้องอื่น";
     }
+    if (msg.includes("already registered")) {
+      return "คุณลงทะเบียนรอบ Workshop นี้ไปแล้ว";
+    }
+    if (msg.includes("overlap")) {
+      return "รอบ Workshop นี้มีเวลาซ้อนทับกับรอบที่คุณลงทะเบียนไว้แล้ว กรุณาเลือกรอบเวลาอื่น หรือยกเลิกรอบเดิมก่อน";
+    }
     if (msg.includes("already have an active")) {
       return "คุณมีบัตรลงทะเบียน Workshop อยู่แล้ว กรุณายกเลิกบัตรเดิมก่อนลงทะเบียนรอบใหม่";
     }

@@ -8,12 +8,15 @@ import {
   MODAL_VIEWPORT_CLASS,
   MODAL_WINDOW_CLASS,
 } from "@/features/qa/components/qa-modals";
+import { formatTimeRange } from "@/features/workshop/utils";
+import type { MyWorkshopTicket } from "../types";
 
 export interface CancelWorkshopDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onConfirmCancel: () => void;
   isPending?: boolean;
+  ticket?: MyWorkshopTicket | null;
 }
 
 /** Figma "Workshop Registration: Modal – Cancel Workshop" (611:13551) */
@@ -22,6 +25,7 @@ export function CancelWorkshopDialog({
   onOpenChange,
   onConfirmCancel,
   isPending = false,
+  ticket,
 }: CancelWorkshopDialogProps) {
   return (
     <DialogPrimitive.Root open={open} onOpenChange={onOpenChange}>
@@ -51,6 +55,12 @@ export function CancelWorkshopDialog({
                   <span className="inline-block">แน่ใจหรือว่าจะยกเลิก</span>
                   <span className="inline-block">การลงทะเบียน</span>
                 </DialogPrimitive.Description>
+                {ticket ? (
+                  <p className="text-[14px] leading-[1.5] font-medium text-twilight-indigo">
+                    {ticket.workshop.name} (
+                    {formatTimeRange(ticket.session.start_at, ticket.session.end_at)})
+                  </p>
+                ) : null}
               </div>
 
               <div className="flex w-full items-center justify-center gap-4">

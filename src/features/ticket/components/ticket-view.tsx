@@ -10,7 +10,7 @@ import { useCurrentUser } from "@/features/auth/hooks/use-auth";
 import { TopBar } from "@/features/landing/components/top-bar";
 import { QaPixelLinkButton } from "@/features/qa/components/pixel-button";
 import { JoinedQueueModal } from "@/features/qa/components/qa-modals";
-import { MOCK_MY_TICKET } from "@/features/workshop/mock-data";
+import { MOCK_MY_TICKETS } from "@/features/workshop/mock-data";
 import { cn } from "@/lib/utils";
 import {
   getTicketMutationErrorMessage,
@@ -121,15 +121,15 @@ export function TicketView({
   const joinQaMutation = useJoinQaQueue();
 
   // Interactive demo/preview state
-  const [demoWorkshopTicket, setDemoWorkshopTicket] = useState<MyWorkshopTicket | null>(
-    () => (initialWorkshopJoined ? MOCK_MY_TICKET : null),
+  const [demoWorkshopTickets, setDemoWorkshopTickets] = useState<MyWorkshopTicket[]>(() =>
+    initialWorkshopJoined ? [...MOCK_MY_TICKETS] : [],
   );
   const [demoQaData, setDemoQaData] = useState<TicketQaDisplayData>(() =>
     getPresetQaDisplayData(initialQaState),
   );
 
   // Modal states
-  const [isCancelWorkshopOpen, setIsCancelWorkshopOpen] = useState(false);
+  const [ticketToCancel, setTicketToCancel] = useState<MyWorkshopTicket | null>(null);
   const [isCancelWorkshopSuccessOpen, setIsCancelWorkshopSuccessOpen] = useState(false);
   const [isCancelQaOpen, setIsCancelQaOpen] = useState(false);
   const [isCancelQaSuccessOpen, setIsCancelQaSuccessOpen] = useState(false);
@@ -147,13 +147,12 @@ export function TicketView({
     }
   }, []);
 
-  // Derive current Workshop ticket
-  const activeWorkshopTicket: MyWorkshopTicket | null = useMemo(() => {
-    if (demoMode) return demoWorkshopTicket;
-    if (!useLiveApi) return null;
-    const ticket = workshopQuery.data ?? null;
-    return ticket?.status === "registered" ? ticket : null;
-  }, [demoMode, demoWorkshopTicket, useLiveApi, workshopQuery.data]);
+  // Derive active Workshop tickets (sorted chronologically by backend)
+  const activeWorkshopTickets: MyWorkshopTicket[] = useMemo(() => {
+    if (demoMode) return demoWorkshopTickets;
+    if (!useLiveApi) return [];
+    return (workshopQuery.data ?? []).filter((ticket) => ticket.status === "registered");
+  }, [demoMode, demoWorkshopTickets, useLiveApi, workshopQuery.data]);
 
   // Pick the active open Q&A session (or first scheduled session) as fallback for rejoin / location
   const fallbackSession = useMemo(() => {
@@ -236,18 +235,22 @@ export function TicketView({
   const showUnauthenticatedPrompt = !demoMode && !isAuthLoading && !isAuthenticated;
 
   function handleConfirmCancelWorkshop() {
-    if (!activeWorkshopTicket) return;
+    if (!ticketToCancel) return;
+
+    const registrationId = ticketToCancel.registration_id;
 
     if (demoMode || !useLiveApi) {
-      setDemoWorkshopTicket(null);
-      setIsCancelWorkshopOpen(false);
+      setDemoWorkshopTickets((prev) =>
+        prev.filter((ticket) => ticket.registration_id !== registrationId),
+      );
+      setTicketToCancel(null);
       setIsCancelWorkshopSuccessOpen(true);
       return;
     }
 
-    cancelWorkshopMutation.mutate(activeWorkshopTicket.registration_id, {
+    cancelWorkshopMutation.mutate(registrationId, {
       onSuccess: () => {
-        setIsCancelWorkshopOpen(false);
+        setTicketToCancel(null);
         setIsCancelWorkshopSuccessOpen(true);
       },
       onError: (error) => {
@@ -373,14 +376,32 @@ export function TicketView({
                   Workshop
                 </h2>
                 <div className="w-full animate-[home-card-enter_520ms_cubic-bezier(0.22,1,0.36,1)_160ms_both] will-change-transform motion-reduce:animate-none">
-                  <TicketInfoCard
-                    ticket={activeWorkshopTicket}
-                    onCancel={() => setIsCancelWorkshopOpen(true)}
-                    isLoading={isWorkshopLoading}
-                    isError={isWorkshopError}
-                    onRetry={() => void workshopQuery.refetch()}
-                    isCancelling={cancelWorkshopMutation.isPending}
-                  />
+                  {isWorkshopLoading || isWorkshopError || activeWorkshopTickets.length === 0 ? (
+                    <TicketInfoCard
+                      ticket={null}
+                      isLoading={isWorkshopLoading}
+                      isError={isWorkshopError}
+                      onRetry={() => void workshopQuery.refetch()}
+                    />
+                  ) : (
+                    <ul
+                      aria-label="รายการบัตร Workshop ที่ลงทะเบียนไว้"
+                      className="flex w-full flex-col items-center gap-6"
+                    >
+                      {activeWorkshopTickets.map((ticket) => (
+                        <li key={ticket.registration_id} className="w-full">
+                          <TicketInfoCard
+                            ticket={ticket}
+                            onCancel={() => setTicketToCancel(ticket)}
+                            isCancelling={
+                              cancelWorkshopMutation.isPending &&
+                              cancelWorkshopMutation.variables === ticket.registration_id
+                            }
+                          />
+                        </li>
+                      ))}
+                    </ul>
+                  )}
                 </div>
               </div>
 
@@ -439,10 +460,13 @@ export function TicketView({
 
       {/* Workshop cancellation modals (Figma 611:13551 & 611:13571) */}
       <CancelWorkshopDialog
-        open={isCancelWorkshopOpen}
-        onOpenChange={setIsCancelWorkshopOpen}
+        open={ticketToCancel !== null}
+        onOpenChange={(open) => {
+          if (!open) setTicketToCancel(null);
+        }}
         onConfirmCancel={handleConfirmCancelWorkshop}
         isPending={cancelWorkshopMutation.isPending}
+        ticket={ticketToCancel}
       />
       <CancelWorkshopSuccessDialog
         open={isCancelWorkshopSuccessOpen}

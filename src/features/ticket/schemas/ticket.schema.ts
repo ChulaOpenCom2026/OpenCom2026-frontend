@@ -19,6 +19,8 @@ export const myWorkshopTicketSchema = z.object({
   }),
 });
 
+export const myWorkshopTicketsSchema = myWorkshopTicketSchema.array();
+
 export const workshopRegistrationSummarySchema = z.object({
   id: z.string(),
   session_id: z.string(),

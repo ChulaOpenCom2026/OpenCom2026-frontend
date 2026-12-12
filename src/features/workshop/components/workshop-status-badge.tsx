@@ -24,6 +24,11 @@ const STATUS_STYLES: Record<WorkshopCardStatus, { label: string; className: stri
     className:
       "bg-twilight-indigo text-sapphire-blue shadow-[0_4px_0_0_var(--color-sapphire-blue),0_-4px_0_0_var(--color-sapphire-blue),4px_0_0_0_var(--color-sapphire-blue),-4px_0_0_0_var(--color-sapphire-blue)]",
   },
+  overlap: {
+    label: "เวลาซ้อนทับ",
+    className:
+      "bg-twilight-indigo text-dreamy-sky shadow-[0_4px_0_0_var(--color-sapphire-blue),0_-4px_0_0_var(--color-sapphire-blue),4px_0_0_0_var(--color-sapphire-blue),-4px_0_0_0_var(--color-sapphire-blue)]",
+  },
   registered: {
     label: "คุณลงทะเบียนแล้ว",
     className:

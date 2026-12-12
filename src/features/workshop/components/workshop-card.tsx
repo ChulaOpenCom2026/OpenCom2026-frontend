@@ -13,6 +13,8 @@ const CARD_OUTLINE: Record<WorkshopCardStatus, string> = {
   full: "shadow-[0_4px_0_0_var(--color-dreamy-sky),4px_0_0_0_var(--color-dreamy-sky),0_-4px_0_0_var(--color-dreamy-sky),-4px_0_0_0_var(--color-dreamy-sky)]",
   closed:
     "shadow-[0_4px_0_0_var(--color-dreamy-sky),4px_0_0_0_var(--color-dreamy-sky),0_-4px_0_0_var(--color-dreamy-sky),-4px_0_0_0_var(--color-dreamy-sky)]",
+  overlap:
+    "shadow-[0_4px_0_0_var(--color-dreamy-sky),4px_0_0_0_var(--color-dreamy-sky),0_-4px_0_0_var(--color-dreamy-sky),-4px_0_0_0_var(--color-dreamy-sky)]",
   registered:
     "shadow-[0_4px_0_0_var(--color-moonlit-lavender),4px_0_0_0_var(--color-moonlit-lavender),0_-4px_0_0_var(--color-moonlit-lavender),-4px_0_0_0_var(--color-moonlit-lavender)]",
 };

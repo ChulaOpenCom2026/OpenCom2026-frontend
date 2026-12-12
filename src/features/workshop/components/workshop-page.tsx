@@ -13,10 +13,10 @@ import {
   useMyWorkshopTicket,
   useWorkshopCatalog,
 } from "../hooks/use-workshop";
-import { MOCK_MY_TICKET, MOCK_NOW, MOCK_SESSIONS, MOCK_WORKSHOPS } from "../mock-data";
+import { MOCK_MY_TICKETS, MOCK_NOW, MOCK_SESSIONS, MOCK_WORKSHOPS } from "../mock-data";
 import type { MyWorkshopTicket, Workshop, WorkshopSession } from "../types";
 import { formatTimeRange } from "../utils";
-import { MyWorkshopTicketCard } from "./my-workshop-ticket";
+import { MyWorkshopTicketList } from "./my-workshop-ticket";
 import { WorkshopFilter, type WorkshopTimeSlot } from "./workshop-filter";
 import { WorkshopList } from "./workshop-list";
 import {
@@ -39,19 +39,26 @@ function getTimeSlots(sessions: readonly WorkshopSession[]): WorkshopTimeSlot[] 
   return [...slots.values()].sort((a, b) => Date.parse(a.startAt) - Date.parse(b.startAt));
 }
 
-/** Default slot: the one the user registered for, else the first that has not ended */
+/** Default slot: earliest upcoming registered ticket, else first registered slot, else first upcoming slot */
 function getDefaultSlot(
   slots: readonly WorkshopTimeSlot[],
   sessions: readonly WorkshopSession[],
-  myTicket: MyWorkshopTicket | null,
+  myTickets: readonly MyWorkshopTicket[],
   now: number,
 ): string {
-  if (myTicket?.status === "registered") {
-    const hasRegisteredSlot = slots.some((slot) => slot.startAt === myTicket.session.start_at);
-    if (hasRegisteredSlot) {
-      return myTicket.session.start_at;
-    }
+  const registeredWithSlot = myTickets.filter(
+    (ticket) =>
+      ticket.status === "registered" &&
+      slots.some((slot) => slot.startAt === ticket.session.start_at),
+  );
+  const upcomingRegistered = registeredWithSlot.find(
+    (ticket) => Date.parse(ticket.session.end_at) > now,
+  );
+  const preferredRegistered = upcomingRegistered ?? registeredWithSlot[0];
+  if (preferredRegistered) {
+    return preferredRegistered.session.start_at;
   }
+
   const upcoming = slots.find((slot) =>
     sessions.some((session) => session.start_at === slot.startAt && Date.parse(session.end_at) > now),
   );
@@ -61,14 +68,15 @@ function getDefaultSlot(
 interface WorkshopPageViewProps {
   workshops: readonly Workshop[];
   sessions: readonly WorkshopSession[];
-  myTicket: MyWorkshopTicket | null;
+  myTickets: readonly MyWorkshopTicket[];
   now: number;
   isLoading?: boolean;
   isError?: boolean;
   onRetry?: () => void;
-  isCancelling?: boolean;
-  cancelOpen: boolean;
-  onCancelOpenChange: (open: boolean) => void;
+  cancellingRegistrationId?: string | null;
+  ticketToCancel: MyWorkshopTicket | null;
+  onRequestCancel: (ticket: MyWorkshopTicket) => void;
+  onCancelDialogOpenChange: (open: boolean) => void;
   cancelSuccessOpen: boolean;
   onCancelSuccessOpenChange: (open: boolean) => void;
   joinedOpen: boolean;
@@ -82,14 +90,15 @@ interface WorkshopPageViewProps {
 function WorkshopPageView({
   workshops,
   sessions,
-  myTicket,
+  myTickets,
   now,
   isLoading = false,
   isError = false,
   onRetry,
-  isCancelling = false,
-  cancelOpen,
-  onCancelOpenChange,
+  cancellingRegistrationId = null,
+  ticketToCancel,
+  onRequestCancel,
+  onCancelDialogOpenChange,
   cancelSuccessOpen,
   onCancelSuccessOpenChange,
   joinedOpen,
@@ -104,6 +113,11 @@ function WorkshopPageView({
   const slots = useMemo(() => getTimeSlots(sessions), [sessions]);
   const [selectedSlot, setSelectedSlot] = useState<string>("");
 
+  const activeTickets = useMemo(
+    () => myTickets.filter((ticket) => ticket.status === "registered"),
+    [myTickets],
+  );
+
   function handleBack() {
     if (typeof window !== "undefined" && window.history.length > 1) {
       router.back();
@@ -115,7 +129,7 @@ function WorkshopPageView({
   const effectiveSlot =
     selectedSlot && slots.some((slot) => slot.startAt === selectedSlot)
       ? selectedSlot
-      : getDefaultSlot(slots, sessions, myTicket, now);
+      : getDefaultSlot(slots, sessions, activeTickets, now);
 
   const slotSessions = useMemo(
     () => sessions.filter((session) => session.start_at === effectiveSlot),
@@ -180,11 +194,11 @@ function WorkshopPageView({
             </p>
           </header>
 
-          {myTicket?.status === "registered" ? (
-            <MyWorkshopTicketCard
-              ticket={myTicket}
-              onCancel={() => onCancelOpenChange(true)}
-              isCancelling={isCancelling}
+          {activeTickets.length > 0 ? (
+            <MyWorkshopTicketList
+              tickets={activeTickets}
+              onCancel={onRequestCancel}
+              cancellingRegistrationId={cancellingRegistrationId}
             />
           ) : null}
 
@@ -233,7 +247,7 @@ function WorkshopPageView({
               key={effectiveSlot}
               workshops={workshops}
               sessions={slotSessions}
-              myTicket={myTicket}
+              myTickets={activeTickets}
               now={now}
             />
           )}
@@ -269,10 +283,11 @@ function WorkshopPageView({
       </div>
 
       <CancelWorkshopModal
-        open={cancelOpen}
-        onOpenChange={onCancelOpenChange}
+        open={ticketToCancel !== null}
+        onOpenChange={onCancelDialogOpenChange}
         onConfirmCancel={onConfirmCancel}
-        isPending={isCancelling}
+        isPending={Boolean(cancellingRegistrationId)}
+        ticket={ticketToCancel}
       />
 
       <CancelledWorkshopModal
@@ -290,15 +305,16 @@ function WorkshopPageView({
 /** Preview mode (`?preview=mock`) using the Figma mock dataset */
 function MockWorkshopPage() {
   const [sessions, setSessions] = useState<readonly WorkshopSession[]>(MOCK_SESSIONS);
-  const [myTicket, setMyTicket] = useState<MyWorkshopTicket | null>(MOCK_MY_TICKET);
-  const [cancelOpen, setCancelOpen] = useState(false);
+  const [myTickets, setMyTickets] = useState<MyWorkshopTicket[]>(() => [...MOCK_MY_TICKETS]);
+  const [ticketToCancel, setTicketToCancel] = useState<MyWorkshopTicket | null>(null);
   const [cancelSuccessOpen, setCancelSuccessOpen] = useState(false);
   const [joinedOpen, setJoinedOpen] = useState(false);
   const [scannerOpen, setScannerOpen] = useState(false);
 
   function handleConfirmCancel() {
-    if (!myTicket) return;
-    const cancelledSessionId = myTicket.session.id;
+    if (!ticketToCancel) return;
+    const cancelledRegistrationId = ticketToCancel.registration_id;
+    const cancelledSessionId = ticketToCancel.session.id;
     setSessions((current) =>
       current.map((session) =>
         session.id === cancelledSessionId && typeof session.registered_count === "number"
@@ -306,8 +322,10 @@ function MockWorkshopPage() {
           : session,
       ),
     );
-    setMyTicket(null);
-    setCancelOpen(false);
+    setMyTickets((current) =>
+      current.filter((ticket) => ticket.registration_id !== cancelledRegistrationId),
+    );
+    setTicketToCancel(null);
     setCancelSuccessOpen(true);
   }
 
@@ -319,10 +337,13 @@ function MockWorkshopPage() {
     <WorkshopPageView
       workshops={MOCK_WORKSHOPS}
       sessions={sessions}
-      myTicket={myTicket}
+      myTickets={myTickets}
       now={Date.parse(MOCK_NOW)}
-      cancelOpen={cancelOpen}
-      onCancelOpenChange={setCancelOpen}
+      ticketToCancel={ticketToCancel}
+      onRequestCancel={setTicketToCancel}
+      onCancelDialogOpenChange={(open) => {
+        if (!open) setTicketToCancel(null);
+      }}
       cancelSuccessOpen={cancelSuccessOpen}
       onCancelSuccessOpenChange={setCancelSuccessOpen}
       joinedOpen={joinedOpen}
@@ -338,7 +359,7 @@ function MockWorkshopPage() {
 /** Live mode connected to `/api/workshops/*` backend endpoints */
 export function WorkshopPage({ initialJoined = false }: { initialJoined?: boolean } = {}) {
   const router = useRouter();
-  const [cancelOpen, setCancelOpen] = useState(false);
+  const [ticketToCancel, setTicketToCancel] = useState<MyWorkshopTicket | null>(null);
   const [cancelSuccessOpen, setCancelSuccessOpen] = useState(false);
   const [joinedOpen, setJoinedOpen] = useState(initialJoined);
   const [scannerOpen, setScannerOpen] = useState(false);
@@ -372,18 +393,17 @@ export function WorkshopPage({ initialJoined = false }: { initialJoined?: boolea
     isError: isCatalogError,
     refetch: refetchCatalog,
   } = useWorkshopCatalog();
-  const { data: myTicket = null } = useMyWorkshopTicket(isAuthenticated);
+  const { data: myTickets = [] } = useMyWorkshopTicket(isAuthenticated);
   const cancelMutation = useCancelWorkshopRegistration();
 
   function handleConfirmCancel() {
-    if (!myTicket) {
-      setCancelOpen(false);
+    if (!ticketToCancel) {
       return;
     }
 
-    cancelMutation.mutate(myTicket.registration_id, {
+    cancelMutation.mutate(ticketToCancel.registration_id, {
       onSuccess: () => {
-        setCancelOpen(false);
+        setTicketToCancel(null);
         setCancelSuccessOpen(true);
       },
       onError: (error) => {
@@ -399,11 +419,6 @@ export function WorkshopPage({ initialJoined = false }: { initialJoined?: boolea
       return;
     }
 
-    if (myTicket?.status === "registered") {
-      toast.info("คุณมีบัตรลงทะเบียน Workshop อยู่แล้ว กรุณายกเลิกบัตรเดิมก่อนลงทะเบียนรอบใหม่");
-      return;
-    }
-
     setScannerOpen(true);
   }
 
@@ -411,14 +426,17 @@ export function WorkshopPage({ initialJoined = false }: { initialJoined?: boolea
     <WorkshopPageView
       workshops={catalog?.workshops ?? []}
       sessions={catalog?.sessions ?? []}
-      myTicket={myTicket}
+      myTickets={myTickets}
       now={now}
       isLoading={isCatalogLoading}
       isError={isCatalogError}
       onRetry={() => void refetchCatalog()}
-      isCancelling={cancelMutation.isPending}
-      cancelOpen={cancelOpen}
-      onCancelOpenChange={setCancelOpen}
+      cancellingRegistrationId={cancelMutation.isPending ? (cancelMutation.variables ?? null) : null}
+      ticketToCancel={ticketToCancel}
+      onRequestCancel={setTicketToCancel}
+      onCancelDialogOpenChange={(open) => {
+        if (!open) setTicketToCancel(null);
+      }}
       cancelSuccessOpen={cancelSuccessOpen}
       onCancelSuccessOpenChange={setCancelSuccessOpen}
       joinedOpen={joinedOpen}
