@@ -51,19 +51,27 @@ function getPaginationItems(currentPage: number, totalPages: number): Pagination
 }
 
 export interface LostFoundSectionProps {
+  id?: string;
   /** Element ID to smoothly scroll to when pressing "ติดต่อ Staff" (Figma note 611:5647). */
   contactSectionId?: string;
   className?: string;
 }
 
-function LostFoundInDevelopmentSection({ className }: { className?: string }) {
+function LostFoundInDevelopmentSection({
+  id = "lost-found-section",
+  className,
+}: {
+  id?: string;
+  className?: string;
+}) {
   const meta = IN_DEVELOPMENT_PAGE_META.lostFound;
 
   return (
     <section
+      id={id}
       aria-labelledby="home-lost-found-heading"
       className={cn(
-        "flex w-full max-w-[402px] animate-[home-section-enter_560ms_cubic-bezier(0.22,1,0.36,1)_160ms_both] flex-col items-start gap-6 px-6 motion-reduce:animate-none",
+        "flex w-full max-w-[402px] scroll-mt-24 animate-[home-section-enter_560ms_cubic-bezier(0.22,1,0.36,1)_160ms_both] flex-col items-start gap-6 px-6 lg:scroll-mt-32 xl:scroll-mt-36 motion-reduce:animate-none",
         className,
       )}
     >
@@ -108,13 +116,14 @@ function LostFoundInDevelopmentSection({ className }: { className?: string }) {
  */
 export function LostFoundSection(props: LostFoundSectionProps) {
   if (IN_DEVELOPMENT_PAGES.lostFound) {
-    return <LostFoundInDevelopmentSection className={props.className} />;
+    return <LostFoundInDevelopmentSection id={props.id} className={props.className} />;
   }
 
   return <LostFoundSectionContent {...props} />;
 }
 
 function LostFoundSectionContent({
+  id = "lost-found-section",
   contactSectionId = "contact-section",
   className,
 }: LostFoundSectionProps) {
@@ -187,9 +196,10 @@ function LostFoundSectionContent({
 
   return (
     <section
+      id={id}
       aria-labelledby="home-lost-found-heading"
       className={cn(
-        "flex w-full max-w-[402px] animate-[home-section-enter_560ms_cubic-bezier(0.22,1,0.36,1)_160ms_both] flex-col items-start gap-6 px-6 motion-reduce:animate-none",
+        "flex w-full max-w-[402px] scroll-mt-24 animate-[home-section-enter_560ms_cubic-bezier(0.22,1,0.36,1)_160ms_both] flex-col items-start gap-6 px-6 lg:scroll-mt-32 xl:scroll-mt-36 motion-reduce:animate-none",
         className,
       )}
     >

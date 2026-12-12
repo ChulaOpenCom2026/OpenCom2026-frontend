@@ -1,5 +1,6 @@
 "use client";
 
+import { ArrowDown, Search } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
@@ -229,6 +230,41 @@ function GuestLandingView() {
   );
 }
 
+function LostFoundQuickJumpButton({
+  targetId = "lost-found-section",
+}: {
+  targetId?: string;
+}) {
+  function handleScrollToLostFound() {
+    const target = document.getElementById(targetId);
+    if (target) {
+      target.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  }
+
+  return (
+    <div className="w-full max-w-[402px] animate-[home-section-enter_500ms_cubic-bezier(0.22,1,0.36,1)_40ms_both] px-6 motion-reduce:animate-none">
+      <button
+        type="button"
+        onClick={handleScrollToLostFound}
+        className="group relative flex h-[48px] w-full cursor-pointer items-center justify-between gap-3 bg-lotus-pink px-4 py-2 text-white shadow-[0_4px_0_0_var(--color-deep-ocean),0_-4px_0_0_var(--color-deep-ocean),4px_0_0_0_var(--color-deep-ocean),-4px_0_0_0_var(--color-deep-ocean),inset_-6px_0_0_0_var(--color-lotus-pink-shadow),inset_0_-6px_0_0_var(--color-lotus-pink-shadow)] transition-[transform,filter] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-0.5 hover:brightness-105 active:translate-y-0.5 active:scale-[0.99] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white motion-reduce:transition-none"
+      >
+        <span className="flex min-w-0 items-center gap-2.5">
+          <Search className="size-5 shrink-0" aria-hidden="true" />
+          <span className="truncate text-[16px] leading-[1.4] font-bold">เช็คของหาย</span>
+          <span className="rounded-[2px] bg-deep-ocean/20 px-2 py-0.5 font-display text-[13px] leading-[1.2] font-bold whitespace-nowrap text-white">
+            Lost &amp; Found
+          </span>
+        </span>
+        <ArrowDown
+          className="size-4 shrink-0 transition-transform duration-200 group-hover:translate-y-0.5 motion-reduce:transition-none"
+          aria-hidden="true"
+        />
+      </button>
+    </div>
+  );
+}
+
 /**
  * Guest Home View (Figma [GUEST] Home 611:12593).
  * Reached via "ดูกำหนดการ" on Landing; displays Back-only TopBar (no avatar),
@@ -239,10 +275,12 @@ function GuestHomeView() {
     <div className="relative z-20 flex w-full flex-col items-center gap-6 pb-0">
       <TopBar time="Guest" backHref="/" sticky />
 
+      <LostFoundQuickJumpButton />
+
       <div className="flex w-full flex-col items-center gap-8">
         <ScheduleSection />
         <StageActivitySection />
-        <LostFoundSection contactSectionId="contact-section" />
+        <LostFoundSection id="lost-found-section" contactSectionId="contact-section" />
       </div>
 
       <ContactSection id="contact-section" />
@@ -257,10 +295,12 @@ function UserHomeView({ user }: { user: UserProfile }) {
     <div className="relative z-20 flex w-full flex-col items-center gap-6 pb-[152px] lg:pb-0">
       <TopBar user={user} sticky />
 
+      <LostFoundQuickJumpButton />
+
       <div className="flex w-full flex-col items-center gap-8">
         <ScheduleSection />
         <StageActivitySection />
-        <LostFoundSection contactSectionId="contact-section" />
+        <LostFoundSection id="lost-found-section" contactSectionId="contact-section" />
       </div>
 
       <ContactSection id="contact-section" />
@@ -276,12 +316,14 @@ function HomePageContent() {
   const showGuestHome = !isLoggedIn && searchParams.get("view") === "home";
 
   useEffect(() => {
-    if (window.location.hash !== "#contact-section") {
+    const hash = window.location.hash;
+    if (hash !== "#contact-section" && hash !== "#lost-found-section") {
       return;
     }
 
+    const targetId = hash.slice(1);
     const frameId = window.requestAnimationFrame(() => {
-      const target = document.getElementById("contact-section");
+      const target = document.getElementById(targetId);
       if (target) {
         target.scrollIntoView({ behavior: "smooth", block: "start" });
       }
