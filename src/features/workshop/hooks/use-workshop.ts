@@ -1,8 +1,10 @@
 "use client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { ApiError } from "@/lib/api";
 import {
   cancelWorkshopRegistration,
+  checkinWorkshopSession,
   getMyWorkshopRegistration,
   getWorkshopCatalog,
   registerWorkshopSession,
@@ -41,6 +43,24 @@ export function useRegisterWorkshopSession() {
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: WORKSHOP_MY_TICKET_QUERY_KEY });
       void queryClient.invalidateQueries({ queryKey: WORKSHOP_CATALOG_QUERY_KEY });
+    },
+  });
+}
+
+export function useCheckinWorkshopSession() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: ({ sessionId, qrToken }: { sessionId: string; qrToken: string }) =>
+      checkinWorkshopSession(sessionId, qrToken),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: WORKSHOP_MY_TICKET_QUERY_KEY });
+      void queryClient.invalidateQueries({ queryKey: WORKSHOP_CATALOG_QUERY_KEY });
+    },
+    onError: (error) => {
+      if (error instanceof ApiError && error.status === 409) {
+        void queryClient.invalidateQueries({ queryKey: WORKSHOP_MY_TICKET_QUERY_KEY });
+      }
     },
   });
 }

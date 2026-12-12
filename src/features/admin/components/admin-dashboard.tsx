@@ -1,9 +1,10 @@
 "use client";
 
+import { QrCode } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { useCurrentUser } from "@/features/auth/hooks/use-auth";
 import { useWorkshopCatalog } from "@/features/workshop/hooks/use-workshop";
 import type { WorkshopSession } from "@/features/workshop/types";
@@ -13,6 +14,7 @@ import type {
   AdminWorkshopMetric,
   AdminWorkshopRegistrant,
   AdminWorkshopSessionMetric,
+  WorkshopSessionCheckinQrToken,
 } from "../api/admin-monitor.api";
 import {
   useAdminQaMetrics,
@@ -25,6 +27,10 @@ import {
   type SelectedWorkshopSessionSummary,
 } from "./admin-round-attendee-list";
 import { AdminStatsCards } from "./admin-stats-cards";
+import {
+  AdminWorkshopCheckinQrModal,
+  type AdminCheckinQrSessionTarget,
+} from "./admin-workshop-checkin-qr-modal";
 
 type SessionVisualStatus = "closed" | "full" | "open" | "not-open-yet";
 
@@ -339,6 +345,7 @@ interface AdminDashboardViewProps {
   sessionTimings: ReadonlyMap<string, SessionTiming>;
   selectedSessionId: string | null;
   onSelectSession: (sessionId: string) => void;
+  onOpenCheckinQr: (target: AdminCheckinQrSessionTarget) => void;
   registrants: readonly AdminWorkshopRegistrant[];
   now: number;
   isMetricsLoading?: boolean;
@@ -355,6 +362,7 @@ function AdminDashboardView({
   sessionTimings,
   selectedSessionId,
   onSelectSession,
+  onOpenCheckinQr,
   registrants,
   now,
   isMetricsLoading = false,
@@ -489,36 +497,58 @@ function AdminDashboardView({
                             );
 
                             return (
-                              <button
+                              <div
                                 key={session.id}
-                                type="button"
-                                onClick={() => onSelectSession(session.id)}
-                                aria-pressed={isSelected}
                                 className={cn(
-                                  "flex w-full cursor-pointer flex-col items-start gap-1.5 rounded-[8px] px-1.5 py-1.5 text-left transition-colors",
+                                  "flex w-full items-center gap-1 rounded-[8px] px-1.5 py-1.5 transition-colors",
                                   isSelected
                                     ? "bg-sapphire-blue"
                                     : "hover:bg-twilight-indigo/45",
                                 )}
                               >
-                                <p className="text-[14px] leading-[1.6] font-bold whitespace-nowrap text-white tabular-nums">
-                                  รอบ {formatTimeRange(session.start_at, session.end_at)}
-                                </p>
-                                <div
-                                  className={cn(
-                                    "flex w-full items-baseline gap-2.5 font-bold whitespace-nowrap",
-                                    visual.toneClass,
-                                  )}
+                                <button
+                                  type="button"
+                                  onClick={() => onSelectSession(session.id)}
+                                  aria-pressed={isSelected}
+                                  className="flex min-w-0 flex-1 cursor-pointer flex-col items-start gap-1.5 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lotus-pink"
                                 >
-                                  <span className="leading-[1.6] tabular-nums">
-                                    <span className="text-[16px]">{session.registered_count}</span>
-                                    <span className="text-[12px]">/{session.capacity}</span>
-                                  </span>
-                                  <span className="truncate text-[12px] leading-[1.6]">
-                                    {visual.label}
-                                  </span>
-                                </div>
-                              </button>
+                                  <p className="text-[14px] leading-[1.6] font-bold whitespace-nowrap text-white tabular-nums">
+                                    รอบ {formatTimeRange(session.start_at, session.end_at)}
+                                  </p>
+                                  <div
+                                    className={cn(
+                                      "flex w-full items-baseline gap-2.5 font-bold whitespace-nowrap",
+                                      visual.toneClass,
+                                    )}
+                                  >
+                                    <span className="leading-[1.6] tabular-nums">
+                                      <span className="text-[16px]">{session.registered_count}</span>
+                                      <span className="text-[12px]">/{session.capacity}</span>
+                                    </span>
+                                    <span className="truncate text-[12px] leading-[1.6]">
+                                      {visual.label}
+                                    </span>
+                                  </div>
+                                </button>
+                                <button
+                                  type="button"
+                                  disabled={session.is_cancelled}
+                                  title="Check-in QR"
+                                  aria-label={`แสดง Check-in QR ${getShortWorkshopTitle(workshop.name)} รอบ ${formatTimeRange(session.start_at, session.end_at)}`}
+                                  onClick={() =>
+                                    onOpenCheckinQr({
+                                      sessionId: session.id,
+                                      roomCode: workshop.location ?? "",
+                                      workshopTitle: getShortWorkshopTitle(workshop.name),
+                                      startAt: session.start_at,
+                                      endAt: session.end_at,
+                                    })
+                                  }
+                                  className="flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-[6px] border border-dreamy-sky/40 bg-deep-ocean/70 text-dreamy-sky transition hover:border-lotus-pink hover:bg-lotus-pink hover:text-deep-ocean focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lotus-pink disabled:cursor-not-allowed disabled:opacity-40"
+                                >
+                                  <QrCode className="size-4" aria-hidden />
+                                </button>
+                              </div>
                             );
                           })
                         )}
@@ -557,25 +587,51 @@ function MockAdminDashboard() {
   const [selectedSessionId, setSelectedSessionId] = useState<string>(
     MOCK_WORKSHOPS[0].sessions[0].id,
   );
+  const [checkinQrTarget, setCheckinQrTarget] = useState<AdminCheckinQrSessionTarget | null>(null);
+
+  const fetchMockCheckinQrToken = useCallback(
+    async (sessionId: string): Promise<WorkshopSessionCheckinQrToken> => {
+      const origin = typeof window !== "undefined" ? window.location.origin : "http://localhost:3000";
+      const token = `mock-${Date.now().toString(36)}`;
+      const expiresAt = new Date(Date.now() + 5 * 60 * 1000).toISOString();
+      return {
+        session_id: sessionId,
+        qr_token: token,
+        checkin_url: `${origin}/workshops/check-in?session=${encodeURIComponent(sessionId)}&token=${encodeURIComponent(token)}`,
+        expires_at: expiresAt,
+      };
+    },
+    [],
+  );
 
   return (
-    <AdminDashboardView
-      totalUsers={1248}
-      totalQaParticipants={312}
-      totalWorkshopParticipants={178}
-      workshops={MOCK_WORKSHOPS}
-      sessionTimings={MOCK_TIMINGS}
-      selectedSessionId={selectedSessionId}
-      onSelectSession={setSelectedSessionId}
-      registrants={MOCK_REGISTRANTS}
-      now={MOCK_NOW_MS}
-    />
+    <>
+      <AdminDashboardView
+        totalUsers={1248}
+        totalQaParticipants={312}
+        totalWorkshopParticipants={178}
+        workshops={MOCK_WORKSHOPS}
+        sessionTimings={MOCK_TIMINGS}
+        selectedSessionId={selectedSessionId}
+        onSelectSession={setSelectedSessionId}
+        onOpenCheckinQr={setCheckinQrTarget}
+        registrants={MOCK_REGISTRANTS}
+        now={MOCK_NOW_MS}
+      />
+
+      <AdminWorkshopCheckinQrModal
+        session={checkinQrTarget}
+        onClose={() => setCheckinQrTarget(null)}
+        fetchToken={fetchMockCheckinQrToken}
+      />
+    </>
   );
 }
 
 export function AdminDashboard() {
   const [now, setNow] = useState(0);
   const [selectedSessionId, setSelectedSessionId] = useState<string | null>(null);
+  const [checkinQrTarget, setCheckinQrTarget] = useState<AdminCheckinQrSessionTarget | null>(null);
 
   useEffect(() => {
     const initId = window.setTimeout(() => setNow(Date.now()), 0);
@@ -661,21 +717,29 @@ export function AdminDashboard() {
     userMetricsQuery.isLoading || qaMetricsQuery.isLoading || workshopMetricsQuery.isLoading;
 
   return (
-    <AdminDashboardView
-      totalUsers={userMetricsQuery.data?.total_registered_users ?? null}
-      totalQaParticipants={qaMetricsQuery.data?.total_joined ?? null}
-      totalWorkshopParticipants={workshopMetricsQuery.data?.total_registered ?? null}
-      workshops={workshops}
-      sessionTimings={sessionTimings}
-      selectedSessionId={effectiveSessionId}
-      onSelectSession={setSelectedSessionId}
-      registrants={registrantsQuery.data?.registrants ?? []}
-      now={now}
-      isMetricsLoading={isMetricsLoading}
-      isRegistrantsLoading={registrantsQuery.isLoading}
-      isRegistrantsError={registrantsQuery.isError}
-      onRetryRegistrants={() => void registrantsQuery.refetch()}
-    />
+    <>
+      <AdminDashboardView
+        totalUsers={userMetricsQuery.data?.total_registered_users ?? null}
+        totalQaParticipants={qaMetricsQuery.data?.total_joined ?? null}
+        totalWorkshopParticipants={workshopMetricsQuery.data?.total_registered ?? null}
+        workshops={workshops}
+        sessionTimings={sessionTimings}
+        selectedSessionId={effectiveSessionId}
+        onSelectSession={setSelectedSessionId}
+        onOpenCheckinQr={setCheckinQrTarget}
+        registrants={registrantsQuery.data?.registrants ?? []}
+        now={now}
+        isMetricsLoading={isMetricsLoading}
+        isRegistrantsLoading={registrantsQuery.isLoading}
+        isRegistrantsError={registrantsQuery.isError}
+        onRetryRegistrants={() => void registrantsQuery.refetch()}
+      />
+
+      <AdminWorkshopCheckinQrModal
+        session={checkinQrTarget}
+        onClose={() => setCheckinQrTarget(null)}
+      />
+    </>
   );
 }
 

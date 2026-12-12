@@ -2,6 +2,7 @@ import { api, ApiError, type ApiSuccessResponse } from "@/lib/api";
 import type {
   MyWorkshopTicket,
   Workshop,
+  WorkshopAttendance,
   WorkshopRegistrationSummary,
   WorkshopSession,
 } from "../types";
@@ -65,6 +66,18 @@ export async function registerWorkshopSession(
 ): Promise<WorkshopRegistrationSummary> {
   const { data } = await api.post<ApiSuccessResponse<WorkshopRegistrationSummary>>(
     `/workshops/sessions/${sessionId}/registrations`,
+    { qr_token: qrToken },
+  );
+  return data.data;
+}
+
+/** POST /api/workshops/sessions/:sessionId/check-in — check in signed-in user via rotating QR token */
+export async function checkinWorkshopSession(
+  sessionId: string,
+  qrToken: string,
+): Promise<WorkshopAttendance> {
+  const { data } = await api.post<ApiSuccessResponse<WorkshopAttendance>>(
+    `/workshops/sessions/${encodeURIComponent(sessionId)}/check-in`,
     { qr_token: qrToken },
   );
   return data.data;

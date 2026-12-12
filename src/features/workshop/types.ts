@@ -49,6 +49,15 @@ export interface MyWorkshopTicket {
   session: Pick<WorkshopSession, "id" | "start_at" | "end_at" | "is_cancelled">;
 }
 
+/** POST /api/workshops/sessions/:sessionId/check-in */
+export interface WorkshopAttendance {
+  id: string;
+  session_id: string;
+  user_id: string;
+  registered_at: string;
+  joined_at: string;
+}
+
 /** Workshop Card variants (Figma > Workshop Card > Status + schedule overlap) */
 export type WorkshopCardStatus =
   | "open"

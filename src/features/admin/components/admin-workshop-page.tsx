@@ -1,9 +1,10 @@
 "use client";
 
 import axios from "axios";
+import { QrCode } from "lucide-react";
 import Image from "next/image";
 import { useSearchParams } from "next/navigation";
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { useCurrentUser } from "@/features/auth/hooks/use-auth";
 import { useWorkshopCatalog } from "@/features/workshop/hooks/use-workshop";
 import type { WorkshopSession } from "@/features/workshop/types";
@@ -14,6 +15,7 @@ import type {
   AdminWorkshopMetric,
   AdminWorkshopRegistrant,
   AdminWorkshopSessionMetric,
+  WorkshopSessionCheckinQrToken,
 } from "../api/admin-monitor.api";
 import {
   useAdminCancelWorkshopRegistration,
@@ -25,6 +27,10 @@ import {
   AdminCancelWorkshopConfirmModal,
   AdminCancelWorkshopSuccessModal,
 } from "./admin-workshop-cancel-modals";
+import {
+  AdminWorkshopCheckinQrModal,
+  type AdminCheckinQrSessionTarget,
+} from "./admin-workshop-checkin-qr-modal";
 
 type SessionVisualStatus = "closed" | "full" | "open" | "not-open-yet";
 
@@ -359,6 +365,7 @@ interface AdminWorkshopViewProps {
   onRetryRegistrants?: () => void;
   onRequestCancel: (registrant: AdminWorkshopRegistrant) => void;
   onToggleAttendance: (registrant: AdminWorkshopRegistrant, joined: boolean) => void;
+  onOpenCheckinQr: (target: AdminCheckinQrSessionTarget) => void;
   updatingAttendanceId?: string | null;
   attendanceError?: string | null;
 }
@@ -378,6 +385,7 @@ function AdminWorkshopView({
   onRetryRegistrants,
   onRequestCancel,
   onToggleAttendance,
+  onOpenCheckinQr,
   updatingAttendanceId = null,
   attendanceError = null,
 }: AdminWorkshopViewProps) {
@@ -508,47 +516,79 @@ function AdminWorkshopView({
                     isSelected,
                   );
                   return (
-                    <button
+                    <div
                       key={session.id}
-                      type="button"
-                      onClick={() => onSelectSession(session.id)}
                       className={cn(
-                        "flex min-h-[84px] w-full cursor-pointer flex-col items-start justify-center gap-2 rounded-[8px] border px-4 py-2 text-left transition-[background-color,border-color,transform] duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lotus-pink",
+                        "flex min-h-[84px] w-full flex-col justify-center gap-2 rounded-[8px] border px-4 py-2.5 transition-[background-color,border-color,transform] duration-150",
                         isSelected
                           ? "border-lotus-pink bg-blush-dawn"
                           : "border-dreamy-sky bg-deep-midnight hover:bg-twilight-indigo/70",
                       )}
                     >
-                      <p
-                        className={cn(
-                          "flex flex-wrap items-center gap-x-2 text-[20px] leading-[1.2] font-bold tracking-[0.24px] sm:text-[24px] lg:text-[20px] xl:text-[22px] 2xl:text-[24px]",
-                          isSelected ? "text-deep-ocean" : "text-white",
-                        )}
+                      <button
+                        type="button"
+                        onClick={() => onSelectSession(session.id)}
+                        className="flex w-full cursor-pointer flex-col items-start gap-1.5 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lotus-pink"
                       >
-                        <span>{activeRoomCode}</span>
-                        <span>{activeShortTitle}</span>
-                        <span className="tabular-nums">
-                          รอบ {formatTimeRange(session.start_at, session.end_at)}
-                        </span>
-                      </p>
-
-                      <div
-                        className={cn(
-                          "flex items-center gap-3 font-bold",
-                          visual.toneClass,
-                        )}
-                      >
-                        <p className="flex items-baseline tabular-nums">
-                          <span className="text-[24px] leading-[1.2] tracking-[0.24px]">
-                            {session.registered_count}
-                          </span>
-                          <span className="text-[16px] leading-[1.6]">
-                            /{session.capacity}
+                        <p
+                          className={cn(
+                            "flex flex-wrap items-center gap-x-2 text-[20px] leading-[1.2] font-bold tracking-[0.24px] sm:text-[24px] lg:text-[20px] xl:text-[22px] 2xl:text-[24px]",
+                            isSelected ? "text-deep-ocean" : "text-white",
+                          )}
+                        >
+                          <span>{activeRoomCode}</span>
+                          <span>{activeShortTitle}</span>
+                          <span className="tabular-nums">
+                            รอบ {formatTimeRange(session.start_at, session.end_at)}
                           </span>
                         </p>
-                        <p className="text-[16px] leading-[1.6]">{visual.label}</p>
+                      </button>
+
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <button
+                          type="button"
+                          onClick={() => onSelectSession(session.id)}
+                          className={cn(
+                            "flex flex-1 cursor-pointer items-center gap-3 text-left font-bold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lotus-pink",
+                            visual.toneClass,
+                          )}
+                        >
+                          <p className="flex items-baseline tabular-nums">
+                            <span className="text-[24px] leading-[1.2] tracking-[0.24px]">
+                              {session.registered_count}
+                            </span>
+                            <span className="text-[16px] leading-[1.6]">
+                              /{session.capacity}
+                            </span>
+                          </p>
+                          <p className="text-[16px] leading-[1.6]">{visual.label}</p>
+                        </button>
+
+                        <button
+                          type="button"
+                          disabled={session.is_cancelled}
+                          aria-label={`แสดง Check-in QR รอบ ${formatTimeRange(session.start_at, session.end_at)}`}
+                          onClick={() =>
+                            onOpenCheckinQr({
+                              sessionId: session.id,
+                              roomCode: activeRoomCode,
+                              workshopTitle: activeShortTitle,
+                              startAt: session.start_at,
+                              endAt: session.end_at,
+                            })
+                          }
+                          className={cn(
+                            "inline-flex h-[34px] shrink-0 cursor-pointer items-center justify-center gap-1.5 px-3 text-[13px] font-bold whitespace-nowrap transition-[transform,filter] duration-150 active:translate-y-[1px] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-lotus-pink disabled:cursor-not-allowed disabled:opacity-50",
+                            isSelected
+                              ? "bg-azure-blue text-white shadow-[0_3px_0_0_var(--color-deep-ocean),0_-3px_0_0_var(--color-deep-ocean),3px_0_0_0_var(--color-deep-ocean),-3px_0_0_0_var(--color-deep-ocean),inset_-3px_0_0_0_var(--color-twilight-indigo),inset_0_-3px_0_0_var(--color-twilight-indigo)] hover:brightness-110"
+                              : "bg-lotus-pink text-deep-ocean shadow-[0_3px_0_0_var(--color-deep-ocean),0_-3px_0_0_var(--color-deep-ocean),3px_0_0_0_var(--color-deep-ocean),-3px_0_0_0_var(--color-deep-ocean),inset_-3px_0_0_0_var(--color-lotus-pink-shadow),inset_0_-3px_0_0_var(--color-lotus-pink-shadow)] hover:brightness-105",
+                          )}
+                        >
+                          <QrCode className="size-4 shrink-0" aria-hidden />
+                          <span>Check-in QR</span>
+                        </button>
                       </div>
-                    </button>
+                    </div>
                   );
                 })
               )}
@@ -742,7 +782,23 @@ function MockAdminWorkshopPage() {
   const [pendingCancel, setPendingCancel] = useState<AdminWorkshopRegistrant | null>(null);
   const [cancelReason, setCancelReason] = useState<AdminWorkshopCancelReason>("สละสิทธิ์");
   const [successOpen, setSuccessOpen] = useState(false);
+  const [checkinQrTarget, setCheckinQrTarget] = useState<AdminCheckinQrSessionTarget | null>(null);
   const [now, setNow] = useState(0);
+
+  const fetchMockCheckinQrToken = useCallback(
+    async (sessionId: string): Promise<WorkshopSessionCheckinQrToken> => {
+      const origin = typeof window !== "undefined" ? window.location.origin : "http://localhost:3000";
+      const token = `mock-${Date.now().toString(36)}`;
+      const expiresAt = new Date(Date.now() + 5 * 60 * 1000).toISOString();
+      return {
+        session_id: sessionId,
+        qr_token: token,
+        checkin_url: `${origin}/workshops/check-in?session=${encodeURIComponent(sessionId)}&token=${encodeURIComponent(token)}`,
+        expires_at: expiresAt,
+      };
+    },
+    [],
+  );
 
   useEffect(() => {
     const syncId = window.setTimeout(() => setNow(Date.now()), 0);
@@ -804,6 +860,13 @@ function MockAdminWorkshopPage() {
             ),
           }));
         }}
+        onOpenCheckinQr={setCheckinQrTarget}
+      />
+
+      <AdminWorkshopCheckinQrModal
+        session={checkinQrTarget}
+        onClose={() => setCheckinQrTarget(null)}
+        fetchToken={fetchMockCheckinQrToken}
       />
 
       <AdminCancelWorkshopConfirmModal
@@ -844,6 +907,7 @@ export function AdminWorkshopPage() {
   const [attendanceError, setAttendanceError] = useState<string | null>(null);
   const [updatingAttendanceId, setUpdatingAttendanceId] = useState<string | null>(null);
   const [successOpen, setSuccessOpen] = useState(false);
+  const [checkinQrTarget, setCheckinQrTarget] = useState<AdminCheckinQrSessionTarget | null>(null);
   const [now, setNow] = useState(0);
 
   useEffect(() => {
@@ -982,8 +1046,14 @@ export function AdminWorkshopPage() {
           setPendingCancel(registrant);
         }}
         onToggleAttendance={handleToggleAttendance}
+        onOpenCheckinQr={setCheckinQrTarget}
         updatingAttendanceId={updatingAttendanceId}
         attendanceError={attendanceError}
+      />
+
+      <AdminWorkshopCheckinQrModal
+        session={checkinQrTarget}
+        onClose={() => setCheckinQrTarget(null)}
       />
 
       <AdminCancelWorkshopConfirmModal

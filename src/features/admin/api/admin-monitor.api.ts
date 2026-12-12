@@ -134,6 +134,23 @@ export interface AdminWorkshopAttendanceResponse {
   joined_at: string | null;
 }
 
+export interface WorkshopSessionCheckinQrToken {
+  session_id: string;
+  qr_token: string;
+  checkin_url: string;
+  expires_at: string;
+}
+
+/** POST /api/workshops/sessions/:sessionId/check-in-qr-token */
+export async function getAdminWorkshopCheckinQrToken(
+  sessionId: string,
+): Promise<WorkshopSessionCheckinQrToken> {
+  const { data } = await api.post<ApiSuccessResponse<WorkshopSessionCheckinQrToken>>(
+    `/workshops/sessions/${encodeURIComponent(sessionId)}/check-in-qr-token`,
+  );
+  return data.data;
+}
+
 /** POST /api/workshops/admin/registrations/:registrationId/cancel */
 export async function adminCancelWorkshopRegistration(
   registrationId: string,
