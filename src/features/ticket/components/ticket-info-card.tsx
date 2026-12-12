@@ -1,5 +1,5 @@
 import Image from "next/image";
-import { formatTimeRange } from "@/features/workshop/utils";
+import { formatTimeRange, getWorkshopImageSrc } from "@/features/workshop/utils";
 import type { MyWorkshopTicket } from "../types";
 
 // The Figma ticket is authored vertically and rotated -90° + flipped vertically,
@@ -184,10 +184,10 @@ export function TicketInfoCard({
       </div>
 
       {isJoined ? (
-        <div className="relative h-[147px] w-full max-w-[354px] overflow-hidden bg-white shadow-[0_4px_0_0_var(--color-moonlit-lavender),4px_0_0_0_var(--color-moonlit-lavender),0_-4px_0_0_var(--color-moonlit-lavender),-4px_0_0_0_var(--color-moonlit-lavender)]">
+        <div className="relative aspect-video w-full max-w-[354px] overflow-hidden bg-white shadow-[0_4px_0_0_var(--color-moonlit-lavender),4px_0_0_0_var(--color-moonlit-lavender),0_-4px_0_0_var(--color-moonlit-lavender),-4px_0_0_0_var(--color-moonlit-lavender)]">
           <Image
-            src="/images/event-map/workshop.webp"
-            alt={`พื้นที่จัดกิจกรรม Workshop ชั้น 5 (${ticket.workshop.location ?? "อาคารวิศวฯ 100 ปี"})`}
+            src={getWorkshopImageSrc(ticket.workshop.name)}
+            alt={ticket.workshop.name}
             fill
             sizes="354px"
             className="object-cover"

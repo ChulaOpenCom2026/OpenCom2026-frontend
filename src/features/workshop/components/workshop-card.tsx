@@ -1,7 +1,7 @@
 import Image from "next/image";
 import { cn } from "@/lib/utils";
 import type { Workshop, WorkshopCardStatus, WorkshopSession } from "../types";
-import { formatTime, formatTimeRange } from "../utils";
+import { formatTime, formatTimeRange, getWorkshopImageSrc } from "../utils";
 import { WorkshopSeatIndicator } from "./workshop-seat-indicator";
 import { WorkshopStatusBadge } from "./workshop-status-badge";
 
@@ -31,11 +31,10 @@ export function WorkshopCard({ workshop, session, status }: WorkshopCardProps) {
         CARD_OUTLINE[status]
       )}
     >
-      {/* All workshop rooms (501–504) are on Floor 5 of Engineering 100 Years Building */}
-      <div className="relative h-[147px] w-full overflow-hidden">
+      <div className="relative aspect-video w-full overflow-hidden">
         <Image
-          src="/images/event-map/workshop.webp"
-          alt={`พื้นที่จัดกิจกรรม Workshop ชั้น 5 (${workshop.location ?? "อาคารวิศวฯ 100 ปี"})`}
+          src={getWorkshopImageSrc(workshop.name)}
+          alt={workshop.name}
           fill
           sizes="354px"
           className="object-cover transition-transform duration-350 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.03] motion-reduce:transition-none"

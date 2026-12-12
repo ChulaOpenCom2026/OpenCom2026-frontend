@@ -17,6 +17,39 @@ export function formatTimeRange(startAt: string, endAt: string): string {
   return `${formatTime(startAt)}-${formatTime(endAt)}`;
 }
 
+const DEFAULT_WORKSHOP_IMAGE = "/images/event-map/workshop.webp";
+
+const WORKSHOP_IMAGE_MATCHERS: readonly {
+  keywords: readonly string[];
+  src: string;
+}[] = [
+  {
+    keywords: ["cyber", "security", "ไขคดี", "จับคนร้าย"],
+    src: "/images/workshop/cyber-security.jpg",
+  },
+  {
+    keywords: ["digital", "logic", "ปรุงสัตว์", "วงจร"],
+    src: "/images/workshop/digital-logic.jpg",
+  },
+  {
+    keywords: ["web", "เว็บ"],
+    src: "/images/workshop/web-development.jpg",
+  },
+  {
+    keywords: ["mario", "hack", "แฮก", "แฮ็ก"],
+    src: "/images/workshop/mario-hack.jpg",
+  },
+];
+
+/** Resolves the cover artwork matching a workshop activity name, falling back to the Floor 5 photo. */
+export function getWorkshopImageSrc(workshopName: string): string {
+  const normalized = workshopName.toLowerCase();
+  const match = WORKSHOP_IMAGE_MATCHERS.find(({ keywords }) =>
+    keywords.some((keyword) => normalized.includes(keyword)),
+  );
+  return match?.src ?? DEFAULT_WORKSHOP_IMAGE;
+}
+
 export function getSessionStatus(
   session: WorkshopSession,
   myTicket: MyWorkshopTicket | null,
