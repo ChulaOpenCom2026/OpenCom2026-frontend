@@ -3,7 +3,7 @@
 import { ArrowDown, Search } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useRef, useState } from "react";
 import { SponsorFooter } from "@/components/layout/footer";
 import { useCurrentUser } from "@/features/auth/hooks/use-auth";
@@ -13,6 +13,7 @@ import { cn } from "@/lib/utils";
 import type { UserProfile } from "@/types/user";
 import { EventCountdown } from "./event-countdown";
 import { ScheduleSection } from "./schedule-section";
+import { StageActivityPopup } from "./stage-activity-popup";
 import { StageActivitySection } from "./stage-activity-section";
 import { TopBar } from "./top-bar";
 
@@ -270,7 +271,13 @@ function LostFoundQuickJumpButton({
  * Reached via "ดูกำหนดการ" on Landing; displays Back-only TopBar (no avatar),
  * Schedule, Lost & Found, Contact, and SponsorFooter with no bottom Navbar.
  */
-function GuestHomeView() {
+function GuestHomeView({
+  focusedStageSessionId,
+  onClearFocusedStageSession,
+}: {
+  focusedStageSessionId: string | null;
+  onClearFocusedStageSession: () => void;
+}) {
   return (
     <div className="relative z-20 flex w-full flex-col items-center gap-6 pb-0">
       <TopBar time="Guest" backHref="/" sticky />
@@ -279,7 +286,11 @@ function GuestHomeView() {
 
       <div className="flex w-full flex-col items-center gap-8">
         <ScheduleSection />
-        <StageActivitySection />
+        <StageActivitySection
+          id="stage-activity-section"
+          focusedSessionId={focusedStageSessionId}
+          onClearFocusedSession={onClearFocusedStageSession}
+        />
         <LostFoundSection id="lost-found-section" contactSectionId="contact-section" />
       </div>
 
@@ -290,7 +301,15 @@ function GuestHomeView() {
 }
 
 /** Authenticated User Home View (Figma [USER] Home 588:3849 / 611:7234 / 611:7811). */
-function UserHomeView({ user }: { user: UserProfile }) {
+function UserHomeView({
+  user,
+  focusedStageSessionId,
+  onClearFocusedStageSession,
+}: {
+  user: UserProfile;
+  focusedStageSessionId: string | null;
+  onClearFocusedStageSession: () => void;
+}) {
   return (
     <div className="relative z-20 flex w-full flex-col items-center gap-6 pb-[152px] lg:pb-0">
       <TopBar user={user} sticky />
@@ -299,7 +318,11 @@ function UserHomeView({ user }: { user: UserProfile }) {
 
       <div className="flex w-full flex-col items-center gap-8">
         <ScheduleSection />
-        <StageActivitySection />
+        <StageActivitySection
+          id="stage-activity-section"
+          focusedSessionId={focusedStageSessionId}
+          onClearFocusedSession={onClearFocusedStageSession}
+        />
         <LostFoundSection id="lost-found-section" contactSectionId="contact-section" />
       </div>
 
@@ -311,13 +334,19 @@ function UserHomeView({ user }: { user: UserProfile }) {
 
 function HomePageContent() {
   const { data: user } = useCurrentUser();
+  const router = useRouter();
   const searchParams = useSearchParams();
+  const [focusedStageSessionId, setFocusedStageSessionId] = useState<string | null>(null);
   const isLoggedIn = Boolean(user);
   const showGuestHome = !isLoggedIn && searchParams.get("view") === "home";
 
   useEffect(() => {
     const hash = window.location.hash;
-    if (hash !== "#contact-section" && hash !== "#lost-found-section") {
+    if (
+      hash !== "#contact-section" &&
+      hash !== "#lost-found-section" &&
+      hash !== "#stage-activity-section"
+    ) {
       return;
     }
 
@@ -332,6 +361,16 @@ function HomePageContent() {
     return () => window.cancelAnimationFrame(frameId);
   }, [isLoggedIn, showGuestHome]);
 
+  function handleViewStageDetails(sessionId: string) {
+    setFocusedStageSessionId(sessionId);
+    const target = document.getElementById("stage-activity-section");
+    if (target) {
+      target.scrollIntoView({ behavior: "smooth", block: "start" });
+      return;
+    }
+    router.push("/?view=home#stage-activity-section");
+  }
+
   return (
     <main
       className={cn(
@@ -340,10 +379,18 @@ function HomePageContent() {
       )}
     >
       <UnderwaterBackdrop />
+      <StageActivityPopup onViewDetails={handleViewStageDetails} />
       {user ? (
-        <UserHomeView user={user} />
+        <UserHomeView
+          user={user}
+          focusedStageSessionId={focusedStageSessionId}
+          onClearFocusedStageSession={() => setFocusedStageSessionId(null)}
+        />
       ) : showGuestHome ? (
-        <GuestHomeView />
+        <GuestHomeView
+          focusedStageSessionId={focusedStageSessionId}
+          onClearFocusedStageSession={() => setFocusedStageSessionId(null)}
+        />
       ) : (
         <GuestLandingView />
       )}

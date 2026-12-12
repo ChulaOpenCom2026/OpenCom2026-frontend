@@ -4,53 +4,13 @@ import { ChevronDown } from "lucide-react";
 import Image from "next/image";
 import { useState } from "react";
 import { cn } from "@/lib/utils";
-
-type StageAccent = "pink" | "sky" | "lavender";
-
-interface StageSession {
-  id: string;
-  sessionNumber: string;
-  timeRange: string;
-  dateTimeStart: string;
-  title: string;
-  description: string;
-  accent: StageAccent;
-}
-
-const STAGE_VENUE = "ห้อง 201A ชั้น 2 ตึก 100 ปี จุฬาฯ";
-
-const STAGE_SESSIONS: readonly StageSession[] = [
-  {
-    id: "stage-cp-cedt",
-    sessionNumber: "SESSION 01",
-    timeRange: "10:00–11:30",
-    dateTimeStart: "2026-12-12T10:00:00+07:00",
-    title: "รู้จักหลักสูตร CP & CEDT",
-    description:
-      "เรียนอะไร ต่างกันยังไง จบแล้วไปทำอะไร ถามได้ทุกข้อสงสัยใน Q&A กับ ผศ.ดร.ณรงค์เดช กีรติพรานนท์ และ รศ.ดร.เกริก ภิรมย์โสภา อาจารย์ผู้มีส่วนร่วมในการออกแบบหลักสูตร CP และ CEDT",
-    accent: "pink",
-  },
-  {
-    id: "stage-worth-it",
-    sessionNumber: "SESSION 02",
-    timeRange: "13:00–14:30",
-    dateTimeStart: "2026-12-12T13:00:00+07:00",
-    title: "Is Computer Engineering Still Worth It?",
-    description:
-      "รู้ได้ยังไงว่าใช่ ทำงานสายนี้แล้วมีความสุขไหม และยุค AI ยังคุ้มไหมที่จะเรียนวิศวะคอม คุยตรงๆ กับพี่อ้อ (CP39, Senior Data Engineer @ LMWN) และพี่โยโย่ (CP40, Paxa Labs)",
-    accent: "sky",
-  },
-  {
-    id: "stage-how-to-com",
-    sessionNumber: "SESSION 03",
-    timeRange: "15:00–16:30",
-    dateTimeStart: "2026-12-12T15:00:00+07:00",
-    title: "How to เป็นเด็กคอม",
-    description:
-      "รุ่นพี่เล่าชีวิตจริง ทริคสอบเข้า เข้ารอบไหน เรียนยังไงให้รอด พร้อม Q&A และแจกของรางวัล",
-    accent: "lavender",
-  },
-];
+import {
+  formatStageCountdown,
+  STAGE_SESSIONS,
+  STAGE_VENUE,
+  type StageAccent,
+} from "../stage-schedule";
+import { useActiveStageNotification } from "../use-stage-clock";
 
 const CARD_OUTLINE_STYLE: Record<StageAccent, string> = {
   pink: "shadow-[0_4px_0_0_var(--color-lotus-pink),0_-4px_0_0_var(--color-lotus-pink),4px_0_0_0_var(--color-lotus-pink),-4px_0_0_0_var(--color-lotus-pink)]",
@@ -78,22 +38,45 @@ const CHEVRON_BADGE_STYLE: Record<StageAccent, string> = {
 };
 
 export interface StageActivitySectionProps {
+  id?: string;
+  focusedSessionId?: string | null;
+  onClearFocusedSession?: () => void;
   className?: string;
 }
 
 /** Stage Activity Section displayed below Schedule on the Home page. */
-export function StageActivitySection({ className }: StageActivitySectionProps) {
+export function StageActivitySection({
+  id = "stage-activity-section",
+  focusedSessionId = null,
+  onClearFocusedSession,
+  className,
+}: StageActivitySectionProps) {
   const [expandedIds, setExpandedIds] = useState<ReadonlySet<string>>(() => new Set());
+  const activeNotification = useActiveStageNotification();
 
-  const allExpanded = expandedIds.size === STAGE_SESSIONS.length;
+  const expandedCount = STAGE_SESSIONS.filter(
+    (session) => expandedIds.has(session.id) || focusedSessionId === session.id
+  ).length;
+  const allExpanded = expandedCount === STAGE_SESSIONS.length;
 
-  function toggleSession(id: string) {
+  function toggleSession(sessionId: string) {
+    if (focusedSessionId === sessionId) {
+      onClearFocusedSession?.();
+      setExpandedIds((prev) => {
+        if (!prev.has(sessionId)) return prev;
+        const next = new Set(prev);
+        next.delete(sessionId);
+        return next;
+      });
+      return;
+    }
+
     setExpandedIds((prev) => {
       const next = new Set(prev);
-      if (next.has(id)) {
-        next.delete(id);
+      if (next.has(sessionId)) {
+        next.delete(sessionId);
       } else {
-        next.add(id);
+        next.add(sessionId);
       }
       return next;
     });
@@ -101,6 +84,7 @@ export function StageActivitySection({ className }: StageActivitySectionProps) {
 
   function handleToggleAll() {
     if (allExpanded) {
+      onClearFocusedSession?.();
       setExpandedIds(new Set());
     } else {
       setExpandedIds(new Set(STAGE_SESSIONS.map((session) => session.id)));
@@ -109,9 +93,10 @@ export function StageActivitySection({ className }: StageActivitySectionProps) {
 
   return (
     <section
+      id={id}
       aria-labelledby="home-stage-activity-heading"
       className={cn(
-        "flex w-full max-w-[402px] animate-[home-section-enter_540ms_cubic-bezier(0.22,1,0.36,1)_120ms_both] flex-col items-start gap-5 px-6 motion-reduce:animate-none",
+        "flex w-full max-w-[402px] scroll-mt-24 animate-[home-section-enter_540ms_cubic-bezier(0.22,1,0.36,1)_120ms_both] flex-col items-start gap-5 px-6 motion-reduce:animate-none",
         className
       )}
     >
@@ -145,8 +130,11 @@ export function StageActivitySection({ className }: StageActivitySectionProps) {
       {/* Stage Sessions List */}
       <ol className="flex w-full flex-col gap-5">
         {STAGE_SESSIONS.map((session, idx) => {
-          const isExpanded = expandedIds.has(session.id);
+          const isExpanded = expandedIds.has(session.id) || focusedSessionId === session.id;
           const panelId = `${session.id}-details`;
+          const isActiveSession = activeNotification?.session.id === session.id;
+          const isLiveSession = isActiveSession && activeNotification.phase === "live";
+          const isUpcomingSession = isActiveSession && activeNotification.phase === "upcoming";
 
           return (
             <li
@@ -189,13 +177,25 @@ export function StageActivitySection({ className }: StageActivitySectionProps) {
                         />
                         <span>{session.timeRange}</span>
                       </time>
-                      <span
-                        className={cn(
-                          "font-mono text-[11px] leading-[1.4] font-bold tracking-[0.08em] uppercase",
-                          SESSION_BADGE_STYLE[session.accent]
-                        )}
-                      >
-                        {session.sessionNumber}
+                      <span className="flex items-center gap-1.5">
+                        {isLiveSession ? (
+                          <span className="inline-flex items-center gap-1 bg-deep-coral px-1.5 py-0.5 font-mono text-[10px] leading-[1.3] font-bold tracking-[0.06em] text-white uppercase">
+                            <span className="size-1.5 rounded-full bg-white" aria-hidden="true" />
+                            LIVE
+                          </span>
+                        ) : isUpcomingSession ? (
+                          <span className="inline-flex items-center bg-deep-ocean px-1.5 py-0.5 font-mono text-[10px] leading-[1.3] font-bold text-white tabular-nums">
+                            อีก {formatStageCountdown(activeNotification.msUntilStart)}
+                          </span>
+                        ) : null}
+                        <span
+                          className={cn(
+                            "font-mono text-[11px] leading-[1.4] font-bold tracking-[0.08em] uppercase",
+                            SESSION_BADGE_STYLE[session.accent]
+                          )}
+                        >
+                          {session.sessionNumber}
+                        </span>
                       </span>
                     </span>
 
